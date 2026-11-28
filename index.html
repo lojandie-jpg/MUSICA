@@ -1863,7 +1863,39 @@ function refrescaHojaMotor() { if (hojaMotor && !$('#backdrop').hidden) abrirMot
    sesión con la misma cuenta baja esa copia: canciones, carpetas,
    favoritas y playlists se unen, no se borra nada. */
 const GBASE = () => (window.FONO_DRIVE_API || 'https://www.googleapis.com/');
-const N = { st: 'off', email: lsGet('fono.gmail', ''), clientId: lsGet('fono.gid', ''), token: '', exp: 0, busy: false, nota: '', manId: '', errId: false, errCon: '' };
+const N = { st: 'off', email: lsGet('fono.gmail', ''), clientId: lsGet('fono.gid', ''), token: lsGet('fono.gtok', ''), exp: +lsGet('fono.gexp', '0') || 0, busy: false, nota: '', manId: '', errId: false, errCon: '' };
+const G_SCOPE = 'https://www.googleapis.com/auth/drive.appdata openid email';
+// En el iPhone (app instalada en pantalla de inicio) las ventanas emergentes de Google fallan:
+// ahí se inicia sesión saliendo a la página de Google y volviendo a la app (redirección).
+const ES_APP_IOS = navigator.standalone === true;
+function gGuardaToken(tok, segs) {
+  N.token = tok; N.exp = Date.now() + Math.max(60, (parseInt(segs || 3600, 10) || 3600) - 60) * 1000;
+  lsSet('fono.gtok', N.token); lsSet('fono.gexp', String(N.exp));
+}
+const gTokenVivo = () => !!(N.token && N.exp && Date.now() < N.exp);
+// Dirección de vuelta: debe coincidir con «URIs de redireccionamiento autorizados» (p. ej. https://usuario.github.io/MUSICA/).
+const gVuelta = () => location.origin + location.pathname.replace(/index\.html$/, '');
+function gRedirigir() {
+  const st = Math.random().toString(36).slice(2) + Date.now().toString(36);
+  lsSet('fono.gstate', st);
+  const p = new URLSearchParams({ client_id: N.clientId.trim(), redirect_uri: gVuelta(), response_type: 'token',
+    scope: G_SCOPE, state: st, include_granted_scopes: 'true', prompt: 'select_account' });
+  location.href = 'https://accounts.google.com/o/oauth2/v2/auth?' + p.toString();
+}
+// Al volver de Google, el permiso llega en la dirección (#access_token=…). Devuelve true si se recibió.
+function gDeVuelta() {
+  if (!/(^|[#&])(access_token|error)=/.test(location.hash)) return false;
+  const h = new URLSearchParams(location.hash.slice(1));
+  try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+  const st = lsGet('fono.gstate', ''); lsSet('fono.gstate', '');
+  if (h.get('error')) {
+    N.errCon = h.get('error') === 'access_denied' ? 'Google denegó el acceso: entra con un correo que esté en «Usuarios de prueba» y pulsa Continuar/Permitir.' : 'Google respondió: ' + h.get('error');
+    setTimeout(() => toast(N.errCon), 600); return false;
+  }
+  if (!st || h.get('state') !== st || !h.get('access_token')) return false;
+  gGuardaToken(h.get('access_token'), h.get('expires_in'));
+  return true;
+}
 
 function gisListo() {
   return !!(window.google && window.google.accounts && window.google.accounts.oauth2 &&
@@ -1885,21 +1917,30 @@ function gisCargar(fresco) {
 }
 const RE_GCID = /^[0-9][0-9a-z_-]*\.apps\.googleusercontent\.com$/i;
 const MSG_TC = 'Google no abrió bien el inicio de sesión. Cierra y abre la app y prueba otra vez; si sigue, revisa que el ID de cliente esté completo (termina en .apps.googleusercontent.com, sin comillas ni espacios) y ten internet sin modo privado.';
-function gToken(interactivo) {
+// interactivo: el usuario tocó «Entrar». auto: reconexión al abrir la app (nunca saca de la app).
+function gToken(interactivo, auto) {
   return new Promise((res, rej) => {
     if (!RE_GCID.test((N.clientId || '').trim())) {
       rej(new Error('El ID de cliente no parece válido: pega el código completo que termina en .apps.googleusercontent.com, sin comillas ni espacios (píldora del motor > Cuenta de Google > Cambiar ID).')); return;
     }
+    if (gTokenVivo()) { res({ access_token: N.token }); return; }
+    if (ES_APP_IOS) {
+      if (interactivo && !auto) { gRedirigir(); return; } // la app se recarga al volver de Google
+      rej(new Error('Tu sesión de Google caducó: toca «Entrar» para reconectar.')); return;
+    }
     const intento = fresco => gisCargar(fresco).then(() => {
       try {
         const tc = window.google.accounts.oauth2.initTokenClient({
-          client_id: N.clientId, scope: 'https://www.googleapis.com/auth/drive.appdata openid email',
-          callback: r => { if (r && r.access_token) { N.token = r.access_token; N.exp = Date.now() + (Math.max(60, parseInt(r.expires_in || 3600, 10) - 60)) * 1000; res(r); }
+          client_id: N.clientId.trim(), scope: G_SCOPE,
+          callback: r => { if (r && r.access_token) { gGuardaToken(r.access_token, r.expires_in); res(r); }
             else rej(new Error((r && r.error_description) || 'Google no devolvió el permiso')); },
-          error_callback: e => rej(new Error(e && e.type === 'popup_closed' ? 'Cerraste la ventana de Google antes de terminar' :
-            'Google rechazó el acceso. Revisa el ID de cliente y que el origen ' + location.origin + ' esté autorizado')) });
-        if (!tc || typeof tc.request !== 'function') { if (!fresco) intento(true); else rej(new Error(MSG_TC)); return; }
-        tc.request({ prompt: interactivo ? '' : 'none' });
+          error_callback: e => {
+            if (e && e.type === 'popup_failed_to_open' && interactivo && !auto) { gRedirigir(); return; }
+            rej(new Error(e && e.type === 'popup_closed' ? 'Cerraste la ventana de Google antes de terminar' :
+              'Google rechazó el acceso. Revisa el ID de cliente y que el origen ' + location.origin + ' esté autorizado'));
+          } });
+        if (!tc || typeof tc.requestAccessToken !== 'function') { if (!fresco) intento(true); else rej(new Error(MSG_TC)); return; }
+        tc.requestAccessToken({ prompt: interactivo ? '' : 'none' });
       } catch (e) {
         if (!fresco) intento(true);
         else rej(e instanceof Error && e.message && e.message !== 'gis-media' ? e : new Error(MSG_TC));
@@ -1915,7 +1956,7 @@ async function gFetch(url, opts) {
   if (!N.token || (N.exp && Date.now() > N.exp)) await gToken(false);
   opts = Object.assign({}, opts); opts.headers = Object.assign({ Authorization: 'Bearer ' + N.token }, opts.headers || {});
   let r = await fetch(url, opts);
-  if (r.status === 401) { await gToken(false); opts.headers.Authorization = 'Bearer ' + N.token; r = await fetch(url, opts); }
+  if (r.status === 401) { N.exp = 0; lsSet('fono.gexp', '0'); await gToken(false); opts.headers.Authorization = 'Bearer ' + N.token; r = await fetch(url, opts); }
   return r;
 }
 async function gEmail() { const r = await fetch(GBASE() + 'oauth2/v3/userinfo', { headers: { Authorization: 'Bearer ' + N.token } });
@@ -2003,7 +2044,7 @@ async function cuentaEntrar(auto, abrirHoja) {
   if (N.busy) return;
   N.st = 'conectando'; if (!auto && abrirHoja !== false) abrirMotor();
   try {
-    await gToken(true);
+    await gToken(true, auto);
     N.email = await gEmail();
     lsSet('fono.gmail', N.email); lsSet('fono.gses', '1'); N.st = 'on'; N.errId = false; N.errCon = '';
     if (!auto) toast('Cuenta conectada: ' + N.email);
@@ -2017,8 +2058,10 @@ async function cuentaEntrar(auto, abrirHoja) {
   }
 }
 function cuentaSalir(abrirHoja) {
+  const viejo = N.token;
+  try { if (viejo) fetch('https://oauth2.googleapis.com/revoke?token=' + encodeURIComponent(viejo), { method: 'POST' }).catch(() => {}); } catch (e) {}
   N.st = 'off'; N.token = ''; N.exp = 0; N.email = ''; N.errId = false; N.errCon = ''; lsSet('fono.gmail', ''); lsSet('fono.gses', '0');
-  try { if (window.google && window.google.accounts) window.google.accounts.oauth2.revoke(N.token, () => {}); } catch (e) {}
+  lsSet('fono.gtok', ''); lsSet('fono.gexp', '0');
   toast('Cuenta desconectada de este teléfono');
   if (abrirHoja !== false) abrirMotor(); else if (S.tab === 'conn') render();
 }
@@ -2164,7 +2207,8 @@ function abrirMotor() {
   }
   if ('serviceWorker' in navigator) { try { navigator.serviceWorker.register('sw.js'); } catch (e) {} }
   motorInicio();
-  if (lsGet('fono.gid', '') && lsGet('fono.gses', '0') === '1') cuentaEntrar(true);
+  if (gDeVuelta()) cuentaEntrar(false, false);
+  else if (lsGet('fono.gid', '') && lsGet('fono.gses', '0') === '1') cuentaEntrar(true);
 })();
 </script>
 </body>
