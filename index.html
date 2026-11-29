@@ -152,8 +152,8 @@ ul{list-style:none;margin:0;padding:0}
 .mini-bar{position:absolute;left:0;bottom:0;height:3px;background:var(--accent);width:0}
 
 nav{display:flex;border-top:1px solid var(--line);background:var(--surface);padding-bottom:env(safe-area-inset-bottom)}
-.tab{flex:1;height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
-  font-size:11px;font-weight:600;color:var(--muted)}
+.tab{flex:1;min-width:0;height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  font-size:10.5px;font-weight:600;color:var(--muted);white-space:nowrap}
 .tab svg{z-index:1}
 .tab[aria-current="page"]{color:var(--accent)}
 .tab[aria-current="page"]::before{content:'';position:absolute;top:5px;width:56px;height:30px;border-radius:999px;
@@ -216,6 +216,8 @@ nav{display:flex;border-top:1px solid var(--line);background:var(--surface);padd
 .tab-dot[hidden]{display:none}
 .badge{display:inline-grid;place-items:center;min-width:18px;height:18px;border-radius:9px;background:var(--accent);color:var(--accent-ink);font-size:11px;font-weight:700;padding:0 5px}
 .tile img{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block;background:var(--raised)}
+.tile{position:relative}
+.tile img.rlogo{position:absolute;inset:0;object-fit:contain;background:#fff;padding:3px}
 .qbar{height:3px;background:var(--line);border-radius:2px;overflow:hidden;margin-top:5px}
 .qbar i{display:block;height:100%;background:var(--accent);width:0;transition:width .4s}
 .cover{width:88px;height:88px;border-radius:14px;object-fit:cover;display:block;background:var(--raised);border:1px solid var(--line);flex:none}
@@ -360,6 +362,7 @@ html.radio main .banner,html.radio main .empty{max-width:none}
   <nav>
     <button class="tab" id="tabSongs" data-tab="songs"></button>
     <button class="tab" id="tabLists" data-tab="lists"></button>
+    <button class="tab" id="tabRadio" data-tab="radio"></button>
     <button class="tab" id="tabYT" data-tab="yt"></button>
     <button class="tab" id="tabSP" data-tab="sp"></button>
     <button class="tab" id="tabFind" data-tab="find"></button>
@@ -417,6 +420,9 @@ const lsGet = (k, d) => { try { const v = localStorage.getItem(k); return v === 
 const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
 
 const I = {
+  radio:'<svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="12" rx="2.5"/><path d="m7 8 9-4.5"/><circle cx="15.5" cy="14" r="2.6"/><path d="M6.5 12.5h3M6.5 15.5h3"/></svg>',
+  globe:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.7 3.8 5.7 3.8 9s-1.2 6.3-3.8 9c-2.6-2.7-3.8-5.7-3.8-9S9.4 5.7 12 3z"/></svg>',
+  heartOn:'<svg class="solid" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.2 3.5 9.4 3.5 6.7 5.6 4.5 8.3 4.5c1.5 0 2.9.7 3.7 1.9.8-1.2 2.2-1.9 3.7-1.9 2.7 0 4.8 2.2 4.8 4.9 0 3.8-3.5 7.1-8.5 11.1z"/></svg>',
   note:'<svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>',
   list:'<svg viewBox="0 0 24 24"><path d="M4 6h12M4 12h12M4 18h7"/><path d="M17 15v6l5-3z"/></svg>',
   play:'<svg class="solid" viewBox="0 0 24 24"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></svg>',
@@ -569,7 +575,7 @@ function trackRow(t, pos) {
 
 function render() {
   const head = $('#header'), main = $('#main');
-  for (const [el, tab, ic, label] of [['#tabSongs', 'songs', I.note, 'Canciones'], ['#tabLists', 'lists', I.list, 'Playlists'], ['#tabYT', 'yt', I.yt, 'YouTube'], ['#tabSP', 'sp', I.spot, 'Spotify'], ['#tabFind', 'find', I.search, 'Descubrir'], ['#tabConn', 'conn', I.mail, 'Conectar']]) {
+  for (const [el, tab, ic, label] of [['#tabSongs', 'songs', I.note, 'Canciones'], ['#tabLists', 'lists', I.list, 'Playlists'], ['#tabRadio', 'radio', I.radio, 'Radio'], ['#tabYT', 'yt', I.yt, 'YouTube'], ['#tabSP', 'sp', I.spot, 'Spotify'], ['#tabFind', 'find', I.search, 'Descubrir'], ['#tabConn', 'conn', I.mail, 'Conectar']]) {
     $(el).innerHTML = ic + label; if (S.tab === tab) $(el).setAttribute('aria-current', 'page'); else $(el).removeAttribute('aria-current'); }
 
   if (S.tab === 'songs') {
@@ -619,6 +625,7 @@ function render() {
     h += `<div class="foot" id="foot"></div>`;
     main.innerHTML = h; main.dataset.ids = JSON.stringify(shown.map(t => t.id));
     footer();
+  } else if (S.tab === 'radio') { renderRadio(head, main);
   } else if (S.tab === 'yt') { renderYT(head, main);
   } else if (S.tab === 'sp') { renderSP(head, main);
   } else if (S.tab === 'find') { renderFind(head, main);
@@ -799,6 +806,7 @@ async function trackUrl(id) {
 }
 
 async function loadAndPlay() {
+  radioApagar();
   const token = ++P.token; const id = P.queue[P.qi];
   if (!S.tracks.has(id)) { P.queue.splice(P.qi, 1); if (!P.queue.length) return stopAll(); if (P.qi >= P.queue.length) P.qi = 0; return loadAndPlay(); }
   let url;
@@ -824,6 +832,7 @@ async function preloadNext() {
 }
 
 function next(auto) {
+  if (!auto && radioOn()) return radioSalto(1);
   if (!P.queue.length) return;
   const ni = nextIndex();
   if (ni < 0) { if (auto) { audio.pause(); audio.currentTime = 0; updatePlayState(); return; } P.qi = 0; }
@@ -831,11 +840,12 @@ function next(auto) {
   loadAndPlay();
 }
 function prev() {
+  if (radioOn()) return radioSalto(-1);
   if (!P.queue.length) return;
   if (audio.currentTime > 3 || (P.qi === 0 && P.repeat !== 'all')) { audio.currentTime = 0; return; }
   P.qi = P.qi === 0 ? P.queue.length - 1 : P.qi - 1; loadAndPlay();
 }
-function toggle() { if (!P.cur) return; if (audio.paused) { const p = audio.play(); if (p) p.catch(() => {}); } else audio.pause(); }
+function toggle() { if (radioOn()) return radioToggle(); if (!P.cur) return; if (audio.paused) { const p = audio.play(); if (p) p.catch(() => {}); } else audio.pause(); }
 function stopAll() {
   P.token++; audio.pause(); audio.removeAttribute('src'); try { audio.load(); } catch (e) {}
   if (P.url) URL.revokeObjectURL(P.url); if (P.pre) URL.revokeObjectURL(P.pre.url);
@@ -873,10 +883,11 @@ function updateTime() {
   }
 }
 function updatePlayState() {
-  const ic = audio.paused ? I.play : I.pause; $('#miniPlay').innerHTML = ic; $('#btnPlay').innerHTML = ic;
+  const rad = radioOn(), parado = rad ? radioAudio.paused : audio.paused;
+  const ic = parado ? I.play : I.pause; $('#miniPlay').innerHTML = ic; $('#btnPlay').innerHTML = ic;
   if (P.rate && audio.playbackRate !== P.rate) audio.playbackRate = P.rate;
   if (eq && eq.ctx.state === 'suspended') eq.ctx.resume().catch(() => {});
-  if ('mediaSession' in navigator) navigator.mediaSession.playbackState = P.cur ? (audio.paused ? 'paused' : 'playing') : 'none';
+  if ('mediaSession' in navigator) navigator.mediaSession.playbackState = rad || P.cur ? (parado ? 'paused' : 'playing') : 'none';
 }
 function updateToggles() {
   $('#btnShuffle').innerHTML = I.shuffle; $('#btnShuffle').classList.toggle('on', P.shuffle); $('#btnShuffle').setAttribute('aria-pressed', P.shuffle);
@@ -884,6 +895,7 @@ function updateToggles() {
   $('#btnRepeat').setAttribute('aria-label', P.repeat === 'off' ? 'Repetir: desactivado' : P.repeat === 'all' ? 'Repetir: toda la lista' : 'Repetir: esta canción');
 }
 function updateNow() {
+  if (radioOn()) { radioMini(); updatePlayState(); return; }
   const t = S.tracks.get(P.cur); $('#mini').hidden = !t;
   if (t) {
     const art = t.cover ? `<img src="${esc(t.cover)}" alt="" onerror="this.remove()">` : I.note;
@@ -902,14 +914,15 @@ function updateNow() {
 }
 if ('mediaSession' in navigator) {
   const h = (a, f) => { try { navigator.mediaSession.setActionHandler(a, f); } catch (e) {} };
-  h('play', () => { const p = audio.play(); if (p) p.catch(() => {}); }); h('pause', () => audio.pause());
+  h('play', () => { if (radioOn()) { if (radioAudio.paused) radioToggle(); return; } const p = audio.play(); if (p) p.catch(() => {}); });
+  h('pause', () => { if (radioOn()) radioAudio.pause(); else audio.pause(); });
   h('nexttrack', () => next(false)); h('previoustrack', prev);
   h('seekto', e => { if (e.seekTime !== undefined) { audio.currentTime = e.seekTime; updateTime(); } });
 }
 
 $('#seek').addEventListener('input', () => { seeking = true; });
 $('#seek').addEventListener('change', e => { if (isFinite(audio.duration)) audio.currentTime = e.target.value / 1000 * audio.duration; seeking = false; });
-$('#miniOpen').addEventListener('click', () => $('#np').classList.add('open'));
+$('#miniOpen').addEventListener('click', () => { if (radioOn()) { S.tab = 'radio'; $('#header').innerHTML = ''; render(); return; } $('#np').classList.add('open'); });
 $('#npClose').addEventListener('click', () => $('#np').classList.remove('open'));
 $('#miniPlay').addEventListener('click', toggle); $('#btnPlay').addEventListener('click', toggle);
 $('#miniNext').addEventListener('click', () => next(false)); $('#btnNext').addEventListener('click', () => next(false));
@@ -973,7 +986,7 @@ function sleepArmar(op) {
   if (op === 'end') { sleepFinCancion = true; toast('Se pausará al terminar esta canción'); }
   else { const min = parseInt(op, 10); sleepHasta = Date.now() + min * 60000;
     sleepTick = setInterval(() => { const q = sleepHasta - Date.now();
-      if (q <= 0) { sleepCancel(); audio.pause(); toast('Temporizador: música pausada'); return; }
+      if (q <= 0) { sleepCancel(); audio.pause(); radioAudio.pause(); toast('Temporizador: música pausada'); return; }
       const m = Math.floor(q / 60000), s = Math.floor(q % 60000 / 1000);
       let sm = $('#npSleep small'); if (!sm) { sm = document.createElement('small'); $('#npSleep').appendChild(sm); }
       sm.textContent = m + ':' + String(s).padStart(2, '0'); }, 1000);
@@ -1254,7 +1267,7 @@ function renderFind(head, main) {
 /* ---------- conectar: tu correo para sincronizar + compartir y recibir canciones ---------- */
 function renderConn(head, main) {
   head.innerHTML = `<div class="head-row"><h1>Conectar</h1><span style="flex:1"></span>${pillCuenta()}${pillMotor()}</div>`;
-  let h = '<div class="head2"><span class="meta"><span class="t" style="font-size:17px">Tu correo (Gmail)</span><span class="s">Copia tu música entre teléfono, radio y computadora con tu cuenta · versión 18</span></span></div>';
+  let h = '<div class="head2"><span class="meta"><span class="t" style="font-size:17px">Tu correo (Gmail)</span><span class="s">Copia tu música entre teléfono, radio y computadora con tu cuenta · versión 19</span></span></div>';
   if (N.busy) h += `<div class="empty" style="margin-top:8px"><b>${esc(N.nota || 'Conectando con Google…')}</b>La sincronización va en marcha; al terminar verás aquí el resultado.</div>`;
   else if (N.token) h += `<div class="empty" style="margin-top:8px"><b style="overflow-wrap:anywhere">${esc(N.email || 'Cuenta de Google')}</b>Conectada. Tus canciones se copian a tu Google Drive y llegan solas a cualquier dispositivo donde inicies sesión con la misma cuenta.</div>
     <div class="actions" style="margin-top:10px"><button class="btn primary" data-act="connsync">Sincronizar ahora</button>
@@ -1417,6 +1430,154 @@ function addToPlaylistSheet() {
   });
 }
 
+/* ---------- Radio en línea (emisoras por internet) ----------
+   Directorio público y gratuito Radio Browser (radio-browser.info). Solo emisoras https,
+   porque la app es https. Suena en un reproductor aparte: al tocar una canción
+   guardada la radio se apaga sola, y al tocar una emisora la canción se pausa. */
+var R = null;
+const radioAudio = new Audio(); radioAudio.preload = 'none';
+const R_SERV = ['https://de1.api.radio-browser.info', 'https://de2.api.radio-browser.info', 'https://all.api.radio-browser.info'];
+const R_GEN = [['top', 'Populares'], ['fav', '♥ Favoritas'], ['pop', 'Pop'], ['rock', 'Rock'], ['salsa', 'Salsa'], ['cumbia', 'Cumbia'],
+  ['reggaeton', 'Reggaetón'], ['balada', 'Baladas'], ['romantic', 'Románticas'], ['merengue', 'Merengue'], ['bachata', 'Bachata'],
+  ['vallenato', 'Vallenato'], ['ranchera', 'Rancheras'], ['folk', 'Folclore'], ['80s', 'Años 80'], ['90s', 'Años 90'],
+  ['electronic', 'Electrónica'], ['jazz', 'Jazz'], ['classical', 'Clásica'], ['news', 'Noticias'], ['sports', 'Deportes'],
+  ['christian', 'Cristiana'], ['chillout', 'Relajante']];
+const R_PAISES = [['all', 'Todo el mundo'], ['PE', 'Perú'], ['MX', 'México'], ['CO', 'Colombia'], ['AR', 'Argentina'], ['CL', 'Chile'],
+  ['EC', 'Ecuador'], ['VE', 'Venezuela'], ['BO', 'Bolivia'], ['PY', 'Paraguay'], ['UY', 'Uruguay'], ['DO', 'Rep. Dominicana'],
+  ['CU', 'Cuba'], ['PR', 'Puerto Rico'], ['GT', 'Guatemala'], ['HN', 'Honduras'], ['SV', 'El Salvador'], ['NI', 'Nicaragua'],
+  ['CR', 'Costa Rica'], ['PA', 'Panamá'], ['ES', 'España'], ['US', 'Estados Unidos'], ['BR', 'Brasil'], ['GB', 'Reino Unido'], ['IT', 'Italia'], ['FR', 'Francia']];
+function radioPaisInicial() {
+  const g = lsGet('fono.rpais', ''); if (g) return g;
+  const m = /-([A-Z]{2})$/i.exec(navigator.language || ''); const c = m ? m[1].toUpperCase() : '';
+  return R_PAISES.some(p => p[0] === c) ? c : 'all';
+}
+R = { on: false, st: null, cola: [], list: [], loading: false, error: '', clave: '', q: '', cache: {}, pais: radioPaisInicial(), vista: 'top',
+  favs: (() => { try { return JSON.parse(lsGet('fono.rfav', '[]')) || []; } catch (e) { return []; } })() };
+if (R.favs.length) R.vista = 'fav';
+function radioOn() { return !!(R && R.on && R.st); }
+function radioPaisNombre(c) { const p = R_PAISES.find(x => x[0] === c); return p ? p[1] : c; }
+function radioEsFav(st) { return R.favs.some(f => f.id === st.id); }
+function radioLimpia(s) {
+  return { id: s.stationuuid, name: (s.name || '').trim() || 'Emisora', url: s.url_resolved || s.url, logo: /^https:/i.test(s.favicon || '') ? s.favicon : '',
+    tags: (s.tags || '').split(',').map(t => t.trim()).filter(Boolean).slice(0, 3).join(', '), pais: s.countrycode || '', kbps: s.bitrate || 0 };
+}
+async function radioApi(ruta) {
+  let ult;
+  for (const sv of R_SERV) {
+    const ac = new AbortController(); const to = setTimeout(() => ac.abort(), 9000);
+    try { const r = await fetch(sv + ruta, { signal: ac.signal }); clearTimeout(to); if (r.ok) return await r.json(); ult = new Error('HTTP ' + r.status); }
+    catch (e) { clearTimeout(to); ult = e; }
+  }
+  throw ult || new Error('sin respuesta');
+}
+async function radioBuscar() {
+  if (R.vista === 'fav') { R.list = R.favs.slice(); R.error = ''; R.loading = false; R.clave = 'fav'; if (S.tab === 'radio') render(); return; }
+  const p = new URLSearchParams({ hidebroken: 'true', is_https: 'true', order: 'clickcount', reverse: 'true', limit: '80' });
+  if (R.pais !== 'all') p.set('countrycode', R.pais);
+  if (R.vista.startsWith('q:')) p.set('name', R.vista.slice(2)); else if (R.vista !== 'top') p.set('tag', R.vista);
+  const clave = p.toString(); R.clave = clave;
+  if (R.cache[clave]) { R.list = R.cache[clave]; R.error = ''; R.loading = false; if (S.tab === 'radio') render(); return; }
+  R.loading = true; R.error = ''; R.list = []; if (S.tab === 'radio') render();
+  try {
+    const d = await radioApi('/json/stations/search?' + clave); if (R.clave !== clave) return;
+    const vistos = new Set();
+    R.list = d.map(radioLimpia).filter(s => { const k = s.name.toLowerCase(); if (!/^https:\/\//i.test(s.url) || vistos.has(k)) return false; vistos.add(k); return true; });
+    R.cache[clave] = R.list;
+  } catch (e) {
+    if (R.clave !== clave) return;
+    R.error = navigator.onLine === false ? 'No hay internet. La radio en línea necesita conexión; tu música guardada sigue sonando en «Canciones».'
+      : 'El directorio de emisoras no respondió. Revisa la conexión y vuelve a tocar el género.';
+  }
+  R.loading = false; if (S.tab === 'radio') render();
+}
+function renderRadio(head, main) {
+  main.dataset.ids = '[]';
+  if (!head.querySelector('#radioForm')) {
+    head.innerHTML = `<div class="head-row"><h1>Radio en línea</h1>
+        <button class="btn" data-act="rpais" aria-label="Cambiar el país de las emisoras">${I.globe}<span id="rPaisTxt"></span></button></div>
+      <form class="find-form" id="radioForm"><input class="search" id="radioq" type="search" placeholder="Buscar emisora por nombre" autocomplete="off" aria-label="Buscar emisora">
+        <button class="btn primary">${I.search}Buscar</button></form>
+      <div class="chips" id="rChips"></div>`;
+    $('#radioq').value = R.q;
+  }
+  $('#rPaisTxt').textContent = radioPaisNombre(R.pais);
+  $('#rChips').innerHTML = R_GEN.map(([g, l]) => `<button class="chip${R.vista === g ? ' on' : ''}" data-act="rgen" data-g="${g}" aria-pressed="${R.vista === g}">${l}</button>`).join('');
+  if (!R.loading && !R.error && !R.clave) { radioBuscar(); return; }
+  let h = '';
+  if (R.vista.startsWith('q:')) h += `<div class="sub" style="margin:0 2px 8px">Resultados de «${esc(R.vista.slice(2))}» · ${esc(radioPaisNombre(R.pais))}</div>`;
+  if (R.loading) h += '<div class="empty"><b>Buscando emisoras…</b>Consultando el directorio de radios en línea.</div>';
+  else if (R.error) h += `<div class="empty"><b>No se pudo cargar</b>${esc(R.error)}</div>`;
+  else if (!R.list.length) h += R.vista === 'fav'
+    ? '<div class="empty"><b>Aún no hay favoritas</b>Toca el corazón al lado de una emisora para tenerla siempre aquí.</div>'
+    : `<div class="empty"><b>Sin emisoras</b>No encontré emisoras así en ${esc(radioPaisNombre(R.pais))}. Prueba con otro género o cambia el país a «Todo el mundo».</div>`;
+  else h += `<ul class="list">${R.list.map((s, i) => { const fav = radioEsFav(s), cur = radioOn() && R.st.id === s.id;
+      const sub = [s.tags, s.pais && R.pais === 'all' ? radioPaisNombre(s.pais) : '', s.kbps ? s.kbps + ' kbps' : ''].filter(Boolean).join(' · ');
+      return `<li class="row${cur ? ' cur' : ''}"><button class="row-main" data-act="rplay" data-i="${i}" aria-label="Escuchar ${esc(s.name)}">
+        <span class="tile" style="--h:${hue(s.name)}">${I.radio}${s.logo ? `<img class="rlogo" src="${esc(s.logo)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}</span>
+        <span class="meta"><span class="t">${esc(s.name)}</span><span class="s">${esc(sub || 'En vivo')}</span></span></button>
+        <button class="icon-btn" data-act="rfav" data-i="${i}" aria-pressed="${fav}" aria-label="${fav ? 'Quitar de' : 'Guardar en'} favoritas ${esc(s.name)}"${fav ? ' style="color:var(--accent)"' : ''}>${fav ? I.heartOn : I.heart}</button></li>`; }).join('')}</ul>
+      <div class="foot">Emisoras en vivo del directorio libre radio-browser.info. Necesitan internet y gastan datos (unos 60 MB por hora a 128 kbps).</div>`;
+  main.innerHTML = h;
+}
+function radioTocar(st, cola) {
+  if (!st) return;
+  if (P.cur && !audio.paused) audio.pause();
+  R.on = true; R.st = st; if (cola) R.cola = cola.slice();
+  radioAudio.src = st.url; const pr = radioAudio.play(); if (pr) pr.catch(() => {});
+  radioApi('/json/url/' + encodeURIComponent(st.id)).catch(() => {});   // cuenta la escucha en el directorio
+  updateNow(); if (S.tab === 'radio') render();
+}
+function radioToggle() {
+  if (!radioOn()) return;
+  if (radioAudio.paused) { radioAudio.src = R.st.url; const pr = radioAudio.play(); if (pr) pr.catch(() => {}); }   // al volver, en vivo
+  else radioAudio.pause();
+}
+function radioSalto(d) {
+  if (!radioOn() || !R.cola.length) return;
+  const i = R.cola.findIndex(s => s.id === R.st.id); radioTocar(R.cola[(i + d + R.cola.length) % R.cola.length]);
+}
+function radioApagar() {
+  if (!R || !R.on) return;
+  R.on = false; R.st = null; clearTimeout(radioEspera); radioAudio.pause(); radioAudio.removeAttribute('src'); try { radioAudio.load(); } catch (e) {}
+  updateNow(); if (S.tab === 'radio') render();
+}
+function radioMini() {
+  const s = R.st; $('#mini').hidden = false; $('#miniBar').style.width = '0';
+  $('#miniTile').style.setProperty('--h', hue(s.name));
+  $('#miniTile').innerHTML = I.radio + (s.logo ? `<img class="rlogo" src="${esc(s.logo)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : '');
+  $('#miniTitle').textContent = s.name; $('#miniArtist').textContent = 'Radio en línea · en vivo';
+  if ('mediaSession' in navigator && window.MediaMetadata) {
+    navigator.mediaSession.metadata = new MediaMetadata({ title: s.name, artist: 'Radio en línea', album: s.tags || '',
+      artwork: [...(s.logo ? [{ src: s.logo, sizes: '256x256' }] : []), { src: new URL('icon-512.png', location.href).href, sizes: '512x512', type: 'image/png' }] });
+  }
+  document.querySelectorAll('.row.cur').forEach(r => r.classList.remove('cur'));
+}
+var radioEspera = null;
+radioAudio.addEventListener('play', updatePlayState);
+radioAudio.addEventListener('pause', updatePlayState);
+radioAudio.addEventListener('waiting', () => { clearTimeout(radioEspera); if (radioOn()) radioEspera = setTimeout(() => { if (radioOn() && !radioAudio.paused) toast('La emisora tarda en cargar… si sigue en silencio, prueba otra.'); }, 10000); });
+radioAudio.addEventListener('playing', () => clearTimeout(radioEspera));
+radioAudio.addEventListener('error', () => { if (radioOn() && radioAudio.getAttribute('src')) { clearTimeout(radioEspera); toast('Esta emisora no responde ahora. Prueba otra.'); updatePlayState(); } });
+audio.addEventListener('play', () => { if (radioOn()) radioApagar(); });
+async function radioElegirPais() {
+  const c = await askOptions('¿De qué país quieres las emisoras?', '', R_PAISES.map(([id, n]) => ({ id, label: (R.pais === id ? '✓ ' : '') + n })));
+  if (!c || c === R.pais) return;
+  R.pais = c; lsSet('fono.rpais', c); if (R.vista === 'fav') R.vista = 'top'; R.list = []; R.clave = ''; render();
+}
+async function radioAccion(act, b) {
+  if (act === 'rgen') { R.vista = b.dataset.g; R.clave = ''; R.error = ''; render(); $('#main').scrollTop = 0; }
+  else if (act === 'rpais') radioElegirPais();
+  else if (act === 'rplay') { const s = R.list[+b.dataset.i]; if (!s) return; if (radioOn() && R.st.id === s.id) radioToggle(); else radioTocar(s, R.list); }
+  else if (act === 'rfav') {
+    const s = R.list[+b.dataset.i]; if (!s) return;
+    if (radioEsFav(s)) { R.favs = R.favs.filter(f => f.id !== s.id); toast('Quitada de favoritas'); }
+    else { R.favs.push(s); toast('Guardada en favoritas'); }
+    lsSet('fono.rfav', JSON.stringify(R.favs));
+    if (R.vista === 'fav') R.list = R.favs.slice();
+    render();
+  }
+}
+
 document.addEventListener('click', async e => {
   const tab = e.target.closest('[data-tab]');
   if (tab) { if (S.tab === tab.dataset.tab) { if (S.tab === 'lists') S.listId = null; if (S.tab === 'songs') S.carpeta = null; if (S.tab === 'find') { S.find.album = null; S.find.sitio = null; } }
@@ -1425,6 +1586,7 @@ document.addEventListener('click', async e => {
   const act = b.dataset.act, id = b.dataset.id, pos = b.dataset.pos !== undefined ? +b.dataset.pos : undefined;
   const ids = JSON.parse($('#main').dataset.ids || '[]');
   const ctx = S.tab === 'find' && S.find.album ? S.find.album.title : S.tab === 'lists' && playlist(S.listId) ? playlist(S.listId).name : 'Todas las canciones';
+  if (act === 'rgen' || act === 'rpais' || act === 'rplay' || act === 'rfav') { radioAccion(act, b); return; }
   if (act === 'play') { const i = pos !== undefined ? pos : ids.indexOf(id); if (id === P.cur && P.ctx === ctx) { $('#np').classList.add('open'); if (audio.paused) toggle(); } else startQueue(ids, Math.max(0, i), ctx); }
   else if (act === 'more') trackMenu(id, pos);
   else if (act === 'import') { importTarget = null; $('#file').click(); }
@@ -1483,6 +1645,7 @@ document.addEventListener('submit', e => {
   else if (e.target.id === 'ytLink') { e.preventDefault(); const v = $('#ytl').value.trim(); if (v) { $('#ytl').blur(); ytEnlace(v); } }
   else if (e.target.id === 'spLink') { e.preventDefault(); const v = $('#spl').value.trim(); if (v) { $('#spl').blur(); spAbrir(v); } }
   else if (e.target.id === 'sitioForm') { e.preventDefault(); sitioAnadir(); }
+  else if (e.target.id === 'radioForm') { e.preventDefault(); const v = $('#radioq').value.trim(); R.q = v; $('#radioq').blur(); R.vista = v ? 'q:' + v : 'top'; R.clave = ''; R.error = ''; render(); }
 });
 document.addEventListener('input', e => { if (e.target.id === 'search') { S.search = e.target.value; render(); } });
 
@@ -2056,7 +2219,7 @@ function gisCargar(fresco) {
   return _gisP;
 }
 const RE_GCID = /^[0-9][0-9a-z_-]*\.apps\.googleusercontent\.com$/i;
-const MSG_TC = 'Google no abrió bien el inicio de sesión. Cierra y abre la app y prueba otra vez; si sigue, revisa que el ID de cliente esté completo (termina en .apps.googleusercontent.com, sin comillas ni espacios) y ten internet sin modo privado. (v18)';
+const MSG_TC = 'Google no abrió bien el inicio de sesión. Cierra y abre la app y prueba otra vez; si sigue, revisa que el ID de cliente esté completo (termina en .apps.googleusercontent.com, sin comillas ni espacios) y ten internet sin modo privado. (v19)';
 // interactivo: el usuario tocó «Entrar». auto: reconexión al abrir la app (nunca saca de la app).
 function gToken(interactivo, auto) {
   return new Promise((res, rej) => {
@@ -2167,7 +2330,7 @@ async function cuentaConfigurar() {
     const v = await pedirId();
     if (v === null) return false;
     const limpio = limpiarId(v);
-    if (limpio && !RE_GCID.test(limpio)) { toast('Ese ID no parece válido. Debe verse así: 123456789012-abc…xyz.apps.googleusercontent.com (leí: «' + limpio.slice(0, 40) + (limpio.length > 40 ? '…' : '') + '»). (v18)'); continue; }
+    if (limpio && !RE_GCID.test(limpio)) { toast('Ese ID no parece válido. Debe verse así: 123456789012-abc…xyz.apps.googleusercontent.com (leí: «' + limpio.slice(0, 40) + (limpio.length > 40 ? '…' : '') + '»). (v19)'); continue; }
     N.clientId = limpio || ID_APP; lsSet('fono.gid', limpio); N.errId = false; N.errCon = '';
     toast(N.clientId ? 'ID de cliente guardado' : 'ID de cliente borrado');
     if (S.tab === 'conn') render(); else abrirMotor();
@@ -2187,7 +2350,7 @@ async function cuentaEntrar(auto, abrirHoja) {
     await gToken(true, auto);
     N.email = await gEmail();
     lsSet('fono.gmail', N.email); lsSet('fono.gses', '1'); N.st = 'on'; N.errId = false; N.errCon = '';
-    if (!auto) toast('Cuenta conectada: ' + N.email + ' (v18)');
+    if (!auto) toast('Cuenta conectada: ' + N.email + ' (v19)');
     sincronizar(auto, abrirHoja);
   } catch (e) {
     N.st = 'off'; N.token = ''; lsSet('fono.gses', '0');
