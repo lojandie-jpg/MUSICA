@@ -1254,7 +1254,7 @@ function renderFind(head, main) {
 /* ---------- conectar: tu correo para sincronizar + compartir y recibir canciones ---------- */
 function renderConn(head, main) {
   head.innerHTML = `<div class="head-row"><h1>Conectar</h1><span style="flex:1"></span>${pillCuenta()}${pillMotor()}</div>`;
-  let h = '<div class="head2"><span class="meta"><span class="t" style="font-size:17px">Tu correo (Gmail)</span><span class="s">Copia tu música entre teléfono, radio y computadora con tu cuenta · versión 17</span></span></div>';
+  let h = '<div class="head2"><span class="meta"><span class="t" style="font-size:17px">Tu correo (Gmail)</span><span class="s">Copia tu música entre teléfono, radio y computadora con tu cuenta · versión 18</span></span></div>';
   if (N.busy) h += `<div class="empty" style="margin-top:8px"><b>${esc(N.nota || 'Conectando con Google…')}</b>La sincronización va en marcha; al terminar verás aquí el resultado.</div>`;
   else if (N.token) h += `<div class="empty" style="margin-top:8px"><b style="overflow-wrap:anywhere">${esc(N.email || 'Cuenta de Google')}</b>Conectada. Tus canciones se copian a tu Google Drive y llegan solas a cualquier dispositivo donde inicies sesión con la misma cuenta.</div>
     <div class="actions" style="margin-top:10px"><button class="btn primary" data-act="connsync">Sincronizar ahora</button>
@@ -1981,7 +1981,23 @@ function refrescaHojaMotor() { if (hojaMotor && !$('#backdrop').hidden) abrirMot
    sesión con la misma cuenta baja esa copia: canciones, carpetas,
    favoritas y playlists se unen, no se borra nada. */
 const GBASE = () => (window.FONO_DRIVE_API || 'https://www.googleapis.com/');
-const N = { st: 'off', email: lsGet('fono.gmail', ''), clientId: lsGet('fono.gid', ''), token: lsGet('fono.gtok', ''), exp: +lsGet('fono.gexp', '0') || 0, busy: false, nota: '', manId: '', errId: false, errCon: '' };
+/* ID de cliente de esta app (no es secreto: Google lo muestra en la página de inicio de sesión).
+   Solo sirve en lojandie-jpg.github.io, así la radio y el iPhone no tienen que escribirlo. */
+const ID_APP = location.hostname === 'lojandie-jpg.github.io' ? '913136607484-rudfevksned2uvr4i9g6k54niuhs03uc.apps.googleusercontent.com' : '';
+/* Limpia lo que se pega o escribe: espacios y saltos de línea en medio (teclados de radio y
+   autocorrector), caracteres invisibles, guiones raros, mayúsculas, comillas, texto alrededor,
+   «.con» en vez de «.com» y el final .apps.googleusercontent.com si falta. */
+function limpiarId(v) {
+  let t = String(v || '').normalize('NFKC').toLowerCase()
+    .replace(/[\s​-‏⁠﻿­]+/g, '')
+    .replace(/[‐-―−]/g, '-').replace(/["'`«»“”‘’]/g, '');
+  const m = /\d+-[0-9a-z_]+\.apps\.googleusercontent\.co[mn]?/.exec(t);
+  if (m) return m[0].replace(/\.co[mn]?$/, '.com');
+  const p = /^(\d+-[0-9a-z_]+)(\.apps(\.googleusercontent)?)?\.?$/.exec(t);
+  if (p) return p[1] + '.apps.googleusercontent.com';
+  return t;
+}
+const N = { st: 'off', email: lsGet('fono.gmail', ''), clientId: (() => { const g = limpiarId(lsGet('fono.gid', '')); return /^[0-9][0-9a-z_-]*\.apps\.googleusercontent\.com$/.test(g) ? g : ID_APP; })(), token: lsGet('fono.gtok', ''), exp: +lsGet('fono.gexp', '0') || 0, busy: false, nota: '', manId: '', errId: false, errCon: '' };
 const G_SCOPE = 'https://www.googleapis.com/auth/drive.appdata openid email';
 // En el iPhone (app instalada en pantalla de inicio) las ventanas emergentes de Google fallan:
 // ahí se inicia sesión saliendo a la página de Google y volviendo a la app (redirección).
@@ -2040,7 +2056,7 @@ function gisCargar(fresco) {
   return _gisP;
 }
 const RE_GCID = /^[0-9][0-9a-z_-]*\.apps\.googleusercontent\.com$/i;
-const MSG_TC = 'Google no abrió bien el inicio de sesión. Cierra y abre la app y prueba otra vez; si sigue, revisa que el ID de cliente esté completo (termina en .apps.googleusercontent.com, sin comillas ni espacios) y ten internet sin modo privado. (v17)';
+const MSG_TC = 'Google no abrió bien el inicio de sesión. Cierra y abre la app y prueba otra vez; si sigue, revisa que el ID de cliente esté completo (termina en .apps.googleusercontent.com, sin comillas ni espacios) y ten internet sin modo privado. (v18)';
 // interactivo: el usuario tocó «Entrar». auto: reconexión al abrir la app (nunca saca de la app).
 function gToken(interactivo, auto) {
   return new Promise((res, rej) => {
@@ -2128,7 +2144,7 @@ function pedirId() {
   return new Promise(res => {
     openSheet(`<h2>ID de cliente de Google (OAuth 2.0 · tipo Web)</h2>
       <form id="askForm" class="sheet-form"><p style="font-size:13px;flex:none">Tu correo de Gmail es la cuenta con la que entras. El <b>ID de cliente</b> es un permiso gratuito que se crea una sola vez y deja que la app use tu propio Drive.</p>
-      <div class="sheet-body"><input class="search" id="askInput" type="text" maxlength="120" autocomplete="off" spellcheck="false" aria-label="ID de cliente de Google">
+      <div class="sheet-body"><input class="search" id="askInput" type="text" maxlength="600" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="url" aria-label="ID de cliente de Google">
       <div id="gHelpBody" hidden style="margin-top:8px">${pasosIdHTML()}</div></div>
       <div class="sheet-foot"><button type="button" class="btn" id="gHelp">¿Cómo se crea? Ver pasos</button><button type="button" class="btn" data-sheet="cancel">Cancelar</button><button class="btn primary">Guardar</button></div></form>`);
     sheetResolve = res;
@@ -2150,9 +2166,9 @@ async function cuentaConfigurar() {
   for (;;) {
     const v = await pedirId();
     if (v === null) return false;
-    const limpio = v.trim().replace(/^["'`]+|["'`]+$/g, '');
-    if (limpio && !RE_GCID.test(limpio)) { toast('Ese ID no parece válido: debe terminar en .apps.googleusercontent.com, sin comillas ni espacios. Pégalo de nuevo completo.'); continue; }
-    N.clientId = limpio; lsSet('fono.gid', N.clientId); N.errId = false; N.errCon = '';
+    const limpio = limpiarId(v);
+    if (limpio && !RE_GCID.test(limpio)) { toast('Ese ID no parece válido. Debe verse así: 123456789012-abc…xyz.apps.googleusercontent.com (leí: «' + limpio.slice(0, 40) + (limpio.length > 40 ? '…' : '') + '»). (v18)'); continue; }
+    N.clientId = limpio || ID_APP; lsSet('fono.gid', limpio); N.errId = false; N.errCon = '';
     toast(N.clientId ? 'ID de cliente guardado' : 'ID de cliente borrado');
     if (S.tab === 'conn') render(); else abrirMotor();
     return true;
@@ -2171,7 +2187,7 @@ async function cuentaEntrar(auto, abrirHoja) {
     await gToken(true, auto);
     N.email = await gEmail();
     lsSet('fono.gmail', N.email); lsSet('fono.gses', '1'); N.st = 'on'; N.errId = false; N.errCon = '';
-    if (!auto) toast('Cuenta conectada: ' + N.email + ' (v17)');
+    if (!auto) toast('Cuenta conectada: ' + N.email + ' (v18)');
     sincronizar(auto, abrirHoja);
   } catch (e) {
     N.st = 'off'; N.token = ''; lsSet('fono.gses', '0');
