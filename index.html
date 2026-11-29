@@ -13,6 +13,17 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#eef0f4" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#11151d" media="(prefers-color-scheme: dark)">
+<script>
+/* Modo radio: lo activa la app Android (APK) abriendo la dirección con ?radio=1; ?radio=0 lo quita.
+   Solo cambia la apariencia (pantalla horizontal del coche); el contenido es el mismo. */
+(function () {
+  try {
+    var m = /[?&]radio=([01])/.exec(location.search);
+    if (m) localStorage.setItem('fono.radio', m[1]);
+    if (localStorage.getItem('fono.radio') === '1') document.documentElement.classList.add('radio');
+  } catch (e) {}
+})();
+</script>
 <script src="peerjs.min.js"></script>
 <style>
 /* Layout: one-screen app. Header, scrolling list, mini player, tab bar. Fonts are system fonts so the app works with no network. */
@@ -224,6 +235,74 @@ nav{display:flex;border-top:1px solid var(--line);background:var(--surface);padd
   #app{max-width:540px;margin:0 auto;border-left:1px solid var(--line);border-right:1px solid var(--line)}
 }
 @media (prefers-reduced-motion: reduce){.np{transition:none}}
+
+/* ===== Modo radio (APK para la radio Android del coche, 1280×720 horizontal) =====
+   Solo apariencia: tema oscuro de coche, menú lateral, letras y botones grandes,
+   reproductor a dos columnas. Se activa con la clase .radio en <html>. */
+html.radio.radio{
+  --bg:#05070b; --surface:#0e131b; --raised:#151c27; --ink:#f3f6fb; --muted:#8f9cb2; --line:#1f2836;
+  --accent:#ff9f1c; --accent-ink:#160c00; --danger:#ff6b6b; color-scheme:dark;
+}
+html.radio body{font-size:18px;background:radial-gradient(120% 90% at 60% -10%,#132033 0%,#070a10 55%,#05070b 100%)}
+html.radio #app{max-width:none;margin:0;border:0;display:grid;grid-template-columns:128px minmax(0,1fr);
+  grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"nav header" "nav main" "nav mini"}
+html.radio header{grid-area:header;padding:14px 28px 10px}
+html.radio main{grid-area:main;padding:0 28px 14px}
+html.radio .mini{grid-area:mini;margin:0 28px 12px;border-radius:20px;background:linear-gradient(90deg,#1a2230,#121924);border-color:#283346}
+html.radio nav{grid-area:nav;flex-direction:column;border-top:0;border-right:1px solid var(--line);padding:6px 0;
+  background:linear-gradient(180deg,#0d131c,#070a0f);padding-bottom:6px}
+html.radio .tab{height:auto;flex:1;font-size:14px;gap:6px;letter-spacing:.2px}
+html.radio .tab svg{width:30px;height:30px}
+html.radio .tab[aria-current="page"]{background:rgba(255,159,28,.10)}
+html.radio .tab[aria-current="page"]::before{top:14%;bottom:14%;left:0;width:5px;height:auto;border-radius:0 5px 5px 0;opacity:1}
+html.radio .tab-dot{top:16%;left:calc(50% + 14px)}
+html.radio h1{font-size:32px;letter-spacing:.2px}
+html.radio .sub{font-size:15px}
+html.radio .search{height:52px;font-size:18px;border-radius:14px}
+html.radio .btn{height:52px;padding:0 20px;font-size:17px}
+html.radio .btn svg{width:22px;height:22px}
+html.radio .chip{height:44px;padding:0 18px;font-size:16px}
+html.radio .chips{margin:0 -28px;padding:0 28px}
+html.radio .pill{height:40px;font-size:15px;padding:0 14px}
+html.radio .icon-btn{width:54px;height:54px}
+html.radio svg{width:27px;height:27px}
+html.radio .list{border-radius:20px;background:rgba(14,19,27,.85)}
+html.radio .row-main{gap:16px;padding:10px 0 10px 14px}
+html.radio .tile{width:58px;height:58px;border-radius:14px}
+html.radio .tile svg{width:26px;height:26px}
+html.radio .t{font-size:19px}
+html.radio .s{font-size:15px}
+html.radio .state{width:54px;height:54px}
+html.radio .cover{width:110px;height:110px}
+html.radio .empty{border-radius:20px;padding:36px 24px;font-size:17px}
+html.radio .foot{font-size:14px}
+html.radio .opt{min-height:60px;font-size:17px}
+html.radio .conn-cta{font-size:17px;padding:16px}
+/* Reproductor a pantalla completa en dos columnas: carátula | controles */
+html.radio .np{display:grid;grid-template-columns:minmax(0,42%) minmax(0,1fr);
+  grid-template-rows:auto 1fr auto auto auto auto auto auto 1fr;column-gap:48px;justify-items:center;
+  padding:12px 48px 18px;background:radial-gradient(90% 120% at 20% 50%,#152238 0%,#05070b 70%)}
+html.radio .np-top{grid-column:1 / -1;grid-row:1}
+html.radio .np-art{grid-column:1;grid-row:2 / 10;padding:0}
+html.radio .np-art .tile{width:min(38vw,70vh,400px);height:min(38vw,70vh,400px);border-radius:32px;box-shadow:0 20px 60px rgba(0,0,0,.55)}
+html.radio .np-title,html.radio .np-artist,html.radio .seek,html.radio .times,html.radio .ctrl,html.radio .np-extra{grid-column:2;max-width:620px}
+html.radio .np-title{grid-row:3;font-size:32px}
+html.radio .np-artist{grid-row:4;font-size:20px}
+html.radio .seek{grid-row:5;height:34px}
+html.radio .times{grid-row:6;font-size:15px}
+html.radio .ctrl{grid-row:7;max-width:520px}
+html.radio .ctrl .icon-btn{width:68px;height:68px}
+html.radio .ctrl .icon-btn svg{width:36px;height:36px}
+html.radio .ctrl .big{width:96px;height:96px;box-shadow:0 8px 28px rgba(255,159,28,.35)}
+html.radio .ctrl .big svg{width:44px;height:44px}
+html.radio .np-extra{grid-row:8;max-width:620px}
+html.radio .np-extra .icon-btn,html.radio .np-rate{width:56px;height:56px}
+/* Ventanas (hojas): centradas y más anchas en la radio */
+html.radio .backdrop{align-items:center}
+html.radio .sheet{max-width:760px;max-height:92%;border-radius:24px;padding:12px 24px 20px}
+html.radio .sheet h2{font-size:23px}
+html.radio .sheet p{font-size:16px}
+html.radio .toast{bottom:110px;font-size:17px;padding:14px 22px}
 </style>
 </head>
 <body>
