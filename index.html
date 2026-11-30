@@ -138,7 +138,7 @@ ul{list-style:none;margin:0;padding:0}
 .row:first-child{border-top:0}
 .row-main{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:8px 0 8px 10px;text-align:left}
 .tile{width:44px;height:44px;border-radius:12px;flex:none;display:grid;place-items:center;color:#fff;overflow:hidden;
-  background:linear-gradient(135deg,hsl(calc(var(--h) * .35 + 180) 90% 52%),hsl(calc(var(--h) * .35 + 240) 80% 32%))}
+  background:linear-gradient(135deg,hsl(var(--h) 90% 55% / .45),hsl(var(--h) 90% 30% / 0) 70%),linear-gradient(135deg,#00b8ff,#3b2bd6 70%,#7a2cff)}
 .tile svg{width:20px;height:20px}
 .meta{min-width:0;display:flex;flex-direction:column;gap:1px}
 .t{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -437,6 +437,79 @@ html.radio .toast{bottom:24px;font-size:13.5px;padding:12px 20px;border:1px soli
   html.radio .ctrl .big{width:64px;height:64px}
   html.radio .np-extra .icon-btn,html.radio .np-rate{width:40px;height:40px}
 }
+/* ===== v21: reproductor alto del panel, canciones solo con texto, accesos rápidos ===== */
+.mini-eq,.mini-track,.mini-time,.mini .mx,.mini-extra,#mBig,.np-bg,.pad{display:none}
+html.radio .side .mini{flex:1;min-height:0;margin-top:10px;grid-template-columns:repeat(5,minmax(0,1fr));
+  grid-template-rows:minmax(0,1fr) auto auto auto auto;
+  grid-template-areas:"open open open open open" "bar bar bar bar bar" "time time time time time" "shuf prev play next rep" "ext ext ext ext ext";
+  row-gap:8px;padding:12px 12px 10px}
+html.radio #miniOpen{min-height:0;height:100%;justify-content:flex-end}
+html.radio #miniTile{flex:1 1 auto;min-height:0;width:auto;height:auto;max-width:100%;aspect-ratio:1;align-self:center;border-radius:14px}
+html.radio #miniOpen .meta{flex:none;width:100%}
+html.radio #miniTitle{font-size:13.5px}
+html.radio #miniArtist{font-size:11px}
+html.radio .mini-track{display:block;grid-area:bar;width:100%;height:3px;border-radius:3px;background:rgba(0,212,255,.15)}
+html.radio .mini-bar{height:3px;z-index:1}
+html.radio .mini-time{display:flex;grid-area:time;width:100%;justify-content:space-between;font-size:10px;color:var(--muted);font-variant-numeric:tabular-nums;letter-spacing:.5px;margin-top:-4px}
+html.radio .mini .mx{display:grid;width:34px;height:34px;color:var(--muted)}
+html.radio .mini .mx.on{color:var(--accent);filter:drop-shadow(0 0 5px rgba(0,212,255,.8))}
+html.radio .mini .mx svg{width:16px;height:16px}
+html.radio .mini .mx small{position:absolute;font-size:8px;font-weight:700;margin:10px 0 0 12px}
+html.radio #mShuf{grid-area:shuf} html.radio #mRep{grid-area:rep}
+html.radio #miniPrev,html.radio #miniNext{width:38px;height:38px;color:#eafaff}
+html.radio #miniPlay{width:48px;height:48px}
+html.radio #miniPlay svg{width:20px;height:20px}
+html.radio .mini-extra{display:flex;grid-area:ext;width:100%;justify-content:space-between;padding-top:6px;border-top:1px solid rgba(0,212,255,.12)}
+html.radio #mBig{display:grid;width:34px;height:34px;color:var(--accent)}
+html.radio #mBig svg{width:16px;height:16px}
+html.radio .mini.es-radio .mx{visibility:hidden}
+html.radio .mini.es-radio .mini-time span{display:none}
+html.radio .mini.es-radio .mini-time::before{content:'● EN VIVO';color:var(--danger);font-weight:700;letter-spacing:2px}
+/* Ecualizador animado sobre la carátula mientras suena */
+html.radio .mini-eq{display:flex;grid-area:open;align-self:start;justify-self:end;gap:2px;align-items:flex-end;height:16px;margin:8px;padding:4px 5px;
+  border-radius:6px;background:rgba(0,0,0,.55);opacity:0;transition:opacity .3s;z-index:1;pointer-events:none}
+html.radio .mini-eq i{width:3px;height:100%;border-radius:2px;background:var(--accent);box-shadow:0 0 6px var(--accent);transform-origin:bottom;transform:scaleY(.3)}
+html.radio .mini.suena .mini-eq{opacity:1}
+html.radio .mini.suena .mini-eq i{animation:eqb .9s ease-in-out infinite alternate}
+html.radio .mini-eq i:nth-child(2){animation-delay:-.3s!important;animation-duration:.7s!important}
+html.radio .mini-eq i:nth-child(3){animation-delay:-.6s!important;animation-duration:1.1s!important}
+html.radio .mini-eq i:nth-child(4){animation-delay:-.15s!important;animation-duration:.8s!important}
+@keyframes eqb{0%{transform:scaleY(.25)}100%{transform:scaleY(1)}}
+/* Canciones solo con texto: título y debajo artista · duración (sin icono) */
+html.radio main .row-main[data-act="play"] .tile{display:none}
+html.radio main .row-main[data-act="play"]{padding:10px 0 10px 16px}
+html.radio main .row-main[data-act="play"] .t{font-size:14.5px;font-weight:700;letter-spacing:.2px}
+html.radio main .row-main[data-act="play"] .s{font-size:11.5px;margin-top:2px}
+html.radio main .row.cur .row-main[data-act="play"]{box-shadow:inset 3px 0 0 var(--accent)}
+/* Reproductor grande: la carátula difuminada de fondo */
+html.radio .np-bg{display:block;position:absolute;inset:-60px;z-index:-1;background-size:cover;background-position:center;filter:blur(50px) saturate(1.4);opacity:.32;pointer-events:none}
+html.radio .np{isolation:isolate;overflow:hidden}
+/* Inicio: reloj grande estilo tablero */
+.home-hi .clock{margin-left:auto;text-align:right;line-height:1}
+.home-hi .clock b{display:block;font:200 44px/1 var(--font-display);letter-spacing:1px;color:#eafaff;text-shadow:0 0 18px rgba(0,212,255,.55)}
+.home-hi .clock span{display:block;margin-top:6px;font-size:10.5px;letter-spacing:2.2px;text-transform:uppercase;color:var(--muted)}
+/* Accesos rápidos al final de cada pantalla */
+html.radio .pad{display:block;margin-top:22px;padding-top:16px;border-top:1px solid rgba(0,212,255,.12)}
+html.radio .pad-h{font:700 11px var(--font-display);letter-spacing:3px;text-transform:uppercase;color:#eafaff;margin:0 2px 10px}
+html.radio .pad-h::before{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:var(--glow);margin-right:10px;vertical-align:2px}
+html.radio .pad-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+html.radio .pk{display:flex;align-items:center;gap:11px;min-height:54px;padding:8px 12px;border-radius:12px;text-align:left;text-decoration:none;color:var(--ink);
+  background:linear-gradient(135deg,rgba(0,212,255,.08),rgba(122,92,255,.06));border:1px solid rgba(0,212,255,.16);position:relative;overflow:hidden}
+html.radio .pk:active{border-color:var(--accent);box-shadow:var(--glow)}
+html.radio .pk svg{width:20px;height:20px;color:var(--accent);flex:none;filter:drop-shadow(0 0 4px rgba(0,212,255,.6))}
+html.radio .pk b{display:block;font-size:12.5px;font-weight:700}
+html.radio .pk small{display:block;font-size:10px;color:var(--muted);margin-top:1px}
+html.radio .pk.ext::after{content:'↗';position:absolute;top:6px;right:9px;font-size:11px;color:var(--muted)}
+@media (max-height:560px){
+  html.radio .side .mini{padding:8px;row-gap:5px}
+  html.radio .mini .mx,html.radio #mBig{width:28px;height:28px}
+  html.radio #miniPrev,html.radio #miniNext{width:30px;height:30px}
+  html.radio #miniPlay{width:38px;height:38px}
+  html.radio #miniOpen{flex-direction:column;align-items:stretch}
+  html.radio #miniTile{width:auto;height:auto}
+  html.radio .home-hi .clock b{font-size:30px}
+  html.radio .pad-g{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+}
 </style>
 </head>
 <body>
@@ -464,9 +537,21 @@ html.radio .toast{bottom:24px;font-size:13.5px;padding:12px 20px;border:1px soli
       <span class="tile" id="miniTile"></span>
       <span class="meta"><span class="t" id="miniTitle"></span><span class="s" id="miniArtist"></span></span>
     </button>
+    <span class="mini-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    <div class="mini-track"></div>
+    <div class="mini-time"><span id="mCur">0:00</span><span id="mDur">0:00</span></div>
+    <button class="icon-btn mx" id="mShuf" data-px="btnShuffle" aria-label="Aleatorio"></button>
     <button class="icon-btn" id="miniPrev" aria-label="Anterior"></button>
     <button class="icon-btn" id="miniPlay" aria-label="Reproducir o pausar"></button>
     <button class="icon-btn" id="miniNext" aria-label="Siguiente"></button>
+    <button class="icon-btn mx" id="mRep" data-px="btnRepeat" aria-label="Repetir"></button>
+    <div class="mini-extra">
+      <button class="icon-btn mx" data-px="npFav" aria-label="Favorita"></button>
+      <button class="icon-btn mx" data-px="npQueue" aria-label="Cola"></button>
+      <button class="icon-btn mx" data-px="npSleep" aria-label="Temporizador"></button>
+      <button class="icon-btn mx" data-px="npLyrics" aria-label="Letras"></button>
+      <button class="icon-btn" id="mBig" aria-label="Pantalla grande"></button>
+    </div>
     <div class="mini-bar" id="miniBar"></div>
   </div>
   <nav>
@@ -481,6 +566,7 @@ html.radio .toast{bottom:24px;font-size:13.5px;padding:12px 20px;border:1px soli
 </div>
 
 <section class="np" id="np" aria-label="Reproductor">
+  <div class="np-bg" id="npBg" aria-hidden="true"></div>
   <div class="np-top">
     <button class="icon-btn" id="npClose" aria-label="Cerrar reproductor"></button>
     <div class="np-ctx" id="npCtx"></div>
@@ -530,6 +616,7 @@ const lsGet = (k, d) => { try { const v = localStorage.getItem(k); return v === 
 const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
 
 const I = {
+  expand:'<svg viewBox="0 0 24 24"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg>',
   home:'<svg viewBox="0 0 24 24"><path d="M3.5 11 12 4l8.5 7"/><path d="M6 9.5V20h4.5v-5.5h3V20H18V9.5"/></svg>',
   wave:'<svg viewBox="0 0 24 24"><path d="M3 12h2M7 8v8M11 5v14M15 9v6"/><circle cx="18.5" cy="12.5" r="2.5"/><path d="m20.4 14.4 1.8 1.8"/></svg>',
   compass:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg>',
@@ -770,6 +857,7 @@ function render() {
           </button></li>`; }).join('')}</ul>`
       : `<div class="empty"><b>Sin playlists</b>Crea una con «Nueva» y añade las canciones que quieras, en el orden que quieras.</div>`;
   }
+  if (ES_RADIO) padAtajos(main);
   pintaConnDot();
 }
 
@@ -1389,7 +1477,7 @@ function renderFind(head, main) {
 /* ---------- conectar: tu correo para sincronizar + compartir y recibir canciones ---------- */
 function renderConn(head, main) {
   head.innerHTML = `<div class="head-row"><h1>Conectar</h1><span style="flex:1"></span>${pillCuenta()}${pillMotor()}</div>`;
-  let h = '<div class="head2"><span class="meta"><span class="t" style="font-size:17px">Tu correo (Gmail)</span><span class="s">Copia tu música entre teléfono, radio y computadora con tu cuenta · versión 20</span></span></div>';
+  let h = '<div class="head2"><span class="meta"><span class="t" style="font-size:17px">Tu correo (Gmail)</span><span class="s">Copia tu música entre teléfono, radio y computadora con tu cuenta · versión 21</span></span></div>';
   if (N.busy) h += `<div class="empty" style="margin-top:8px"><b>${esc(N.nota || 'Conectando con Google…')}</b>La sincronización va en marcha; al terminar verás aquí el resultado.</div>`;
   else if (N.token) h += `<div class="empty" style="margin-top:8px"><b style="overflow-wrap:anywhere">${esc(N.email || 'Cuenta de Google')}</b>Conectada. Tus canciones se copian a tu Google Drive y llegan solas a cualquier dispositivo donde inicies sesión con la misma cuenta.</div>
     <div class="actions" style="margin-top:10px"><button class="btn primary" data-act="connsync">Sincronizar ahora</button>
@@ -1727,7 +1815,7 @@ function renderHome(head, main) {
   const hr = new Date().getHours(), saludo = hr < 12 ? 'Buenos días' : hr < 19 ? 'Buenas tardes' : 'Buenas noches';
   const todas = [...S.tracks.values()];
   head.innerHTML = `<div class="home-hi"><div><div class="k">${saludo}</div><h1>Tu música</h1></div>
-    <div class="r">${todas.length} ${todas.length === 1 ? 'canción guardada' : 'canciones guardadas'}</div></div>`;
+    <div class="clock"><b id="hClock">${relojTxt(new Date())}</b><span id="hDate">${fechaTxt(new Date())}</span><span>${todas.length} ${todas.length === 1 ? 'canción guardada' : 'canciones guardadas'}</span></div></div>`;
   // Radio: favoritas o, si no hay, las más escuchadas del país elegido
   if (!R.favs.length && !HOME.top && !HOME.cargando) {
     HOME.cargando = true;
@@ -1796,6 +1884,59 @@ async function ponerImagen() {
   inp.click();
 }
 let miniToque = 0;
+/* ---------- v21 (solo radio): el reproductor del panel copia los botones del reproductor grande ----------
+   No cambia ninguna función: cada botón nuevo pulsa el botón original equivalente. */
+function miniSync() {
+  if (!ES_RADIO) return;
+  document.querySelectorAll('#mini .mx').forEach(b => {
+    const o = $('#' + b.dataset.px); if (!o) return;
+    if (b.innerHTML !== o.innerHTML) b.innerHTML = o.innerHTML;
+    const on = o.classList.contains('on'); if (b.classList.contains('on') !== on) b.classList.toggle('on', on);
+    const lb = o.getAttribute('aria-label'); if (lb && b.getAttribute('aria-label') !== lb) b.setAttribute('aria-label', lb);
+  });
+  const c = $('#tCur').textContent, d = $('#tDur').textContent;
+  if ($('#mCur').textContent !== c) $('#mCur').textContent = c;
+  if ($('#mDur').textContent !== d) $('#mDur').textContent = d;
+  const m = $('#mini'), rad = radioOn(), suena = rad ? !radioAudio.paused : (!!P.cur && !audio.paused);
+  if (m.classList.contains('es-radio') !== rad) m.classList.toggle('es-radio', rad);
+  if (m.classList.contains('suena') !== suena) m.classList.toggle('suena', suena);
+  const img = $('#npTile img'), src = img ? img.src : '';
+  if ($('#npBg').dataset.src !== src) { $('#npBg').dataset.src = src; $('#npBg').style.backgroundImage = src ? `url("${src.replace(/"/g, '%22')}")` : 'none'; }
+}
+if (ES_RADIO) {
+  $('#mBig').innerHTML = I.expand;
+  $('#mini').addEventListener('click', e => {
+    const b = e.target.closest('.mx'); if (b) { const o = $('#' + b.dataset.px); if (o) o.click(); return; }
+    if (e.target.closest('#mBig')) { if (radioOn()) { S.tab = 'radio'; S.foco = ''; $('#header').innerHTML = ''; render(); } else if (P.cur) $('#np').classList.add('open'); }
+  });
+  const ob = new MutationObserver(miniSync);
+  ob.observe($('#np'), { subtree: true, childList: true, attributes: true, characterData: true, attributeFilter: ['class', 'aria-label', 'aria-pressed'] });
+  ob.observe($('#mini'), { subtree: true, childList: true });
+  setInterval(() => { const k = $('#hClock'); if (k) { const n = new Date(); k.textContent = relojTxt(n); $('#hDate').textContent = fechaTxt(n); } }, 10000);
+}
+function relojTxt(n) { return n.getHours() + ':' + String(n.getMinutes()).padStart(2, '0'); }
+function fechaTxt(n) { try { return n.toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'long' }); } catch (e) { return ''; } }
+/* Accesos rápidos al final de cada pantalla: a otras partes de la app y a sitios externos */
+function padAtajos(main) {
+  if (main.querySelector('.pad')) return;
+  const nFav = [...S.tracks.values()].filter(t => t.fav).length, n = S.tracks.size;
+  const k = (attrs, ic, t, sub, ext) => `${ext ? `<a class="pk ext" href="${attrs}" target="_blank" rel="noopener">` : `<button class="pk" ${attrs}>`}${I[ic]}<span><b>${t}</b><small>${sub}</small></span>${ext ? '</a>' : '</button>'}`;
+  const L = [];
+  if (S.tab !== 'home') L.push(k('data-tab="home" data-nav-x="1"', 'home', 'Inicio', 'Recientes, descargas y mixes'));
+  if (n) L.push(k('data-act="hmix"', 'shuffle', 'Mezcla aleatoria', n + ' canciones sin conexión'));
+  if (S.tab !== 'radio') L.push(k('data-tab="radio"', 'radio', 'Radio en vivo', 'Emisoras por género y país'));
+  if (nFav) L.push(k('data-act="hopen" data-kind="carp" data-id="__fav"', 'heart', 'Favoritas', nFav + ' canciones'));
+  if (S.tab !== 'yt') L.push(k('data-tab="yt" data-foco="ytq"', 'wave', 'Buscar canciones', 'Encuéntralas y guárdalas'));
+  if (S.tab !== 'lists') L.push(k('data-tab="lists"', 'list', 'Playlists', S.playlists.length + ' listas'));
+  if (S.tab !== 'find') L.push(k('data-tab="find"', 'compass', 'Descubrir', 'Música libre para descargar'));
+  L.push(k('data-act="import"', 'plus', 'Añadir archivos', 'MP3 o M4A de la radio o un USB'));
+  if (S.tab !== 'conn') L.push(k('data-tab="conn"', 'mail', 'Conectar', 'Cuenta y copia en Google Drive'));
+  L.push(k('https://music.youtube.com/', 'yt', 'YouTube Music', 'Abrir la app o la web', 1));
+  L.push(k('https://open.spotify.com/', 'spot', 'Spotify', 'Abrir la app o la web', 1));
+  L.push(k('https://www.radio-browser.info/', 'globe', 'Directorio de radios', 'Más de 50 000 emisoras', 1));
+  L.push(k('https://archive.org/details/audio', 'compass', 'Internet Archive', 'Música libre y conciertos', 1));
+  main.insertAdjacentHTML('beforeend', `<div class="pad"><div class="pad-h">Accesos rápidos</div><div class="pad-g">${L.join('')}</div></div>`);
+}
 
 document.addEventListener('click', async e => {
   const tab = e.target.closest('[data-tab]');
@@ -2440,7 +2581,7 @@ function gisCargar(fresco) {
   return _gisP;
 }
 const RE_GCID = /^[0-9][0-9a-z_-]*\.apps\.googleusercontent\.com$/i;
-const MSG_TC = 'Google no abrió bien el inicio de sesión. Cierra y abre la app y prueba otra vez; si sigue, revisa que el ID de cliente esté completo (termina en .apps.googleusercontent.com, sin comillas ni espacios) y ten internet sin modo privado. (v20)';
+const MSG_TC = 'Google no abrió bien el inicio de sesión. Cierra y abre la app y prueba otra vez; si sigue, revisa que el ID de cliente esté completo (termina en .apps.googleusercontent.com, sin comillas ni espacios) y ten internet sin modo privado. (v21)';
 // interactivo: el usuario tocó «Entrar». auto: reconexión al abrir la app (nunca saca de la app).
 function gToken(interactivo, auto) {
   return new Promise((res, rej) => {
@@ -2551,7 +2692,7 @@ async function cuentaConfigurar() {
     const v = await pedirId();
     if (v === null) return false;
     const limpio = limpiarId(v);
-    if (limpio && !RE_GCID.test(limpio)) { toast('Ese ID no parece válido. Debe verse así: 123456789012-abc…xyz.apps.googleusercontent.com (leí: «' + limpio.slice(0, 40) + (limpio.length > 40 ? '…' : '') + '»). (v20)'); continue; }
+    if (limpio && !RE_GCID.test(limpio)) { toast('Ese ID no parece válido. Debe verse así: 123456789012-abc…xyz.apps.googleusercontent.com (leí: «' + limpio.slice(0, 40) + (limpio.length > 40 ? '…' : '') + '»). (v21)'); continue; }
     N.clientId = limpio || ID_APP; lsSet('fono.gid', limpio); N.errId = false; N.errCon = '';
     toast(N.clientId ? 'ID de cliente guardado' : 'ID de cliente borrado');
     if (S.tab === 'conn') render(); else abrirMotor();
@@ -2571,7 +2712,7 @@ async function cuentaEntrar(auto, abrirHoja) {
     await gToken(true, auto);
     N.email = await gEmail();
     lsSet('fono.gmail', N.email); lsSet('fono.gses', '1'); N.st = 'on'; N.errId = false; N.errCon = '';
-    if (!auto) toast('Cuenta conectada: ' + N.email + ' (v20)');
+    if (!auto) toast('Cuenta conectada: ' + N.email + ' (v21)');
     sincronizar(auto, abrirHoja);
   } catch (e) {
     N.st = 'off'; N.token = ''; lsSet('fono.gses', '0');
