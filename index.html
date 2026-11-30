@@ -11,8 +11,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Fonoteca">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#eef0f4" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#11151d" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#eef3fa" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <script>
 /* Modo radio: pantalla horizontal del coche usando toda la pantalla. Solo cambia la apariencia.
    Se activa: con ?radio=1 (APK), si la app viene del APK, o sola en un Android horizontal abierto
@@ -37,42 +37,48 @@
 <style>
 /* Layout: one-screen app. Header, scrolling list, mini player, tab bar. Fonts are system fonts so the app works with no network. */
 :root{
-  --bg:#eef0f4;
+  --bg:#eef3fa;
   --surface:#ffffff;
-  --raised:#f6f7fa;
-  --ink:#141a26;
-  --muted:#5d6678;
-  --line:#d9dde6;
-  --accent:#c9720a;
+  --raised:#f4f7fc;
+  --ink:#0a1424;
+  --muted:#56657d;
+  --line:#d5deeb;
+  --accent:#0a6cff;
+  --accent2:#7a5cff;
   --accent-ink:#ffffff;
-  --danger:#b3261e;
-  --font-display:"Roboto","Google Sans",ui-rounded,"SF Pro Rounded",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  --danger:#e0245e;
+  --glow:0 4px 16px rgba(10,108,255,.32);
+  --font-display:"SF Pro Display",-apple-system,"Segoe UI Variable Display","Google Sans",Roboto,BlinkMacSystemFont,"Segoe UI",sans-serif;
   --font-body:Roboto,"Google Sans Text",-apple-system,BlinkMacSystemFont,"Segoe UI","Helvetica Neue",Arial,sans-serif;
   color-scheme:light;
 }
 [data-theme="dark"]{
-  --bg:#11151d;
-  --surface:#1a202c;
-  --raised:#232b3a;
-  --ink:#eef1f6;
-  --muted:#98a2b5;
-  --line:#2c3545;
-  --accent:#f0a340;
-  --accent-ink:#1a1206;
-  --danger:#ff8a80;
+  --bg:#000000;
+  --surface:#060b15;
+  --raised:#0c1524;
+  --ink:#e8f4ff;
+  --muted:#7f93b3;
+  --line:#14243c;
+  --accent:#00d4ff;
+  --accent2:#7a5cff;
+  --accent-ink:#00141c;
+  --danger:#ff5c93;
+  --glow:0 0 16px rgba(0,212,255,.5);
   color-scheme:dark;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
-    --bg:#11151d;
-    --surface:#1a202c;
-    --raised:#232b3a;
-    --ink:#eef1f6;
-    --muted:#98a2b5;
-    --line:#2c3545;
-    --accent:#f0a340;
-    --accent-ink:#1a1206;
-    --danger:#ff8a80;
+    --bg:#000000;
+    --surface:#060b15;
+    --raised:#0c1524;
+    --ink:#e8f4ff;
+    --muted:#7f93b3;
+    --line:#14243c;
+    --accent:#00d4ff;
+    --accent2:#7a5cff;
+    --accent-ink:#00141c;
+    --danger:#ff5c93;
+    --glow:0 0 16px rgba(0,212,255,.5);
     color-scheme:dark;
   }
 }
@@ -88,7 +94,7 @@ body{
 button,input{font:inherit;color:inherit}
 button{background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
 button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 svg.solid{fill:currentColor;stroke:none}
 
 #app{height:100%;display:flex;flex-direction:column;
@@ -96,7 +102,7 @@ svg.solid{fill:currentColor;stroke:none}
 
 header{padding:calc(env(safe-area-inset-top) + 14px) 16px 10px;display:flex;flex-direction:column;gap:12px}
 .head-row{display:flex;align-items:center;gap:8px;min-height:40px}
-h1{font:700 28px/1.1 var(--font-display);margin:0;flex:1;min-width:0;overflow-wrap:anywhere;text-wrap:balance}
+h1{font:700 28px/1.1 var(--font-display);letter-spacing:-.3px;margin:0;flex:1;min-width:0;overflow-wrap:anywhere;text-wrap:balance}
 .sub{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
 .search{width:100%;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--surface);padding:0 12px;
   -webkit-user-select:text;user-select:text;font-size:16px}
@@ -104,7 +110,7 @@ h1{font:700 28px/1.1 var(--font-display);margin:0;flex:1;min-width:0;overflow-wr
 .btn{height:42px;padding:0 16px;border-radius:999px;background:var(--surface);border:1px solid var(--line);
   display:inline-flex;align-items:center;gap:7px;font-weight:600;font-size:15px}
 .btn svg{width:18px;height:18px}
-.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);box-shadow:0 1px 2px rgba(0,0,0,.18)}
+.btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent2) 140%);border-color:var(--accent);color:var(--accent-ink);box-shadow:var(--glow)}
 .btn.danger{color:var(--danger)}
 .btn:active,.row-main:active,.tab:active,.chip:active{opacity:.6}
 .btn[disabled]{opacity:.45}
@@ -117,7 +123,7 @@ a.btn{text-decoration:none;color:inherit}
 .chips{display:flex;gap:8px;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -16px;padding:0 16px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
 .chip{height:34px;padding:0 13px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:14px;font-weight:600;white-space:nowrap;flex:none}
-.chip.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.chip.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);box-shadow:var(--glow)}
 .find-form{display:flex;gap:8px}
 .find-form .search{flex:1;min-width:0}
 .state{width:44px;height:44px;display:grid;place-items:center;flex:none;color:var(--muted)}
@@ -132,7 +138,7 @@ ul{list-style:none;margin:0;padding:0}
 .row:first-child{border-top:0}
 .row-main{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:8px 0 8px 10px;text-align:left}
 .tile{width:44px;height:44px;border-radius:12px;flex:none;display:grid;place-items:center;color:#fff;overflow:hidden;
-  background:linear-gradient(135deg,hsl(var(--h) 55% 42%),hsl(calc(var(--h) + 40) 60% 30%))}
+  background:linear-gradient(135deg,hsl(calc(var(--h) * .35 + 180) 90% 52%),hsl(calc(var(--h) * .35 + 240) 80% 32%))}
 .tile svg{width:20px;height:20px}
 .meta{min-width:0;display:flex;flex-direction:column;gap:1px}
 .t{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -156,6 +162,10 @@ nav{display:flex;border-top:1px solid var(--line);background:var(--surface);padd
   font-size:10.5px;font-weight:600;color:var(--muted);white-space:nowrap}
 .tab svg{z-index:1}
 .tab[aria-current="page"]{color:var(--accent)}
+.tab[aria-current="page"] svg{filter:drop-shadow(0 0 6px var(--accent))}
+.row.cur .t{text-shadow:0 0 10px color-mix(in srgb,var(--accent) 45%,transparent)}
+.mini-bar{box-shadow:0 0 8px var(--accent)}
+.mini{box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 22%,transparent),0 8px 24px rgba(0,0,0,.25)}
 .tab[aria-current="page"]::before{content:'';position:absolute;top:5px;width:56px;height:30px;border-radius:999px;
   background:var(--accent);opacity:.15}
 
@@ -247,107 +257,206 @@ nav{display:flex;border-top:1px solid var(--line);background:var(--surface);padd
 }
 @media (prefers-reduced-motion: reduce){.np{transition:none}}
 
-/* ===== Modo radio (APK para la radio Android del coche, 1280×720 horizontal) =====
-   Solo apariencia: tema oscuro de coche, menú lateral, letras y botones grandes,
-   reproductor a dos columnas. Se activa con la clase .radio en <html>. */
+/* ===== Modo radio (APK de la radio Android del coche, 1280×720 horizontal) =====
+   Solo apariencia: panel lateral con menú y reproductor pequeño, barra superior fija,
+   neón azul sobre negro y letra pequeña. Se activa con la clase .radio en <html>. */
+.side,.topbar,.np-img,#miniPrev{display:none}
 html.radio.radio{
-  --bg:#05070b; --surface:#0e131b; --raised:#151c27; --ink:#f3f6fb; --muted:#8f9cb2; --line:#1f2836;
-  --accent:#ff9f1c; --accent-ink:#160c00; --danger:#ff6b6b; color-scheme:dark;
+  --bg:#000; --surface:#050a13; --raised:#0a1220; --ink:#e6f3ff; --muted:#6c84a6; --line:#10203a;
+  --accent:#00d4ff; --accent2:#7a5cff; --accent-ink:#00121a; --danger:#ff4d8d; color-scheme:dark;
+  --glow:0 0 14px rgba(0,212,255,.55);
 }
-html.radio body{font-size:18px;background:radial-gradient(120% 90% at 60% -10%,#132033 0%,#070a10 55%,#05070b 100%)}
-html.radio #app{max-width:none;margin:0;border:0;display:grid;grid-template-columns:128px minmax(0,1fr);
-  grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"nav header" "nav main" "nav mini"}
-html.radio header{grid-area:header;padding:14px 28px 10px}
-html.radio main{grid-area:main;padding:0 28px 14px}
-html.radio .mini{grid-area:mini;margin:0 28px 12px;border-radius:20px;background:linear-gradient(90deg,#1a2230,#121924);border-color:#283346}
-html.radio nav{grid-area:nav;flex-direction:column;border-top:0;border-right:1px solid var(--line);padding:6px 0;
-  background:linear-gradient(180deg,#0d131c,#070a0f);padding-bottom:6px}
-html.radio .tab{height:auto;flex:1;font-size:14px;gap:6px;letter-spacing:.2px}
-html.radio .tab svg{width:30px;height:30px}
-html.radio .tab[aria-current="page"]{background:rgba(255,159,28,.10)}
-html.radio .tab[aria-current="page"]::before{top:14%;bottom:14%;left:0;width:5px;height:auto;border-radius:0 5px 5px 0;opacity:1}
-html.radio .tab-dot{top:16%;left:calc(50% + 14px)}
-html.radio h1{font-size:32px;letter-spacing:.2px}
-html.radio .sub{font-size:15px}
-html.radio .search{height:52px;font-size:18px;border-radius:14px}
-html.radio .btn{height:52px;padding:0 20px;font-size:17px}
-html.radio .btn svg{width:22px;height:22px}
-html.radio .chip{height:44px;padding:0 18px;font-size:16px}
-html.radio .chips{margin:0 -28px;padding:0 28px}
-html.radio .pill{height:40px;font-size:15px;padding:0 14px}
-html.radio .icon-btn{width:54px;height:54px}
-html.radio svg{width:27px;height:27px}
-html.radio .list{border-radius:20px;background:rgba(14,19,27,.85)}
-html.radio .row-main{gap:16px;padding:10px 0 10px 14px}
-html.radio .tile{width:58px;height:58px;border-radius:14px}
-html.radio .tile svg{width:26px;height:26px}
-html.radio .t{font-size:19px}
-html.radio .s{font-size:15px}
-html.radio .state{width:54px;height:54px}
-html.radio .cover{width:110px;height:110px}
-html.radio .empty{border-radius:20px;padding:36px 24px;font-size:17px}
-html.radio .foot{font-size:14px}
-html.radio .opt{min-height:60px;font-size:17px}
-html.radio .conn-cta{font-size:17px;padding:16px}
-/* Reproductor a pantalla completa en dos columnas: carátula | controles */
-html.radio .np{display:grid;grid-template-columns:minmax(0,42%) minmax(0,1fr);
-  grid-template-rows:auto 1fr auto auto auto auto auto auto 1fr;column-gap:48px;justify-items:center;
-  padding:12px 48px 18px;background:radial-gradient(90% 120% at 20% 50%,#152238 0%,#05070b 70%)}
-html.radio .np-top{grid-column:1 / -1;grid-row:1}
-html.radio .np-art{grid-column:1;grid-row:2 / 10;padding:0}
-html.radio .np-art .tile{width:min(38vw,70vh,400px);height:min(38vw,70vh,400px);border-radius:32px;box-shadow:0 20px 60px rgba(0,0,0,.55)}
-html.radio .np-title,html.radio .np-artist,html.radio .seek,html.radio .times,html.radio .ctrl,html.radio .np-extra{grid-column:2;max-width:620px}
-html.radio .np-title{grid-row:3;font-size:32px}
-html.radio .np-artist{grid-row:4;font-size:20px}
-html.radio .seek{grid-row:5;height:34px}
-html.radio .times{grid-row:6;font-size:15px}
-html.radio .ctrl{grid-row:7;max-width:520px}
-html.radio .ctrl .icon-btn{width:68px;height:68px}
-html.radio .ctrl .icon-btn svg{width:36px;height:36px}
-html.radio .ctrl .big{width:96px;height:96px;box-shadow:0 8px 28px rgba(255,159,28,.35)}
-html.radio .ctrl .big svg{width:44px;height:44px}
-html.radio .np-extra{grid-row:8;max-width:620px}
-html.radio .np-extra .icon-btn,html.radio .np-rate{width:56px;height:56px}
-/* Ventanas (hojas): centradas y más anchas en la radio */
-html.radio .backdrop{align-items:center}
-html.radio .sheet{max-width:760px;max-height:92%;border-radius:24px;padding:12px 24px 20px}
-html.radio .sheet h2{font-size:23px}
-html.radio .sheet p{font-size:16px}
-html.radio .toast{bottom:110px;font-size:17px;padding:14px 22px}
-/* Toda la pantalla: las listas se reparten en columnas en vez de una columna estrecha */
-html.radio main .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(440px,1fr))}
+html.radio body{font-size:14px;background:#000}
+html.radio body::before{content:'';position:fixed;inset:0;pointer-events:none;
+  background:radial-gradient(55% 45% at 88% -8%,rgba(0,140,255,.20),transparent 70%),radial-gradient(40% 40% at 0% 110%,rgba(122,92,255,.16),transparent 70%)}
+html.radio #app{max-width:none;margin:0;border:0;display:grid;grid-template-columns:228px minmax(0,1fr);
+  grid-template-rows:auto auto minmax(0,1fr);grid-template-areas:"side top" "side header" "side main";position:relative}
+html.radio nav{display:none}
+/* Panel lateral */
+html.radio .side{grid-area:side;display:flex;flex-direction:column;min-height:0;padding:16px 12px 12px;gap:4px;
+  background:linear-gradient(180deg,#020711,#000 70%);border-right:1px solid rgba(0,212,255,.16);box-shadow:10px 0 34px rgba(0,120,255,.06)}
+html.radio .brand{padding:0 10px 14px}
+html.radio .brand b{display:block;font:800 16px/1 var(--font-display);letter-spacing:5px;color:#eafaff;
+  text-shadow:0 0 8px rgba(0,212,255,.9),0 0 22px rgba(0,170,255,.45)}
+html.radio .brand small{display:block;margin-top:7px;font-size:8.5px;font-weight:600;letter-spacing:2.4px;text-transform:uppercase;color:var(--accent);opacity:.8}
+html.radio .sitem{display:flex;align-items:center;gap:12px;min-height:38px;padding:0 12px;border-radius:10px;width:100%;
+  font-size:11px;font-weight:600;letter-spacing:1.6px;text-transform:uppercase;color:var(--muted);text-align:left;position:relative}
+html.radio .sitem span{line-height:1.25;padding:6px 0}
+html.radio .sitem svg{width:17px;height:17px;stroke-width:1.7}
+html.radio .sitem[aria-current="page"]{color:#fff;background:linear-gradient(90deg,rgba(0,212,255,.16),rgba(0,212,255,0))}
+html.radio .sitem[aria-current="page"]::before{content:'';position:absolute;left:0;top:9px;bottom:9px;width:3px;border-radius:3px;background:var(--accent);box-shadow:var(--glow)}
+html.radio .sitem[aria-current="page"] svg{color:var(--accent);filter:drop-shadow(0 0 5px rgba(0,212,255,.9))}
+/* Reproductor pequeño del panel (doble toque = pantalla grande) */
+html.radio .side .mini{margin:auto 0 0;display:grid;grid-template-columns:1fr auto 1fr;grid-template-areas:"open open open" "bar bar bar" "prev play next";
+  align-items:center;justify-items:center;row-gap:9px;padding:10px 10px 8px;border-radius:16px;overflow:visible;
+  background:linear-gradient(180deg,rgba(10,18,32,.92),rgba(2,6,12,.96));border:1px solid rgba(0,212,255,.22);box-shadow:0 0 26px rgba(0,140,255,.10)}
+html.radio .side .mini[hidden]{display:none}
+html.radio #miniOpen{grid-area:open;width:100%;flex-direction:column;align-items:stretch;gap:9px;padding:0}
+html.radio #miniTile{width:100%;height:auto;aspect-ratio:1;border-radius:12px;box-shadow:0 0 0 1px rgba(0,212,255,.25),0 8px 24px rgba(0,0,0,.6)}
+html.radio #miniTile svg{width:30%;height:30%}
+html.radio #miniTitle{font-size:12.5px}
+html.radio #miniArtist{font-size:10.5px}
+html.radio .mini-bar{grid-area:bar;position:static;justify-self:start;height:2px;border-radius:2px;box-shadow:var(--glow);max-width:100%}
+html.radio #miniPrev{grid-area:prev;display:grid}
+html.radio #miniPlay{grid-area:play;width:42px;height:42px;background:var(--accent);color:var(--accent-ink);box-shadow:var(--glow)}
+html.radio #miniNext{grid-area:next}
+html.radio #miniPrev svg,html.radio #miniNext svg{width:16px;height:16px}
+html.radio #miniPlay svg{width:18px;height:18px}
+/* Barra superior fija */
+html.radio .topbar{grid-area:top;display:flex;align-items:center;gap:6px;height:56px;padding:0 22px;
+  border-bottom:1px solid rgba(0,212,255,.12);background:linear-gradient(180deg,rgba(2,7,14,.96),rgba(0,0,0,.55))}
+html.radio .titem{height:34px;padding:0 14px;border-radius:999px;display:inline-flex;align-items:center;gap:8px;
+  font-size:10.5px;font-weight:600;letter-spacing:1.7px;text-transform:uppercase;color:var(--muted);border:1px solid transparent;position:relative}
+html.radio .titem svg{width:15px;height:15px;stroke-width:1.7}
+html.radio .titem[aria-current="page"]{color:#fff;border-color:rgba(0,212,255,.55);background:rgba(0,212,255,.07);
+  box-shadow:0 0 12px rgba(0,212,255,.25),inset 0 0 10px rgba(0,212,255,.10)}
+html.radio .titem[aria-current="page"] svg{color:var(--accent);filter:drop-shadow(0 0 5px rgba(0,212,255,.9))}
+html.radio .topbar .tb-r{margin-left:auto;font:600 10px var(--font-display);letter-spacing:2.6px;color:rgba(0,212,255,.55);text-transform:uppercase}
+/* Contenido */
+html.radio header{grid-area:header;padding:14px 24px 8px;gap:10px}
+html.radio main{grid-area:main;padding:0 24px 18px}
+html.radio h1{font:700 20px/1.15 var(--font-display);letter-spacing:.4px}
+html.radio .sub{font-size:12px}
+html.radio .search{height:38px;font-size:13.5px;border-radius:10px;background:rgba(5,10,19,.9)}
+html.radio .search:focus{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),var(--glow);outline:none}
+html.radio .btn{height:36px;padding:0 14px;font-size:12px;letter-spacing:.5px;background:rgba(5,10,19,.9)}
+html.radio .btn svg{width:15px;height:15px}
+html.radio .btn.primary{background:var(--accent);box-shadow:var(--glow)}
+html.radio .chip{height:30px;padding:0 13px;font-size:11.5px;letter-spacing:.5px;background:transparent}
+html.radio .chip.on{box-shadow:var(--glow)}
+html.radio .chips{margin:0 -24px;padding:0 24px}
+html.radio .pill{height:32px;font-size:12px;padding:0 12px}
+html.radio .icon-btn{width:42px;height:42px}
+html.radio svg{width:20px;height:20px;stroke-width:1.7}
+html.radio .list{border-radius:14px;background:rgba(5,10,19,.78)}
+html.radio .row-main{gap:12px;padding:7px 0 7px 10px}
+html.radio .tile{width:44px;height:44px;border-radius:10px}
+html.radio .tile svg{width:18px;height:18px}
+html.radio .t{font-size:13.5px}
+html.radio .s{font-size:11.5px}
+html.radio .row.cur .t{color:var(--accent);text-shadow:0 0 8px rgba(0,212,255,.6)}
+html.radio .state{width:42px;height:42px}
+html.radio .cover{width:96px;height:96px}
+html.radio .empty{border-radius:14px;padding:24px 20px;font-size:13px;border-color:rgba(0,212,255,.22)}
+html.radio .empty b{font-size:15px}
+html.radio .foot{font-size:11px}
+html.radio .opt{min-height:48px;font-size:14px}
+html.radio .conn-cta{font-size:14px;padding:13px}
+html.radio main .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr))}
 html.radio main .list > .row{border-top:0;border-bottom:1px solid var(--line)}
 html.radio main .list > .row:nth-child(odd){border-right:1px solid var(--line)}
 html.radio main .banner,html.radio main .empty{max-width:none}
+/* Inicio: secciones que se desplazan */
+.home-hi{display:flex;align-items:flex-end;gap:12px}
+.home-hi .k{font-size:10.5px;letter-spacing:2.6px;text-transform:uppercase;color:var(--accent);margin-bottom:4px}
+.home-hi .r{margin-left:auto;font-size:11px;color:var(--muted);letter-spacing:.6px}
+.shelf-h{display:flex;align-items:center;gap:10px;margin:20px 2px 10px}
+.shelf-h:first-child{margin-top:4px}
+.shelf-h b{font:700 11.5px var(--font-display);letter-spacing:3px;text-transform:uppercase;color:#eafaff}
+.shelf-h b::before{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:var(--glow);margin-right:10px;vertical-align:2px}
+.shelf-h span{font-size:11px;color:var(--muted)}
+.shelf-h button{margin-left:auto;font-size:10px;font-weight:600;letter-spacing:1.8px;text-transform:uppercase;color:var(--accent);padding:6px 4px}
+.shelf{display:flex;gap:14px;overflow-x:auto;scrollbar-width:none;margin:0 -24px;padding:2px 24px 6px}
+.shelf::-webkit-scrollbar{display:none}
+.card{flex:none;width:128px;text-align:left;display:flex;flex-direction:column;gap:7px;min-width:0}
+.card .tile,html.radio .card .tile{width:128px;height:128px;border-radius:12px;transition:box-shadow .2s}
+.card .tile svg,html.radio .card .tile svg{width:30%;height:30%}
+.card.cur .tile,.card:active .tile{box-shadow:0 0 0 1px var(--accent),var(--glow)}
+.card .meta{width:100%}
+.card .t{font-size:12.5px}
+.card .s{font-size:10.5px}
+.card.mix .tile{background:linear-gradient(135deg,rgba(0,212,255,.9),rgba(122,92,255,.9) 60%,rgba(255,77,141,.85))}
+.shelf-empty{font-size:12px;color:var(--muted);padding:14px 16px;border:1px dashed rgba(0,212,255,.2);border-radius:12px}
+/* Reproductor a pantalla completa en dos columnas: carátula | controles */
+html.radio .np{display:grid;grid-template-columns:minmax(0,42%) minmax(0,1fr);
+  grid-template-rows:auto 1fr auto auto auto auto auto auto 1fr;column-gap:44px;justify-items:center;
+  padding:10px 44px 16px;background:radial-gradient(65% 90% at 22% 50%,rgba(0,110,255,.22) 0%,rgba(0,0,0,0) 70%),#000}
+html.radio .np-top{grid-column:1 / -1;grid-row:1}
+html.radio .np-ctx{font-size:10.5px;letter-spacing:2.6px;text-transform:uppercase;color:var(--accent)}
+html.radio .np-art{grid-column:1;grid-row:2 / 10;padding:0;position:relative}
+html.radio .np-art .tile{width:min(36vw,66vh,380px);height:min(36vw,66vh,380px);border-radius:22px;
+  box-shadow:0 0 0 1px rgba(0,212,255,.35),0 0 46px rgba(0,150,255,.35)}
+html.radio .np-art .tile svg{width:30%;height:30%;stroke-width:1.4}
+html.radio .np-img{display:inline-flex;align-items:center;gap:7px;position:absolute;left:50%;bottom:calc(50% - min(18vw,33vh,190px) + 12px);transform:translateX(-50%);
+  height:32px;padding:0 14px;border-radius:999px;font-size:10.5px;font-weight:600;letter-spacing:1.4px;text-transform:uppercase;
+  background:rgba(0,0,0,.62);color:#eafaff;border:1px solid rgba(0,212,255,.5);backdrop-filter:blur(6px)}
+html.radio .np-img svg{width:14px;height:14px}
+html.radio .np-title,html.radio .np-artist,html.radio .seek,html.radio .times,html.radio .ctrl,html.radio .np-extra{grid-column:2;max-width:560px}
+html.radio .np-title{grid-row:3;font-size:26px;letter-spacing:.3px}
+html.radio .np-artist{grid-row:4;font-size:14px;color:var(--muted);letter-spacing:.6px}
+html.radio .seek{grid-row:5;height:30px}
+html.radio .times{grid-row:6;font-size:11.5px}
+html.radio .ctrl{grid-row:7;max-width:460px}
+html.radio .ctrl .icon-btn{width:56px;height:56px}
+html.radio .ctrl .icon-btn svg{width:26px;height:26px}
+html.radio .ctrl .big{width:80px;height:80px;box-shadow:0 0 26px rgba(0,212,255,.55)}
+html.radio .ctrl .big svg{width:34px;height:34px}
+html.radio .np-extra{grid-row:8}
+html.radio .np-extra .icon-btn,html.radio .np-rate{width:46px;height:46px}
+/* Ventanas (hojas): centradas y más anchas en la radio */
+html.radio .backdrop{align-items:center}
+html.radio .sheet{max-width:680px;max-height:92%;border-radius:20px;padding:12px 22px 18px;border:1px solid rgba(0,212,255,.2)}
+html.radio .sheet h2{font-size:18px}
+html.radio .sheet p{font-size:13.5px}
+html.radio .toast{bottom:24px;font-size:13.5px;padding:12px 20px;border:1px solid rgba(0,212,255,.35);box-shadow:var(--glow)}
 /* Radios con pantalla más baja (p. ej. 1280×720 con escala 1,5 = 853×480) */
 @media (max-height:560px){
-  html.radio #app{grid-template-columns:104px minmax(0,1fr)}
-  html.radio .tab{font-size:12px;gap:3px}
-  html.radio .tab svg{width:25px;height:25px}
-  html.radio header{padding:8px 18px 6px;gap:8px}
-  html.radio main{padding:0 18px 10px}
-  html.radio .mini{margin:0 18px 8px}
-  html.radio h1{font-size:24px}
-  html.radio .btn{height:44px;font-size:15px;padding:0 16px}
-  html.radio .search{height:44px;font-size:16px}
-  html.radio .chip{height:38px;font-size:15px}
-  html.radio .chips{margin:0 -18px;padding:0 18px}
-  html.radio .tile{width:46px;height:46px}
-  html.radio .t{font-size:17px}
-  html.radio .s{font-size:14px}
-  html.radio .icon-btn{width:48px;height:48px}
-  html.radio main .list{grid-template-columns:repeat(auto-fill,minmax(340px,1fr))}
-  html.radio .np{padding:8px 32px 12px;column-gap:32px}
-  html.radio .np-title{font-size:24px}
-  html.radio .np-artist{font-size:17px}
-  html.radio .ctrl .icon-btn{width:56px;height:56px}
-  html.radio .ctrl .big{width:76px;height:76px}
-  html.radio .np-extra .icon-btn,html.radio .np-rate{width:48px;height:48px}
+  html.radio #app{grid-template-columns:196px minmax(0,1fr)}
+  html.radio .side{padding:10px 8px 8px}
+  html.radio .brand{padding:0 8px 8px}
+  html.radio .brand b{font-size:13px;letter-spacing:4px}
+  html.radio .brand small{margin-top:5px;font-size:7.5px}
+  html.radio .sitem{min-height:31px;font-size:10px;gap:10px}
+  html.radio .side .mini{grid-template-columns:1fr auto 1fr;padding:7px;row-gap:6px}
+  html.radio #miniOpen{flex-direction:row;align-items:center;gap:8px}
+  html.radio #miniTile{width:44px;height:44px;aspect-ratio:auto;flex:none}
+  html.radio #miniPlay{width:36px;height:36px}
+  html.radio .topbar{height:44px;padding:0 14px;gap:2px}
+  html.radio .titem{height:30px;padding:0 10px;font-size:9.5px;letter-spacing:1.2px}
+  html.radio .topbar .tb-r{display:none}
+  html.radio header{padding:8px 16px 6px;gap:8px}
+  html.radio main{padding:0 16px 10px}
+  html.radio .chips,html.radio .shelf{margin:0 -16px;padding-left:16px;padding-right:16px}
+  html.radio h1{font-size:17px}
+  html.radio .btn{height:32px;font-size:11px;padding:0 12px}
+  html.radio .search{height:32px;font-size:12.5px}
+  html.radio .chip{height:28px;font-size:11px}
+  html.radio .tile{width:38px;height:38px}
+  html.radio .t{font-size:12.5px}
+  html.radio .s{font-size:10.5px}
+  html.radio .icon-btn{width:38px;height:38px}
+  html.radio main .list{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+  html.radio .card{width:104px}
+  html.radio .card .tile{width:104px;height:104px}
+  html.radio .card .tile svg{width:30%;height:30%}
+  html.radio .shelf-h{margin:14px 2px 8px}
+  html.radio .np{padding:8px 28px 10px;column-gap:28px}
+  html.radio .np-title{font-size:19px}
+  html.radio .np-artist{font-size:12.5px}
+  html.radio .ctrl .icon-btn{width:46px;height:46px}
+  html.radio .ctrl .big{width:64px;height:64px}
+  html.radio .np-extra .icon-btn,html.radio .np-rate{width:40px;height:40px}
 }
 </style>
 </head>
 <body>
 <div id="app">
+  <aside class="side" id="side" aria-label="Menú">
+    <div class="brand"><b>FONOTECA</b><small>Designed for Ford Ranger</small></div>
+    <button class="sitem" data-tab="home" data-nav="Inicio" data-ic="home"></button>
+    <button class="sitem" data-tab="songs" data-foco="search" data-nav="Buscar" data-ic="search"></button>
+    <button class="sitem" data-tab="songs" data-nav="Canciones" data-ic="note"></button>
+    <button class="sitem" data-tab="lists" data-nav="Playlists" data-ic="list"></button>
+    <button class="sitem" data-tab="yt" data-foco="ytq" data-nav="Buscador de canciones" data-ic="wave"></button>
+  </aside>
+  <div class="topbar" id="topbar">
+    <button class="titem" data-tab="conn" data-nav="Conectar" data-ic="mail"></button>
+    <button class="titem" data-tab="radio" data-nav="Radio" data-ic="radio"></button>
+    <button class="titem" data-tab="yt" data-nav="YouTube" data-ic="yt"></button>
+    <button class="titem" data-tab="sp" data-nav="Spotify" data-ic="spot"></button>
+    <button class="titem" data-tab="find" data-nav="Descubrir" data-ic="compass"></button>
+    <span class="tb-r">Ford Ranger · Fonoteca</span>
+  </div>
   <header id="header"></header>
   <main id="main"></main>
   <div class="mini" id="mini" hidden>
@@ -355,6 +464,7 @@ html.radio main .banner,html.radio main .empty{max-width:none}
       <span class="tile" id="miniTile"></span>
       <span class="meta"><span class="t" id="miniTitle"></span><span class="s" id="miniArtist"></span></span>
     </button>
+    <button class="icon-btn" id="miniPrev" aria-label="Anterior"></button>
     <button class="icon-btn" id="miniPlay" aria-label="Reproducir o pausar"></button>
     <button class="icon-btn" id="miniNext" aria-label="Siguiente"></button>
     <div class="mini-bar" id="miniBar"></div>
@@ -376,7 +486,7 @@ html.radio main .banner,html.radio main .empty{max-width:none}
     <div class="np-ctx" id="npCtx"></div>
     <span class="icon-btn" aria-hidden="true"></span>
   </div>
-  <div class="np-art"><span class="tile" id="npTile"></span></div>
+  <div class="np-art"><span class="tile" id="npTile"></span><button class="np-img" id="npImg" aria-label="Poner imagen del álbum o del artista"></button></div>
   <div class="np-title" id="npTitle"></div>
   <div class="np-artist" id="npArtist"></div>
   <input class="seek" id="seek" type="range" min="0" max="1000" value="0" aria-label="Posición">
@@ -420,6 +530,10 @@ const lsGet = (k, d) => { try { const v = localStorage.getItem(k); return v === 
 const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
 
 const I = {
+  home:'<svg viewBox="0 0 24 24"><path d="M3.5 11 12 4l8.5 7"/><path d="M6 9.5V20h4.5v-5.5h3V20H18V9.5"/></svg>',
+  wave:'<svg viewBox="0 0 24 24"><path d="M3 12h2M7 8v8M11 5v14M15 9v6"/><circle cx="18.5" cy="12.5" r="2.5"/><path d="m20.4 14.4 1.8 1.8"/></svg>',
+  compass:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg>',
+  image:'<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg>',
   radio:'<svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="12" rx="2.5"/><path d="m7 8 9-4.5"/><circle cx="15.5" cy="14" r="2.6"/><path d="M6.5 12.5h3M6.5 15.5h3"/></svg>',
   globe:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.7 3.8 5.7 3.8 9s-1.2 6.3-3.8 9c-2.6-2.7-3.8-5.7-3.8-9S9.4 5.7 12 3z"/></svg>',
   heartOn:'<svg class="solid" viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.2 3.5 9.4 3.5 6.7 5.6 4.5 8.3 4.5c1.5 0 2.9.7 3.7 1.9.8-1.2 2.2-1.9 3.7-1.9 2.7 0 4.8 2.2 4.8 4.9 0 3.8-3.5 7.1-8.5 11.1z"/></svg>',
@@ -487,7 +601,7 @@ const dbPut = (s, v) => run([s], 'readwrite', t => { t.objectStore(s).put(v); })
 /* ---------- state ---------- */
 const cargaSitios = () => { try { const v = JSON.parse(lsGet('fono.sitios', '[]'));
   return Array.isArray(v) ? v.filter(x => x && x.u && x.n).slice(0, 12) : []; } catch (e) { return []; } };
-const S = { tracks: new Map(), playlists: [], carpetas: [], carpeta: null, tab: 'songs', listId: null, search: '',
+const S = { tracks: new Map(), playlists: [], carpetas: [], carpeta: null, tab: document.documentElement.classList.contains('radio') ? 'home' : 'songs', foco: '', listId: null, search: '',
   orden: lsGet('fono.orden', 'title'),
   find: { q: '', genre: '', results: [], page: 1, more: false, loading: false, error: '', token: 0, album: null, busy: false, started: false, sitios: cargaSitios(), sitio: null },
   yt: { q: '', tipo: 'videos', results: [], started: false, loading: false, error: '', token: 0, det: null },
@@ -577,6 +691,7 @@ function render() {
   const head = $('#header'), main = $('#main');
   for (const [el, tab, ic, label] of [['#tabSongs', 'songs', I.note, 'Canciones'], ['#tabLists', 'lists', I.list, 'Playlists'], ['#tabRadio', 'radio', I.radio, 'Radio'], ['#tabYT', 'yt', I.yt, 'YouTube'], ['#tabSP', 'sp', I.spot, 'Spotify'], ['#tabFind', 'find', I.search, 'Descubrir'], ['#tabConn', 'conn', I.mail, 'Conectar']]) {
     $(el).innerHTML = ic + label; if (S.tab === tab) $(el).setAttribute('aria-current', 'page'); else $(el).removeAttribute('aria-current'); }
+  navLateral();
 
   if (S.tab === 'songs') {
     const q = S.search.trim().toLowerCase();
@@ -625,6 +740,7 @@ function render() {
     h += `<div class="foot" id="foot"></div>`;
     main.innerHTML = h; main.dataset.ids = JSON.stringify(shown.map(t => t.id));
     footer();
+  } else if (S.tab === 'home') { renderHome(head, main);
   } else if (S.tab === 'radio') { renderRadio(head, main);
   } else if (S.tab === 'yt') { renderYT(head, main);
   } else if (S.tab === 'sp') { renderSP(head, main);
@@ -813,7 +929,7 @@ async function loadAndPlay() {
   if (P.pre && P.pre.id === id) { url = P.pre.url; P.pre = null; }
   else { try { url = await trackUrl(id); } catch (e) { url = null; } if (token !== P.token) { if (url) URL.revokeObjectURL(url); return; } }
   if (!url) { toast('No se pudo abrir esa canción'); return; }
-  const old = P.url; P.url = url; P.cur = id; audio.src = url;
+  const old = P.url; P.url = url; P.cur = id; audio.src = url; recienteAgregar(id);
   if (old) URL.revokeObjectURL(old);
   updateNow();
   try { await audio.play(); } catch (e) {}
@@ -922,7 +1038,13 @@ if ('mediaSession' in navigator) {
 
 $('#seek').addEventListener('input', () => { seeking = true; });
 $('#seek').addEventListener('change', e => { if (isFinite(audio.duration)) audio.currentTime = e.target.value / 1000 * audio.duration; seeking = false; });
-$('#miniOpen').addEventListener('click', () => { if (radioOn()) { S.tab = 'radio'; $('#header').innerHTML = ''; render(); return; } $('#np').classList.add('open'); });
+$('#miniOpen').addEventListener('click', () => {
+  const abrir = () => { if (radioOn()) { S.tab = 'radio'; S.foco = ''; $('#header').innerHTML = ''; render(); return; } $('#np').classList.add('open'); };
+  if (!ES_RADIO) return abrir();
+  const ahora = Date.now(); if (ahora - miniToque < 450) { miniToque = 0; abrir(); } else miniToque = ahora;   // radio: doble toque para ampliar
+});
+$('#miniPrev').addEventListener('click', prev);
+$('#npImg').addEventListener('click', ponerImagen);
 $('#npClose').addEventListener('click', () => $('#np').classList.remove('open'));
 $('#miniPlay').addEventListener('click', toggle); $('#btnPlay').addEventListener('click', toggle);
 $('#miniNext').addEventListener('click', () => next(false)); $('#btnNext').addEventListener('click', () => next(false));
@@ -935,7 +1057,7 @@ function temaAplicar() {
   const t = lsGet('fono.tema', 'auto');
   if (t === 'auto') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = t;
   const oscuro = t === 'dark' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
-  document.querySelectorAll('meta[name="theme-color"]').forEach(m => m.setAttribute('content', oscuro ? '#11151d' : '#eef0f4'));
+  document.querySelectorAll('meta[name="theme-color"]').forEach(m => m.setAttribute('content', oscuro ? '#000000' : '#eef3fa'));
 }
 temaAplicar();
 try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', temaAplicar); } catch (e) {}
@@ -1267,7 +1389,7 @@ function renderFind(head, main) {
 /* ---------- conectar: tu correo para sincronizar + compartir y recibir canciones ---------- */
 function renderConn(head, main) {
   head.innerHTML = `<div class="head-row"><h1>Conectar</h1><span style="flex:1"></span>${pillCuenta()}${pillMotor()}</div>`;
-  let h = '<div class="head2"><span class="meta"><span class="t" style="font-size:17px">Tu correo (Gmail)</span><span class="s">Copia tu música entre teléfono, radio y computadora con tu cuenta · versión 19</span></span></div>';
+  let h = '<div class="head2"><span class="meta"><span class="t" style="font-size:17px">Tu correo (Gmail)</span><span class="s">Copia tu música entre teléfono, radio y computadora con tu cuenta · versión 20</span></span></div>';
   if (N.busy) h += `<div class="empty" style="margin-top:8px"><b>${esc(N.nota || 'Conectando con Google…')}</b>La sincronización va en marcha; al terminar verás aquí el resultado.</div>`;
   else if (N.token) h += `<div class="empty" style="margin-top:8px"><b style="overflow-wrap:anywhere">${esc(N.email || 'Cuenta de Google')}</b>Conectada. Tus canciones se copian a tu Google Drive y llegan solas a cualquier dispositivo donde inicies sesión con la misma cuenta.</div>
     <div class="actions" style="margin-top:10px"><button class="btn primary" data-act="connsync">Sincronizar ahora</button>
@@ -1578,14 +1700,113 @@ async function radioAccion(act, b) {
   }
 }
 
+/* ---------- Modo radio: panel lateral, barra superior e Inicio ----------
+   Solo apariencia y accesos: usan las mismas funciones de siempre. */
+const ES_RADIO = document.documentElement.classList.contains('radio');
+if (ES_RADIO) $('#side').appendChild($('#mini'));
+const HOME = { rec: [], dl: [], radios: [], top: null, cargando: false };
+function recienteAgregar(id) {
+  let r; try { r = JSON.parse(lsGet('fono.recent', '[]')) || []; } catch (e) { r = []; }
+  r = [id, ...r.filter(x => x !== id)].slice(0, 40); lsSet('fono.recent', JSON.stringify(r));
+}
+function navLateral() {
+  document.querySelectorAll('[data-nav]').forEach(b => {
+    if (!b.dataset.ok) { b.innerHTML = (I[b.dataset.ic] || '') + '<span>' + b.dataset.nav + '</span>'; b.dataset.ok = '1'; }
+    const on = b.dataset.tab === S.tab && (b.dataset.foco || '') === (S.foco || '');
+    if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+  });
+}
+function cardPista(t, k, i) {
+  const art = t.cover ? `<img src="${esc(t.cover)}" alt="" loading="lazy" onerror="this.remove()">` : I.note;
+  return `<button class="card${t.id === P.cur ? ' cur' : ''}" data-act="hplay" data-k="${k}" data-i="${i}" aria-label="Reproducir ${esc(t.title)}">
+    <span class="tile" style="--h:${hue(t.title)}">${art}</span>
+    <span class="meta"><span class="t">${esc(t.title)}</span><span class="s">${esc(t.artist || 'Artista desconocido')}</span></span></button>`;
+}
+function renderHome(head, main) {
+  main.dataset.ids = '[]';
+  const hr = new Date().getHours(), saludo = hr < 12 ? 'Buenos días' : hr < 19 ? 'Buenas tardes' : 'Buenas noches';
+  const todas = [...S.tracks.values()];
+  head.innerHTML = `<div class="home-hi"><div><div class="k">${saludo}</div><h1>Tu música</h1></div>
+    <div class="r">${todas.length} ${todas.length === 1 ? 'canción guardada' : 'canciones guardadas'}</div></div>`;
+  // Radio: favoritas o, si no hay, las más escuchadas del país elegido
+  if (!R.favs.length && !HOME.top && !HOME.cargando) {
+    HOME.cargando = true;
+    const p = new URLSearchParams({ hidebroken: 'true', is_https: 'true', order: 'clickcount', reverse: 'true', limit: '30' });
+    if (R.pais !== 'all') p.set('countrycode', R.pais);
+    radioApi('/json/stations/search?' + p).then(d => { const v = new Set();
+      HOME.top = d.map(radioLimpia).filter(s => { const k = s.name.toLowerCase(); if (!/^https:\/\//i.test(s.url) || v.has(k)) return false; v.add(k); return true; }).slice(0, 20); })
+      .catch(() => { HOME.top = []; }).finally(() => { HOME.cargando = false; if (S.tab === 'home') render(); });
+  }
+  HOME.radios = R.favs.length ? R.favs.slice() : (HOME.top || []);
+  let rec; try { rec = JSON.parse(lsGet('fono.recent', '[]')) || []; } catch (e) { rec = []; }
+  HOME.rec = rec.filter(id => S.tracks.has(id)).slice(0, 20);
+  HOME.dl = todas.sort((a, b) => (b.added || 0) - (a.added || 0)).slice(0, 24).map(t => t.id);
+  const sec = (titulo, sub, ver, cuerpo) => `<div class="shelf-h"><b>${titulo}</b>${sub ? `<span>${sub}</span>` : ''}${ver ? `<button data-act="hver" data-t="${ver}">Ver todo</button>` : ''}</div>${cuerpo}`;
+  let h = sec('Radio', R.favs.length ? 'Tus emisoras favoritas' : 'En vivo · ' + esc(radioPaisNombre(R.pais)), 'radio',
+    HOME.radios.length ? `<div class="shelf">${HOME.radios.map((s, i) => `<button class="card${radioOn() && R.st.id === s.id ? ' cur' : ''}" data-act="hradio" data-i="${i}" aria-label="Escuchar ${esc(s.name)}">
+      <span class="tile" style="--h:${hue(s.name)}">${I.radio}${s.logo ? `<img class="rlogo" src="${esc(s.logo)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}</span>
+      <span class="meta"><span class="t">${esc(s.name)}</span><span class="s">${esc(s.tags || 'En vivo')}</span></span></button>`).join('')}</div>`
+      : `<div class="shelf-empty">${HOME.cargando ? 'Buscando emisoras…' : 'Sin internet ahora mismo: las emisoras aparecen al conectarte.'}</div>`);
+  h += sec('Recientes', 'Lo último que sonó', '', HOME.rec.length
+    ? `<div class="shelf">${HOME.rec.map((id, i) => cardPista(S.tracks.get(id), 'rec', i)).join('')}</div>`
+    : '<div class="shelf-empty">Aquí aparecerán las canciones que vayas escuchando.</div>');
+  h += sec('Descargas', 'Para escuchar sin conexión', 'songs', HOME.dl.length
+    ? `<div class="shelf">${HOME.dl.map((id, i) => cardPista(S.tracks.get(id), 'dl', i)).join('')}</div>`
+    : '<div class="shelf-empty">Aún no hay canciones guardadas. Descárgalas desde YouTube, Spotify o Descubrir.</div>');
+  const nFav = todas.filter(t => t.fav).length;
+  const mix = (act, attrs, titulo, sub, ic, h0) => `<button class="card${act === 'hmix' ? ' mix' : ''}" data-act="${act}" ${attrs}>
+    <span class="tile" style="--h:${h0}">${ic}</span><span class="meta"><span class="t">${esc(titulo)}</span><span class="s">${esc(sub)}</span></span></button>`;
+  h += sec('Mixes', 'Tus listas y carpetas', 'lists', `<div class="shelf">${
+    (todas.length ? mix('hmix', '', 'Mezcla aleatoria', todas.length + ' canciones', I.shuffle, 200) : '') +
+    (nFav ? mix('hopen', 'data-kind="carp" data-id="__fav"', 'Favoritas', nFav + ' canciones', I.heart, 338) : '') +
+    S.playlists.map(p => mix('hopen', `data-kind="pl" data-id="${p.id}"`, p.name, p.trackIds.filter(id => S.tracks.has(id)).length + ' canciones', I.list, hue(p.name))).join('') +
+    S.carpetas.map(c => mix('hopen', `data-kind="carp" data-id="${c.id}"`, c.name, 'Carpeta', I.folder, hue(c.name))).join('')
+  }</div>`);
+  h += `<div class="foot">Fonoteca · Designed for Ford Ranger</div>`;
+  main.innerHTML = h;
+}
+function homeAccion(act, b) {
+  const ir = (tab, extra) => { S.tab = tab; S.foco = ''; if (extra) extra(); $('#header').innerHTML = ''; render(); $('#main').scrollTop = 0; };
+  if (act === 'hplay') { const L = HOME[b.dataset.k] || []; startQueue(L, +b.dataset.i, b.dataset.k === 'rec' ? 'Recientes' : 'Descargas'); }
+  else if (act === 'hradio') { const s = HOME.radios[+b.dataset.i]; if (!s) return; if (radioOn() && R.st.id === s.id) radioToggle(); else radioTocar(s, HOME.radios); if (S.tab === 'home') render(); }
+  else if (act === 'hver') ir(b.dataset.t, () => { if (S.tab === 'songs') S.carpeta = null; if (S.tab === 'lists') S.listId = null; });
+  else if (act === 'hopen') { const id = b.dataset.id; if (b.dataset.kind === 'pl') ir('lists', () => { S.listId = id; }); else ir('songs', () => { S.carpeta = id; }); }
+  else if (act === 'hmix') { const ids = [...S.tracks.keys()]; if (ids.length) startQueue(ids, Math.floor(Math.random() * ids.length), 'Mezcla aleatoria', true); }
+}
+/* Imagen del álbum o del artista: se elige una foto y se guarda reducida en la canción. */
+async function ponerImagen() {
+  const t = S.tracks.get(P.cur); if (!t) { toast('Primero pon a sonar una canción'); return; }
+  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*';
+  inp.onchange = async () => {
+    const f = inp.files && inp.files[0]; if (!f) return;
+    let url;
+    try {
+      const img = await new Promise((ok, mal) => { const im = new Image(); im.onload = () => ok(im); im.onerror = mal; im.src = URL.createObjectURL(f); });
+      const lado = Math.min(400, img.naturalWidth, img.naturalHeight) || 400, c = document.createElement('canvas'); c.width = c.height = lado;
+      const m = Math.min(img.naturalWidth, img.naturalHeight), sx = (img.naturalWidth - m) / 2, sy = (img.naturalHeight - m) / 2;
+      c.getContext('2d').drawImage(img, sx, sy, m, m, 0, 0, lado, lado); URL.revokeObjectURL(img.src);
+      url = c.toDataURL('image/jpeg', 0.82);
+    } catch (e) { toast('No se pudo abrir esa imagen'); return; }
+    const mismas = t.artist ? [...S.tracks.values()].filter(x => x.artist === t.artist && x.id !== t.id) : [];
+    let todas = false;
+    if (mismas.length) { const r = await askOptions('¿Dónde pongo la imagen?', '', [{ id: 'una', label: 'Solo en esta canción' }, { id: 'art', label: `En todas las de ${t.artist} (${mismas.length + 1})` }]); if (!r) return; todas = r === 'art'; }
+    for (const x of [t, ...(todas ? mismas : [])]) { x.cover = url; await dbPut('tracks', x); }
+    updateNow(); render(); toast('Imagen guardada');
+  };
+  inp.click();
+}
+let miniToque = 0;
+
 document.addEventListener('click', async e => {
   const tab = e.target.closest('[data-tab]');
   if (tab) { if (S.tab === tab.dataset.tab) { if (S.tab === 'lists') S.listId = null; if (S.tab === 'songs') S.carpeta = null; if (S.tab === 'find') { S.find.album = null; S.find.sitio = null; } }
-    S.tab = tab.dataset.tab; $('#header').innerHTML = ''; render(); $('#main').scrollTop = 0; return; }
+    S.tab = tab.dataset.tab; S.foco = tab.dataset.foco || ''; $('#header').innerHTML = ''; render(); $('#main').scrollTop = 0;
+    if (S.foco) setTimeout(() => { const i = $('#' + S.foco); if (i) i.focus(); }, 60); return; }
   const b = e.target.closest('[data-act]'); if (!b) return;
   const act = b.dataset.act, id = b.dataset.id, pos = b.dataset.pos !== undefined ? +b.dataset.pos : undefined;
   const ids = JSON.parse($('#main').dataset.ids || '[]');
   const ctx = S.tab === 'find' && S.find.album ? S.find.album.title : S.tab === 'lists' && playlist(S.listId) ? playlist(S.listId).name : 'Todas las canciones';
+  if (act[0] === 'h' && ['hplay', 'hradio', 'hver', 'hopen', 'hmix'].includes(act)) { homeAccion(act, b); return; }
   if (act === 'rgen' || act === 'rpais' || act === 'rplay' || act === 'rfav') { radioAccion(act, b); return; }
   if (act === 'play') { const i = pos !== undefined ? pos : ids.indexOf(id); if (id === P.cur && P.ctx === ctx) { $('#np').classList.add('open'); if (audio.paused) toggle(); } else startQueue(ids, Math.max(0, i), ctx); }
   else if (act === 'more') trackMenu(id, pos);
@@ -2219,7 +2440,7 @@ function gisCargar(fresco) {
   return _gisP;
 }
 const RE_GCID = /^[0-9][0-9a-z_-]*\.apps\.googleusercontent\.com$/i;
-const MSG_TC = 'Google no abrió bien el inicio de sesión. Cierra y abre la app y prueba otra vez; si sigue, revisa que el ID de cliente esté completo (termina en .apps.googleusercontent.com, sin comillas ni espacios) y ten internet sin modo privado. (v19)';
+const MSG_TC = 'Google no abrió bien el inicio de sesión. Cierra y abre la app y prueba otra vez; si sigue, revisa que el ID de cliente esté completo (termina en .apps.googleusercontent.com, sin comillas ni espacios) y ten internet sin modo privado. (v20)';
 // interactivo: el usuario tocó «Entrar». auto: reconexión al abrir la app (nunca saca de la app).
 function gToken(interactivo, auto) {
   return new Promise((res, rej) => {
@@ -2330,7 +2551,7 @@ async function cuentaConfigurar() {
     const v = await pedirId();
     if (v === null) return false;
     const limpio = limpiarId(v);
-    if (limpio && !RE_GCID.test(limpio)) { toast('Ese ID no parece válido. Debe verse así: 123456789012-abc…xyz.apps.googleusercontent.com (leí: «' + limpio.slice(0, 40) + (limpio.length > 40 ? '…' : '') + '»). (v19)'); continue; }
+    if (limpio && !RE_GCID.test(limpio)) { toast('Ese ID no parece válido. Debe verse así: 123456789012-abc…xyz.apps.googleusercontent.com (leí: «' + limpio.slice(0, 40) + (limpio.length > 40 ? '…' : '') + '»). (v20)'); continue; }
     N.clientId = limpio || ID_APP; lsSet('fono.gid', limpio); N.errId = false; N.errCon = '';
     toast(N.clientId ? 'ID de cliente guardado' : 'ID de cliente borrado');
     if (S.tab === 'conn') render(); else abrirMotor();
@@ -2350,7 +2571,7 @@ async function cuentaEntrar(auto, abrirHoja) {
     await gToken(true, auto);
     N.email = await gEmail();
     lsSet('fono.gmail', N.email); lsSet('fono.gses', '1'); N.st = 'on'; N.errId = false; N.errCon = '';
-    if (!auto) toast('Cuenta conectada: ' + N.email + ' (v19)');
+    if (!auto) toast('Cuenta conectada: ' + N.email + ' (v20)');
     sincronizar(auto, abrirHoja);
   } catch (e) {
     N.st = 'off'; N.token = ''; lsSet('fono.gses', '0');
@@ -2495,6 +2716,7 @@ function abrirMotor() {
 
 
 (async function init() {
+  $('#miniPrev').innerHTML = I.prev; $('#npImg').innerHTML = I.image + 'Imagen'; $('#miniOpen').title = 'Doble toque: pantalla grande';
   $('#miniNext').innerHTML = I.next; $('#btnNext').innerHTML = I.next; $('#btnPrev').innerHTML = I.prev; $('#npClose').innerHTML = I.down;
   updateToggles(); updatePlayState();
   try {
