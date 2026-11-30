@@ -1,5 +1,5 @@
 /* Fonoteca: guarda la app en el teléfono para que abra sin conexión. Sube el número de versión al cambiar archivos. */
-const CACHE = 'fonoteca-v22';
+const CACHE = 'fonoteca-v23';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png', './icon-maskable-192.png', './icon-maskable-512.png', './peerjs.min.js'];
 
 self.addEventListener('install', e => {
