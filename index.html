@@ -767,6 +767,71 @@ html.radio .fm-txt p,html.radio .fm-tips span{font-size:16.5px}
   html.radio .pk small{font-size:12.5px}
   html.radio .fm-dial{width:170px}
 }
+/* ===== v25 (radio): reproductor en la columna derecha, info bajo el menú, listas en una columna ===== */
+.derecha,.side-info{display:none}
+html.radio #app{grid-template-columns:272px minmax(0,1fr) 330px;grid-template-areas:"side top top" "side header der" "side main der"}
+html.radio .derecha{grid-area:der;display:flex;flex-direction:column;min-height:0;gap:12px;padding:12px 16px 14px 0}
+html.radio .tb-clock{display:none}
+/* «A continuación» arriba de la columna derecha */
+html.radio .dq{flex:0 1 auto;min-height:0;max-height:27%;overflow-y:auto;scrollbar-width:none;padding:12px 12px 8px;border-radius:16px;background:rgba(5,10,19,.7);border:1px solid rgba(0,212,255,.14)}
+html.radio .dq::-webkit-scrollbar{display:none}
+html.radio .dq h3{margin:0 4px 6px;font:700 14px var(--font-display);letter-spacing:2.6px;text-transform:uppercase;color:#eafaff}
+html.radio .dq button{display:block;width:100%;text-align:left;padding:7px 8px;border-radius:10px}
+html.radio .dq button:active{background:rgba(0,212,255,.1)}
+html.radio .dq b{display:block;font-size:16.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.radio .dq small{display:block;font-size:14px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.radio .dq .nada{font-size:14px;color:var(--muted);padding:4px 8px 8px}
+html.radio .dq .dq-btns{display:grid;gap:8px;margin-top:6px}
+html.radio .dq .dq-btns button{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid rgba(0,212,255,.2);background:rgba(0,212,255,.06);font-weight:600;font-size:15.5px}
+html.radio .dq .dq-btns svg{width:20px;height:20px;color:var(--accent)}
+/* Reproductor grande de la columna derecha */
+html.radio .derecha .mini{flex:1 1 auto;min-height:0;margin:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
+  grid-template-rows:minmax(0,1fr) auto auto auto auto;
+  grid-template-areas:"open open open open open" "bar bar bar bar bar" "time time time time time" "shuf prev play next rep" "ext ext ext ext ext";
+  align-items:center;justify-items:center;row-gap:9px;padding:14px 14px 10px;border-radius:18px;overflow:hidden;
+  background:linear-gradient(180deg,rgba(10,18,32,.92),rgba(2,6,12,.96));border:1px solid rgba(0,212,255,.25);box-shadow:0 0 28px rgba(0,140,255,.12)}
+html.radio .derecha .mini[hidden]{display:none}
+html.radio .derecha #miniOpen{grid-area:open;min-height:0;height:100%;width:100%;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-end;gap:10px;padding:0}
+html.radio .derecha #miniTile{flex:1 1 auto;min-height:0;width:auto;height:auto;max-width:100%;aspect-ratio:1;align-self:center;border-radius:14px}
+html.radio .derecha #miniTile svg{width:30%;height:30%}
+html.radio .derecha #miniOpen .meta{flex:none;width:100%;min-width:0}
+html.radio .derecha #miniTitle{display:block;font-size:19px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.radio .derecha #miniArtist{display:block;font-size:15px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.radio .derecha .mini-time{font-size:13.5px;margin-top:-4px}
+html.radio .derecha #miniPlay{width:54px;height:54px}
+html.radio .derecha #miniPrev,html.radio .derecha #miniNext{width:44px;height:44px}
+html.radio .derecha .mini .mx,html.radio .derecha #mBig{width:40px;height:40px}
+html.radio .derecha .mini .mx svg,html.radio .derecha #mBig svg{width:19px;height:19px}
+html.radio .derecha .mini-eq{grid-area:open;align-self:start;justify-self:end}
+/* Fecha, hora y temperatura bajo el menú */
+html.radio .side-info{display:block;margin-top:auto;padding:14px 12px 4px;border-top:1px solid rgba(0,212,255,.14)}
+html.radio .side-info b{display:block;font:300 40px/1 var(--font-display);color:#eafaff;text-shadow:0 0 14px rgba(0,212,255,.6);font-variant-numeric:tabular-nums}
+html.radio .side-info span{display:block;margin-top:6px;font-size:14px;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted)}
+html.radio .side-info button{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:16px;color:#cfeeff;text-align:left}
+html.radio .side-info button em{font-style:normal;font-size:22px;color:var(--accent);text-shadow:0 0 8px rgba(0,212,255,.6)}
+/* Listas en una sola columna, sin cuadros (como «A continuación») */
+html.radio main .list{display:block;background:transparent;border:0;border-radius:0}
+html.radio main .list > .row{border:0;border-bottom:1px solid rgba(0,212,255,.08)}
+html.radio main .list > .row:nth-child(odd){border-right:0}
+html.radio main .row-main[data-act="play"]{padding:11px 0 11px 8px}
+html.radio main .row.cur .row-main[data-act="play"]{box-shadow:inset 3px 0 0 var(--accent);padding-left:14px}
+@media (max-height:560px){
+  html.radio #app{grid-template-columns:214px minmax(0,1fr) 250px}
+  html.radio .derecha{padding:8px 10px 8px 0;gap:8px}
+  html.radio .dq{padding:8px 8px 4px;max-height:24%}
+  html.radio .dq b{font-size:14px}
+  html.radio .dq small{font-size:12px}
+  html.radio .derecha .mini{padding:10px;row-gap:5px}
+  html.radio .derecha #miniTitle{font-size:16px}
+  html.radio .derecha #miniArtist{font-size:13px}
+  html.radio .derecha #miniPlay{width:42px;height:42px}
+  html.radio .derecha #miniPrev,html.radio .derecha #miniNext{width:34px;height:34px}
+  html.radio .derecha .mini .mx,html.radio .derecha #mBig{width:32px;height:32px}
+  html.radio .side-info{padding:8px 8px 2px}
+  html.radio .side-info b{font-size:28px}
+  html.radio .side-info span{font-size:11.5px;margin-top:3px}
+  html.radio .side-info button{font-size:13px;margin-top:4px}
+}
 </style>
 </head>
 <body>
@@ -781,7 +846,9 @@ html.radio .fm-txt p,html.radio .fm-tips span{font-size:16.5px}
     <button class="sitem" data-tab="yt" data-foco="ytq" data-nav="Buscador de canciones" data-ic="wave"></button>
     <button class="sitem" data-tab="dj" data-nav="DJ Virtual" data-ic="disc"></button>
     <button class="sitem" data-tab="gdrive" data-nav="Google Drive" data-ic="cloud"></button>
+    <div class="side-info" aria-label="Fecha, hora y temperatura"><b id="siClock"></b><span id="siDate"></span><button id="siTemp" aria-label="Temperatura"></button></div>
   </aside>
+  <aside class="derecha" id="derecha" aria-label="Reproductor"><div class="dq" id="dq"></div></aside>
   <div class="topbar" id="topbar">
     <button class="titem" data-tab="conn" data-nav="Conectar" data-ic="mail"></button>
     <button class="titem" data-tab="radio" data-nav="Radio" data-ic="radio"></button>
@@ -1754,7 +1821,7 @@ function renderFind(head, main) {
 /* ---------- conectar: tu correo para sincronizar + compartir y recibir canciones ---------- */
 function renderConn(head, main) {
   head.innerHTML = `<div class="head-row"><h1>Conectar</h1><span style="flex:1"></span>${pillCuenta()}${pillMotor()}</div>`;
-  let h = '<div class="head2"><span class="meta"><span class="t" style="font-size:17px">Tu correo (Gmail)</span><span class="s">Copia tu música entre teléfono, radio y computadora con tu cuenta · versión 24</span></span></div>';
+  let h = '<div class="head2"><span class="meta"><span class="t" style="font-size:17px">Tu correo (Gmail)</span><span class="s">Copia tu música entre teléfono, radio y computadora con tu cuenta · versión 25</span></span></div>';
   if (N.busy) h += `<div class="empty" style="margin-top:8px"><b>${esc(N.nota || 'Conectando con Google…')}</b>La sincronización va en marcha; al terminar verás aquí el resultado.</div>`;
   else if (N.token) h += `<div class="empty" style="margin-top:8px"><b style="overflow-wrap:anywhere">${esc(N.email || 'Cuenta de Google')}</b>Conectada. Tus canciones se copian a tu Google Drive y llegan solas a cualquier dispositivo donde inicies sesión con la misma cuenta.</div>
     <div class="actions" style="margin-top:10px"><button class="btn primary" data-tab="gdrive">${I.cloud}Importar música de mi Drive</button><button class="btn" data-act="connsync">Sincronizar ahora</button>
@@ -2164,6 +2231,56 @@ async function ponerImagen() {
   inp.click();
 }
 let miniToque = 0;
+/* ---------- v25 (solo radio): columna derecha con «A continuación» y el reproductor; fecha, hora y temperatura ---------- */
+let dqClave = '';
+function dqPinta() {
+  if (!ES_RADIO) return;
+  const rad = radioOn(), clave = [P.cur, P.qi, P.queue.length, rad ? R.st && R.st.id : '', S.tracks.size].join('|');
+  if (clave === dqClave) return; dqClave = clave;
+  const el = $('#dq'); let h;
+  if (rad) h = `<h3>En vivo</h3><div class="nada">${esc(R.st.name)}${R.st.tags ? ' · ' + esc(R.st.tags) : ''}</div>
+    <div class="dq-btns"><button data-tab="radio">${I.radio}Más emisoras</button></div>`;
+  else if (P.cur) {
+    const sig = []; for (let i = P.qi + 1; i < P.queue.length && sig.length < 4; i++) { const t = S.tracks.get(P.queue[i]); if (t) sig.push([i, t]); }
+    h = `<h3>A continuación</h3>` + (sig.length ? sig.map(([i, t]) => `<button data-dq="${i}"><b>${esc(t.title)}</b><small>${esc(t.artist || 'Artista desconocido')}${t.dur ? ' · ' + fmt(t.dur) : ''}</small></button>`).join('')
+      : '<div class="nada">Es la última de la lista.</div><div class="dq-btns"><button data-act="hmix">' + I.shuffle + 'Seguir con mezcla aleatoria</button></div>');
+  } else h = `<h3>Para escuchar</h3><div class="nada">Aquí verás la canción que suena y las que vienen.</div>
+    <div class="dq-btns">${S.tracks.size ? `<button data-act="hmix">${I.shuffle}Mezcla aleatoria</button>` : ''}<button data-tab="radio">${I.radio}Radio en vivo</button><button data-tab="dj">${I.disc}DJ Virtual</button></div>`;
+  el.innerHTML = h;
+}
+/* Temperatura: clima del lugar donde está el coche (Open-Meteo, gratis). Solo se pide la ubicación si tocas. */
+const CLIMA_TXT = { 0: 'Despejado', 1: 'Casi despejado', 2: 'Parcialmente nublado', 3: 'Nublado', 45: 'Niebla', 48: 'Niebla', 51: 'Llovizna', 53: 'Llovizna', 55: 'Llovizna',
+  61: 'Lluvia', 63: 'Lluvia', 65: 'Lluvia fuerte', 71: 'Nieve', 73: 'Nieve', 75: 'Nieve', 80: 'Chubascos', 81: 'Chubascos', 82: 'Chubascos fuertes', 95: 'Tormenta', 96: 'Tormenta', 99: 'Tormenta' };
+function climaPinta() {
+  const b = $('#siTemp'); if (!b) return;
+  let c; try { c = JSON.parse(lsGet('fono.clima', 'null')); } catch (e) { c = null; }
+  b.innerHTML = c && c.temp !== undefined ? `<em>${Math.round(c.temp)}°C</em>${esc(CLIMA_TXT[c.code] || '')}` : `<em>🌡</em>Toca para ver la temperatura`;
+}
+function climaCargar(pedir) {
+  if (!navigator.geolocation) return;
+  if (!pedir && lsGet('fono.climaok', '') !== '1') return;
+  let c; try { c = JSON.parse(lsGet('fono.clima', 'null')); } catch (e) { c = null; }
+  if (!pedir && c && Date.now() - c.t < 30 * 60000) return;
+  navigator.geolocation.getCurrentPosition(async p => {
+    lsSet('fono.climaok', '1');
+    try {
+      const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${p.coords.latitude.toFixed(2)}&longitude=${p.coords.longitude.toFixed(2)}&current=temperature_2m,weather_code`);
+      const j = await r.json(); if (!j.current) throw new Error('sin datos');
+      lsSet('fono.clima', JSON.stringify({ t: Date.now(), temp: j.current.temperature_2m, code: j.current.weather_code })); climaPinta();
+    } catch (e) { if (pedir) toast('No se pudo leer el clima ahora (¿hay internet?)'); }
+  }, () => { if (pedir) toast('Sin permiso de ubicación no se puede saber la temperatura'); }, { maximumAge: 3600000, timeout: 20000 });
+}
+function sideInfoPinta() { const n = new Date(); const a = $('#siClock'); if (a) { a.textContent = relojTxt(n); $('#siDate').textContent = fechaTxt(n); } }
+if (ES_RADIO) {
+  $('#derecha').appendChild($('#mini'));
+  sideInfoPinta(); climaPinta(); climaCargar(false);
+  setInterval(sideInfoPinta, 10000); setInterval(() => climaCargar(false), 10 * 60000);
+  $('#siTemp').addEventListener('click', () => { toast('Buscando la temperatura…'); climaCargar(true); });
+  $('#dq').addEventListener('click', e => { const b = e.target.closest('[data-dq]'); if (b) { P.qi = +b.dataset.dq; loadAndPlay(); } });
+  const ob3 = new MutationObserver(dqPinta);
+  ob3.observe($('#mini'), { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['hidden', 'class'] });
+  dqPinta();
+}
 /* ---------- v24: explorador de Google Drive (ver, renombrar, papelera, guardar en la radio) ---------- */
 const G_DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.appdata openid email https://www.googleapis.com/auth/drive';
 const GD = { pila: [{ id: 'root', name: 'Mi unidad' }], items: [], cargando: false, error: '', sel: new Set(), q: '', vista: 'mia', sinPermiso: false, ocupado: false };
@@ -2284,7 +2401,7 @@ async function gdAccion(act, b) {
 /* ---------- v24: FM/AM del equipo ----------
    La antena la maneja la app de radio que trae el equipo: una app web no puede sintonizarla.
    Aquí se abre esa app con un toque (el equipo recuerda cuál es). */
-const FM_APPS = [['com.syu.radio', 'Radio FYT / SYU (la más común en radios chinas)'], ['com.microntek.radio', 'Radio MTCD / MTCE'], ['com.android.fmradio', 'Radio FM de Android'],
+const FM_APPS = [['com.syu.radio', 'Radio FYT / SYU (la más común en radios chinas)'], ['com.microntek.radio', 'Radio MTCD / MTCE'], ['com.hzbhd.radio', 'Radio HZBHD'], ['com.android.fmradio', 'Radio FM de Android'],
   ['com.mediatek.fmradio', 'Radio FM MediaTek'], ['com.ts.radio', 'Radio TS'], ['com.hct.radio', 'Radio HCT']];
 function fmAbrir(pkg) {
   pkg = pkg || lsGet('fono.fmapp', '');
@@ -2310,7 +2427,7 @@ function renderFM() {
   return `<div class="fm-card">
     <div class="fm-dial" aria-hidden="true"><span>FM</span><b>87.5 ─ 108.0</b><span>AM</span><b>530 ─ 1710</b></div>
     <div class="fm-txt"><b>Radio FM · AM por antena</b>
-      <p>La antena del equipo solo la puede sintonizar la app de radio que viene con la radio. Desde aquí la abres con un toque, y ahí tienes FM/AM, escanear, guardar presintonías y favoritas.</p>
+      <p><b>Fonoteca no puede hacer sonar la antena.</b> Android solo deja usar el sintonizador FM/AM a la app de radio que viene de fábrica en el equipo; ninguna app instalada (ni web ni APK) tiene acceso a ese módulo. Por eso aquí no suena nada: este botón abre la radio del equipo, y ahí tienes FM/AM, escanear, presintonías y favoritas. Para volver, usa el botón de apps recientes.</p>
       <div class="actions"><button class="btn primary" data-act="fmabrir">${I.radio}${pkg ? 'Abrir la radio del equipo' : 'Elegir y abrir la radio del equipo'}</button>
       <button class="btn" data-act="fmelegir">Cambiar app</button></div>
       ${pkg ? `<div class="sub" style="margin-top:8px">App elegida: ${esc(nom)}</div>` : ''}
@@ -3204,7 +3321,7 @@ function gisCargar(fresco) {
   return _gisP;
 }
 const RE_GCID = /^[0-9][0-9a-z_-]*\.apps\.googleusercontent\.com$/i;
-const MSG_TC = 'Google no abrió bien el inicio de sesión. Cierra y abre la app y prueba otra vez; si sigue, revisa que el ID de cliente esté completo (termina en .apps.googleusercontent.com, sin comillas ni espacios) y ten internet sin modo privado. (v24)';
+const MSG_TC = 'Google no abrió bien el inicio de sesión. Cierra y abre la app y prueba otra vez; si sigue, revisa que el ID de cliente esté completo (termina en .apps.googleusercontent.com, sin comillas ni espacios) y ten internet sin modo privado. (v25)';
 // interactivo: el usuario tocó «Entrar». auto: reconexión al abrir la app (nunca saca de la app).
 function gToken(interactivo, auto) {
   return new Promise((res, rej) => {
@@ -3315,7 +3432,7 @@ async function cuentaConfigurar() {
     const v = await pedirId();
     if (v === null) return false;
     const limpio = limpiarId(v);
-    if (limpio && !RE_GCID.test(limpio)) { toast('Ese ID no parece válido. Debe verse así: 123456789012-abc…xyz.apps.googleusercontent.com (leí: «' + limpio.slice(0, 40) + (limpio.length > 40 ? '…' : '') + '»). (v24)'); continue; }
+    if (limpio && !RE_GCID.test(limpio)) { toast('Ese ID no parece válido. Debe verse así: 123456789012-abc…xyz.apps.googleusercontent.com (leí: «' + limpio.slice(0, 40) + (limpio.length > 40 ? '…' : '') + '»). (v25)'); continue; }
     N.clientId = limpio || ID_APP; lsSet('fono.gid', limpio); N.errId = false; N.errCon = '';
     toast(N.clientId ? 'ID de cliente guardado' : 'ID de cliente borrado');
     if (S.tab === 'conn') render(); else abrirMotor();
@@ -3335,7 +3452,7 @@ async function cuentaEntrar(auto, abrirHoja) {
     await gToken(true, auto);
     N.email = await gEmail();
     lsSet('fono.gmail', N.email); lsSet('fono.gses', '1'); N.st = 'on'; N.errId = false; N.errCon = '';
-    if (!auto) toast('Cuenta conectada: ' + N.email + ' (v24)');
+    if (!auto) toast('Cuenta conectada: ' + N.email + ' (v25)');
     sincronizar(auto, abrirHoja);
   } catch (e) {
     N.st = 'off'; N.token = ''; lsSet('fono.gses', '0');
