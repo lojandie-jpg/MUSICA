@@ -666,6 +666,107 @@ html.radio .np-lyr-t{flex:1;min-height:0;overflow-y:auto;white-space:pre-wrap;fo
   html.radio .np-clock small{display:none}
   html.radio .np-lyr-t{font-size:16px}
 }
+/* ===== v24: Drive, FM/AM y letra +2 mm (radio) ===== */
+.gd-migas{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 2px 10px;font-size:14px}
+.gd-migas button{color:var(--accent);font-weight:600}
+.gd-migas span{color:var(--muted)}
+.gd-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 2px 10px}
+.gd-bar > span{font-size:13px;color:var(--muted)}
+.seg{display:inline-flex;padding:3px;border-radius:999px;border:1px solid var(--line);background:var(--surface);gap:2px;align-self:flex-start}
+.seg button{height:34px;padding:0 16px;border-radius:999px;font-weight:600;font-size:14px;color:var(--muted)}
+.seg button.on{background:var(--accent);color:var(--accent-ink);box-shadow:var(--glow)}
+.fm-card{display:flex;gap:24px;align-items:center;padding:20px;border-radius:16px;border:1px solid rgba(0,212,255,.25);
+  background:radial-gradient(70% 120% at 0% 50%,rgba(0,212,255,.14),transparent 60%),var(--surface)}
+.fm-dial{flex:none;width:210px;padding:16px;border-radius:14px;background:#000;border:1px solid rgba(0,212,255,.35);display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:baseline;
+  font-variant-numeric:tabular-nums;box-shadow:inset 0 0 24px rgba(0,212,255,.15)}
+.fm-dial span{font-weight:800;letter-spacing:2px;color:var(--accent);text-shadow:0 0 8px var(--accent)}
+.fm-dial b{font:300 18px var(--font-display);color:#eafaff}
+.fm-txt{flex:1;min-width:0}
+.fm-txt > b{display:block;font:700 20px var(--font-display);margin-bottom:6px}
+.fm-txt p{margin:0 0 12px;color:var(--muted);line-height:1.45}
+.fm-tips{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-top:14px}
+.fm-tips div{padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface)}
+.fm-tips b{display:block;margin-bottom:3px}
+.fm-tips span{color:var(--muted);font-size:14px}
+/* Letra 2 mm más grande en la radio */
+html.radio #app{grid-template-columns:272px minmax(0,1fr)}
+html.radio body{font-size:19px}
+html.radio .brand b{font-size:20px}
+html.radio .brand small{font-size:11.5px}
+html.radio .sitem{font-size:15.5px;min-height:44px}
+html.radio .sitem svg{width:22px;height:22px}
+html.radio .titem{font-size:14.5px;height:42px;padding:0 15px}
+html.radio .titem svg{width:19px;height:19px}
+html.radio .tb-clock b{font-size:28px}
+html.radio .tb-clock span{font-size:14px}
+html.radio h1{font-size:28px}
+html.radio .sub{font-size:16.5px}
+html.radio .search{height:46px;font-size:18px}
+html.radio .btn{height:44px;font-size:16.5px}
+html.radio .chip{height:38px;font-size:16px}
+html.radio .t{font-size:19px}
+html.radio .s{font-size:16px}
+html.radio main .row-main[data-act="play"] .t{font-size:20px}
+html.radio main .row-main[data-act="play"] .s{font-size:16px}
+html.radio .empty{font-size:17.5px}
+html.radio .empty b{font-size:20px}
+html.radio .foot{font-size:15px}
+html.radio .opt{font-size:19px;min-height:56px}
+html.radio .sheet h2{font-size:24px}
+html.radio .sheet p{font-size:18px}
+html.radio .shelf-h b{font-size:16px}
+html.radio .shelf-h span,html.radio .shelf-h button{font-size:15px}
+html.radio .card .t{font-size:17px}
+html.radio .card .s{font-size:15px}
+html.radio #miniTitle{font-size:18px}
+html.radio #miniArtist{font-size:15px}
+html.radio .mini-time{font-size:14px}
+html.radio .pk b{font-size:17px}
+html.radio .pk small{font-size:14.5px}
+html.radio .pad-h,html.radio .dj-bar > b{font-size:15.5px}
+html.radio .dj-mix b{font-size:17.5px}
+html.radio .dj-mix small,html.radio .dj-bar > span{font-size:15px}
+html.radio .home-hi .k{font-size:15px}
+html.radio .toast{font-size:18px}
+html.radio .np-title{font-size:34px}
+html.radio .np-artist{font-size:20px}
+html.radio .np-info span{font-size:14.5px}
+html.radio .np-acts button{font-size:14.5px}
+html.radio .np-sim b{font-size:17px}
+html.radio .np-sim small{font-size:14.5px}
+html.radio .np-sim h3{font-size:15px}
+html.radio .np-hint{font-size:14px}
+html.radio .np-lyr-t{font-size:22px}
+html.radio .times{font-size:15px}
+html.radio .seg button{font-size:16.5px;height:40px}
+html.radio .gd-migas,html.radio .gd-bar > span{font-size:16px}
+html.radio .fm-txt p,html.radio .fm-tips span{font-size:16.5px}
+@media (max-height:560px){
+  html.radio #app{grid-template-columns:226px minmax(0,1fr)}
+  html.radio .sitem{font-size:13px;min-height:34px}
+  html.radio .titem{font-size:12.5px;height:34px;padding:0 10px}
+  html.radio h1{font-size:22px}
+  html.radio .t{font-size:16.5px}
+  html.radio .s{font-size:14px}
+  html.radio main .row-main[data-act="play"] .t{font-size:17px}
+  html.radio main .row-main[data-act="play"] .s{font-size:14px}
+  html.radio .btn{height:36px;font-size:14px}
+  html.radio .search{height:38px;font-size:15px}
+  html.radio .chip{height:32px;font-size:14px}
+  html.radio #miniTitle{font-size:15.5px}
+  html.radio #miniArtist{font-size:13px}
+  html.radio .np-title{font-size:24px}
+  html.radio .np-artist{font-size:16px}
+  html.radio .np-info span{font-size:12.5px}
+  html.radio .np-acts button{font-size:12px}
+  html.radio .np-sim b{font-size:15px}
+  html.radio .np-sim small{font-size:12.5px}
+  html.radio .card .t{font-size:15px}
+  html.radio .card .s{font-size:13px}
+  html.radio .pk b{font-size:15px}
+  html.radio .pk small{font-size:12.5px}
+  html.radio .fm-dial{width:170px}
+}
 </style>
 </head>
 <body>
@@ -679,6 +780,7 @@ html.radio .np-lyr-t{flex:1;min-height:0;overflow-y:auto;white-space:pre-wrap;fo
     <button class="sitem" data-tab="lists" data-nav="Playlists" data-ic="list"></button>
     <button class="sitem" data-tab="yt" data-foco="ytq" data-nav="Buscador de canciones" data-ic="wave"></button>
     <button class="sitem" data-tab="dj" data-nav="DJ Virtual" data-ic="disc"></button>
+    <button class="sitem" data-tab="gdrive" data-nav="Google Drive" data-ic="cloud"></button>
   </aside>
   <div class="topbar" id="topbar">
     <button class="titem" data-tab="conn" data-nav="Conectar" data-ic="mail"></button>
@@ -784,6 +886,8 @@ const lsGet = (k, d) => { try { const v = localStorage.getItem(k); return v === 
 const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
 
 const I = {
+  cloud:'<svg viewBox="0 0 24 24"><path d="M7 18.5h10.5a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.6 9.1 4.75 4.75 0 0 0 7 18.5z"/><path d="M12 10v6M9.5 13.5 12 16l2.5-2.5"/></svg>',
+  edit:'<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg>',
   trash:'<svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v5M14 11v5"/></svg>',
   disc:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M12 5.5a6.5 6.5 0 0 1 6.5 6.5"/></svg>',
   expand:'<svg viewBox="0 0 24 24"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg>',
@@ -997,6 +1101,8 @@ function render() {
     h += `<div class="foot" id="foot"></div>`;
     main.innerHTML = h; main.dataset.ids = JSON.stringify(shown.map(t => t.id));
     footer();
+  } else if (S.tab === 'gdrive') { renderGDrive(head, main);
+  } else if (S.tab === 'radio' && R.modo === 'fm') { head.innerHTML = `<div class="head-row"><h1>Radio</h1></div>${radioSeg()}`; main.dataset.ids = '[]'; main.innerHTML = renderFM();
   } else if (S.tab === 'dj') { renderDJ(head, main);
   } else if (S.tab === 'home') { renderHome(head, main);
   } else if (S.tab === 'radio') { renderRadio(head, main);
@@ -1648,10 +1754,10 @@ function renderFind(head, main) {
 /* ---------- conectar: tu correo para sincronizar + compartir y recibir canciones ---------- */
 function renderConn(head, main) {
   head.innerHTML = `<div class="head-row"><h1>Conectar</h1><span style="flex:1"></span>${pillCuenta()}${pillMotor()}</div>`;
-  let h = '<div class="head2"><span class="meta"><span class="t" style="font-size:17px">Tu correo (Gmail)</span><span class="s">Copia tu música entre teléfono, radio y computadora con tu cuenta · versión 23</span></span></div>';
+  let h = '<div class="head2"><span class="meta"><span class="t" style="font-size:17px">Tu correo (Gmail)</span><span class="s">Copia tu música entre teléfono, radio y computadora con tu cuenta · versión 24</span></span></div>';
   if (N.busy) h += `<div class="empty" style="margin-top:8px"><b>${esc(N.nota || 'Conectando con Google…')}</b>La sincronización va en marcha; al terminar verás aquí el resultado.</div>`;
   else if (N.token) h += `<div class="empty" style="margin-top:8px"><b style="overflow-wrap:anywhere">${esc(N.email || 'Cuenta de Google')}</b>Conectada. Tus canciones se copian a tu Google Drive y llegan solas a cualquier dispositivo donde inicies sesión con la misma cuenta.</div>
-    <div class="actions" style="margin-top:10px"><button class="btn primary" data-act="connsync">Sincronizar ahora</button>
+    <div class="actions" style="margin-top:10px"><button class="btn primary" data-tab="gdrive">${I.cloud}Importar música de mi Drive</button><button class="btn" data-act="connsync">Sincronizar ahora</button>
     <button class="btn" data-act="conncfg">Cambiar ID</button><button class="btn danger" data-act="connout">Salir</button></div>`;
   else if (N.errCon) h += `<div class="empty" style="margin-top:8px;border-style:solid"><b>${N.errId ? 'El ID de cliente no funciona' : 'No se pudo conectar'}</b>${esc(N.errCon)}</div>
     <div class="actions" style="margin-top:10px"><button class="btn primary conn-cta" data-act="connmail">${I.mail}${N.errId ? 'Ingresar el ID nuevamente' : 'Intentar de nuevo'}</button></div>
@@ -1835,6 +1941,8 @@ function radioPaisInicial() {
 R = { on: false, st: null, cola: [], list: [], loading: false, error: '', clave: '', q: '', cache: {}, pais: radioPaisInicial(), vista: 'top',
   favs: (() => { try { return JSON.parse(lsGet('fono.rfav', '[]')) || []; } catch (e) { return []; } })() };
 if (R.favs.length) R.vista = 'fav';
+R.modo = lsGet('fono.rmodo', 'linea');
+function radioSeg() { return `<div class="seg" role="tablist"><button data-act="rmodo" data-m="linea" class="${R.modo !== 'fm' ? 'on' : ''}">En línea</button><button data-act="rmodo" data-m="fm" class="${R.modo === 'fm' ? 'on' : ''}">FM · AM (antena)</button></div>`; }
 function radioOn() { return !!(R && R.on && R.st); }
 function radioPaisNombre(c) { const p = R_PAISES.find(x => x[0] === c); return p ? p[1] : c; }
 function radioEsFav(st) { return R.favs.some(f => f.id === st.id); }
@@ -1874,9 +1982,9 @@ async function radioBuscar() {
 function renderRadio(head, main) {
   main.dataset.ids = '[]';
   if (!head.querySelector('#radioForm')) {
-    head.innerHTML = `<div class="head-row"><h1>Radio en línea</h1>
+    head.innerHTML = `<div class="head-row"><h1>Radio</h1>
         <button class="btn" data-act="rpais" aria-label="Cambiar el país de las emisoras">${I.globe}<span id="rPaisTxt"></span></button></div>
-      <form class="find-form" id="radioForm"><input class="search" id="radioq" type="search" placeholder="Buscar emisora por nombre" autocomplete="off" aria-label="Buscar emisora">
+      ${radioSeg()}<form class="find-form" id="radioForm"><input class="search" id="radioq" type="search" placeholder="Buscar emisora por nombre" autocomplete="off" aria-label="Buscar emisora">
         <button class="btn primary">${I.search}Buscar</button></form>
       <div class="chips" id="rChips"></div>`;
     $('#radioq').value = R.q;
@@ -2056,6 +2164,160 @@ async function ponerImagen() {
   inp.click();
 }
 let miniToque = 0;
+/* ---------- v24: explorador de Google Drive (ver, renombrar, papelera, guardar en la radio) ---------- */
+const G_DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.appdata openid email https://www.googleapis.com/auth/drive';
+const GD = { pila: [{ id: 'root', name: 'Mi unidad' }], items: [], cargando: false, error: '', sel: new Set(), q: '', vista: 'mia', sinPermiso: false, ocupado: false };
+const gdEsAudio = f => (f.mimeType || '').indexOf('audio/') === 0 || !!EXT[(f.name.split('.').pop() || '').toLowerCase()];
+const gdEsCarpeta = f => f.mimeType === 'application/vnd.google-apps.folder';
+function gdPedirPermiso() {
+  // Pide a Google el permiso para ver tu Drive (una sola vez). En la radio y el iPhone sale a Google y vuelve.
+  lsSet('fono.gquiere', 'drive');
+  if (USA_REDIRECCION) { gRedirigir(G_DRIVE_SCOPE); return; }
+  gisCargar().then(() => {
+    const tc = window.google.accounts.oauth2.initTokenClient({ client_id: N.clientId.trim(), scope: G_DRIVE_SCOPE, include_granted_scopes: true,
+      callback: r => { if (r && r.access_token) { gGuardaToken(r.access_token, r.expires_in); lsSet('fono.gquiere', ''); GD.sinPermiso = false; gdCargar(); } },
+      error_callback: () => toast('Google no dio el permiso para ver tu Drive') });
+    tc.requestAccessToken({ prompt: '' });
+  }).catch(e => toast(e.message || 'No se pudo abrir Google'));
+}
+async function gdCargar() {
+  GD.cargando = true; GD.error = ''; GD.items = []; GD.sinPermiso = false; if (S.tab === 'gdrive') render();
+  try {
+    if (!gTokenVivo()) { GD.cargando = false; GD.error = 'sesion'; if (S.tab === 'gdrive') render(); return; }
+    let q;
+    if (GD.q) q = `name contains '${GD.q.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}' and trashed=false and (mimeType contains 'audio/' or mimeType='application/vnd.google-apps.folder')`;
+    else if (GD.vista === 'comp') q = 'sharedWithMe and trashed=false';
+    else q = `'${GD.pila[GD.pila.length - 1].id}' in parents and trashed=false`;
+    let out = [], tok = '';
+    for (let i = 0; i < 5; i++) {
+      const r = await gFetch(GBASE() + 'drive/v3/files?' + new URLSearchParams({ q, pageSize: '200', orderBy: 'folder,name',
+        fields: 'nextPageToken,files(id,name,mimeType,size)', ...(tok ? { pageToken: tok } : {}) }));
+      if (r.status === 403 || r.status === 401) { GD.sinPermiso = true; break; }
+      if (!r.ok) throw new Error('Drive respondió ' + r.status);
+      const j = await r.json(); out = out.concat(j.files || []); tok = j.nextPageToken || ''; if (!tok) break;
+    }
+    GD.items = out.filter(f => gdEsCarpeta(f) || gdEsAudio(f));
+  } catch (e) { GD.error = navigator.onLine === false ? 'No hay internet: Google Drive necesita conexión.' : (e.message || 'No se pudo leer tu Drive'); }
+  GD.cargando = false; if (S.tab === 'gdrive') render();
+}
+function gdYaEnRadio(f) { return [...S.tracks.values()].some(t => t.file === f.name && String(t.size) === String(f.size)); }
+function renderGDrive(head, main) {
+  main.dataset.ids = '[]';
+  if (!head.querySelector('#gdForm')) {
+    head.innerHTML = `<div class="head-row"><h1>Google Drive</h1>${N.email ? `<span class="sub">${esc(N.email)}</span>` : ''}</div>
+      <form class="find-form" id="gdForm"><input class="search" id="gdq" type="search" placeholder="Buscar canciones en todo tu Drive" autocomplete="off" aria-label="Buscar en Drive">
+      <button class="btn primary">${I.search}Buscar</button></form><div class="chips" id="gdChips"></div>`;
+    $('#gdq').value = GD.q;
+  }
+  $('#gdChips').innerHTML = `<button class="chip${!GD.q && GD.vista === 'mia' ? ' on' : ''}" data-act="gdmia">Mi unidad</button>
+    <button class="chip${!GD.q && GD.vista === 'comp' ? ' on' : ''}" data-act="gdcomp">Compartidos conmigo</button>
+    ${GD.q ? `<button class="chip on" data-act="gdmia">✕ «${esc(GD.q)}»</button>` : ''}`;
+  if (!N.token || GD.error === 'sesion') {
+    main.innerHTML = `<div class="empty"><b>Conecta tu cuenta de Google</b>Entra con tu correo en «Conectar» y vuelve aquí para ver tu Drive.</div>
+      <div class="actions" style="margin-top:10px;justify-content:center"><button class="btn primary" data-act="connmail">${I.mail}Entrar con Google</button></div>`; return;
+  }
+  if (GD.sinPermiso) {
+    main.innerHTML = `<div class="empty"><b>Falta un permiso de Google</b>Para ver las carpetas de tu Drive, renombrar canciones, mandarlas a la papelera y guardarlas en el equipo, Google pide tu permiso una sola vez. Saldrá el aviso «app no verificada»: toca Continuar y marca la casilla de Google Drive.</div>
+      <div class="actions" style="margin-top:10px;justify-content:center"><button class="btn primary" data-act="gdperm">${I.mail}Dar permiso a mi Drive</button></div>`; return;
+  }
+  if (!GD.cargando && !GD.error && !GD.items.length && !GD.cargado) { GD.cargado = true; gdCargar(); return; }
+  const migas = GD.q ? '' : GD.vista === 'comp' ? '<div class="gd-migas"><b>Compartidos conmigo</b></div>'
+    : `<div class="gd-migas">${GD.pila.map((c, i) => i < GD.pila.length - 1 ? `<button data-act="gdsube" data-i="${i}">${esc(c.name)}</button><span>›</span>` : `<b>${esc(c.name)}</b>`).join('')}</div>`;
+  const audios = GD.items.filter(gdEsAudio), carps = GD.items.filter(gdEsCarpeta);
+  let h = migas;
+  h += `<div class="gd-bar"><span>${audios.length} ${audios.length === 1 ? 'canción' : 'canciones'} · ${GD.sel.size} elegidas</span><span style="flex:1"></span>
+    <button class="btn" data-act="gdtodas"${audios.length ? '' : ' disabled'}>Elegir todas</button>
+    <button class="btn" data-act="gdnada"${GD.sel.size ? '' : ' disabled'}>Limpiar</button>
+    <button class="btn primary" data-act="gdbajar"${GD.sel.size && !GD.ocupado ? '' : ' disabled'}>${I.dl}${GD.ocupado ? 'Guardando…' : 'Guardar en el equipo' + (GD.sel.size ? ' (' + GD.sel.size + ')' : '')}</button></div>`;
+  if (GD.cargando) h += '<div class="empty"><b>Leyendo tu Drive…</b>Un momento.</div>';
+  else if (GD.error) h += `<div class="empty"><b>No se pudo abrir</b>${esc(GD.error)}</div>`;
+  else if (!GD.items.length) h += `<div class="empty"><b>${GD.q ? 'Sin resultados' : 'Carpeta sin música'}</b>${GD.q ? 'Ninguna canción o carpeta se llama así.' : 'Aquí no hay canciones ni carpetas. Entra en otra carpeta o busca arriba.'}</div>`;
+  else h += `<ul class="list">${carps.map(f => `<li class="row"><button class="row-main" data-act="gdentra" data-id="${f.id}" data-n="${esc(f.name)}">
+        <span class="tile" style="--h:${hue(f.name)}">${I.folder}</span><span class="meta"><span class="t">${esc(f.name)}</span><span class="s">Carpeta</span></span></button></li>`).join('')}
+      ${audios.map(f => { const on = GD.sel.has(f.id), ya = gdYaEnRadio(f);
+        return `<li class="row${on ? ' dj-sel' : ''}"><button class="row-main dj-row" data-act="gdpick" data-id="${f.id}" aria-pressed="${on}">
+          <span class="dj-check">${on ? I.check : ''}</span><span class="meta"><span class="t">${esc(f.name.replace(/\.[^.]+$/, ''))}</span>
+          <span class="s">${esc([(f.name.split('.').pop() || '').toUpperCase(), f.size ? fmtSize(+f.size) : '', ya ? '✓ ya está en el equipo' : ''].filter(Boolean).join(' · '))}</span></span></button>
+          <div class="rowbtns"><button class="icon-btn" data-act="gdren" data-id="${f.id}" aria-label="Cambiar nombre de ${esc(f.name)}">${I.edit || '✎'}</button>
+          <button class="icon-btn" data-act="gdbor" data-id="${f.id}" aria-label="Mandar ${esc(f.name)} a la papelera de Drive" style="color:var(--danger)">${I.trash}</button></div></li>`; }).join('')}</ul>`;
+  h += '<div class="foot">Los cambios de nombre y la papelera se hacen en tu Google Drive. Lo que mandes a la papelera se puede recuperar en drive.google.com durante 30 días.</div>';
+  main.innerHTML = h;
+}
+async function gdAccion(act, b) {
+  const f = GD.items.find(x => x.id === b.dataset.id);
+  if (act === 'gdperm') gdPedirPermiso();
+  else if (act === 'gdmia') { GD.q = ''; GD.vista = 'mia'; if ($('#gdq')) $('#gdq').value = ''; GD.sel.clear(); gdCargar(); }
+  else if (act === 'gdcomp') { GD.q = ''; GD.vista = 'comp'; GD.sel.clear(); gdCargar(); }
+  else if (act === 'gdentra') { GD.q = ''; GD.vista = 'mia'; GD.pila.push({ id: b.dataset.id, name: b.dataset.n }); GD.sel.clear(); gdCargar(); $('#main').scrollTop = 0; }
+  else if (act === 'gdsube') { GD.pila = GD.pila.slice(0, +b.dataset.i + 1); GD.sel.clear(); gdCargar(); }
+  else if (act === 'gdpick') { const sc = $('#main').scrollTop; if (GD.sel.has(f.id)) GD.sel.delete(f.id); else GD.sel.add(f.id); render(); $('#main').scrollTop = sc; }
+  else if (act === 'gdtodas') { GD.items.filter(gdEsAudio).forEach(x => GD.sel.add(x.id)); render(); }
+  else if (act === 'gdnada') { GD.sel.clear(); render(); }
+  else if (act === 'gdren' && f) {
+    const ext = f.name.match(/\.[^.]+$/) ? f.name.match(/\.[^.]+$/)[0] : '';
+    const v = await askText('Nombre de la canción en Drive', f.name.replace(/\.[^.]+$/, '')); if (!v || v + ext === f.name) return;
+    const r = await gFetch(GBASE() + 'drive/v3/files/' + encodeURIComponent(f.id), { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: v + ext }) });
+    if (r.ok) { f.name = v + ext; toast('Nombre cambiado en Drive'); render(); } else toast(r.status === 403 ? 'No tienes permiso para cambiar ese archivo' : 'Drive no aceptó el cambio (' + r.status + ')');
+  } else if (act === 'gdbor' && f) {
+    if (!(await askConfirm('¿Mandar a la papelera de Drive?', `«${f.name}» va a la papelera de tu Google Drive. Puedes recuperarla en drive.google.com durante 30 días. Lo que ya guardaste en el equipo no se borra.`, 'Mandar a la papelera'))) return;
+    const r = await gFetch(GBASE() + 'drive/v3/files/' + encodeURIComponent(f.id), { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ trashed: true }) });
+    if (r.ok) { GD.items = GD.items.filter(x => x.id !== f.id); GD.sel.delete(f.id); toast('Enviada a la papelera de Drive'); render(); } else toast(r.status === 403 ? 'No tienes permiso para borrar ese archivo' : 'Drive no aceptó el cambio (' + r.status + ')');
+  } else if (act === 'gdbajar') {
+    const lista = GD.items.filter(x => GD.sel.has(x.id)); if (!lista.length) return;
+    GD.ocupado = true; render(); const files = [];
+    try {
+      for (let i = 0; i < lista.length; i++) {
+        const x = lista[i]; toast(`Bajando de Drive ${i + 1} de ${lista.length}: ${x.name}`, true);
+        const r = await gFetch(GBASE() + 'drive/v3/files/' + encodeURIComponent(x.id) + '?alt=media');
+        if (!r.ok) { toast(`No se pudo bajar «${x.name}» (${r.status})`); continue; }
+        const bl = await r.blob(); files.push(new File([bl], x.name, { type: (x.mimeType || '').indexOf('audio/') === 0 ? x.mimeType : '' }));
+      }
+      if (files.length) await importFiles(files);
+      GD.sel.clear();
+    } catch (e) { toast('Se cortó la descarga: ' + (e.message || 'sin conexión')); }
+    GD.ocupado = false; render();
+  }
+}
+// Al volver de Google con el permiso de Drive, abre el explorador.
+{ let n = 0; const iv = setInterval(() => { n++; if (n > 30) clearInterval(iv); if (lsGet('fono.gquiere', '') === 'drive' && gTokenVivo() && S.tracks) { clearInterval(iv); lsSet('fono.gquiere', ''); S.tab = 'gdrive'; S.foco = ''; $('#header').innerHTML = ''; GD.cargado = false; render(); } }, 700); }
+
+/* ---------- v24: FM/AM del equipo ----------
+   La antena la maneja la app de radio que trae el equipo: una app web no puede sintonizarla.
+   Aquí se abre esa app con un toque (el equipo recuerda cuál es). */
+const FM_APPS = [['com.syu.radio', 'Radio FYT / SYU (la más común en radios chinas)'], ['com.microntek.radio', 'Radio MTCD / MTCE'], ['com.android.fmradio', 'Radio FM de Android'],
+  ['com.mediatek.fmradio', 'Radio FM MediaTek'], ['com.ts.radio', 'Radio TS'], ['com.hct.radio', 'Radio HCT']];
+function fmAbrir(pkg) {
+  pkg = pkg || lsGet('fono.fmapp', '');
+  if (!pkg) { fmElegir(); return; }
+  const vuelta = location.origin + location.pathname + '?fmfallo=' + encodeURIComponent(pkg);
+  location.href = 'intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=' + pkg + ';S.browser_fallback_url=' + encodeURIComponent(vuelta) + ';end';
+}
+async function fmElegir() {
+  const act = lsGet('fono.fmapp', '');
+  const c = await askOptions('¿Cuál es la app de radio de tu equipo?', 'Si no sabes, prueba la primera. Si no abre, vuelve aquí y prueba la siguiente.',
+    [...FM_APPS.map(([id, n]) => ({ id, label: (act === id ? '✓ ' : '') + n })), { id: '__otra', label: 'Otra… (escribir el nombre del paquete)' }]);
+  if (!c) return;
+  let pkg = c;
+  if (c === '__otra') { pkg = (await askText('Nombre del paquete de la app de radio (ej.: com.syu.radio)', act) || '').trim(); if (!/^[a-zA-Z][\w]*(\.[\w]+)+$/.test(pkg)) { if (pkg) toast('Ese nombre no parece un paquete de Android'); return; } }
+  lsSet('fono.fmapp', pkg); render(); fmAbrir(pkg);
+}
+(function () { const m = /[?&]fmfallo=([^&]+)/.exec(location.search); if (!m) return;
+  try { history.replaceState(null, '', location.pathname); } catch (e) {}
+  const pkg = decodeURIComponent(m[1]); if (lsGet('fono.fmapp', '') === pkg) lsSet('fono.fmapp', '');
+  setTimeout(() => { S.tab = 'radio'; R.modo = 'fm'; $('#header').innerHTML = ''; render(); toast('Esa app de radio no está en este equipo. Elige otra de la lista.'); }, 1500); })();
+function renderFM() {
+  const pkg = lsGet('fono.fmapp', ''), nom = (FM_APPS.find(x => x[0] === pkg) || [pkg, pkg])[1];
+  return `<div class="fm-card">
+    <div class="fm-dial" aria-hidden="true"><span>FM</span><b>87.5 ─ 108.0</b><span>AM</span><b>530 ─ 1710</b></div>
+    <div class="fm-txt"><b>Radio FM · AM por antena</b>
+      <p>La antena del equipo solo la puede sintonizar la app de radio que viene con la radio. Desde aquí la abres con un toque, y ahí tienes FM/AM, escanear, guardar presintonías y favoritas.</p>
+      <div class="actions"><button class="btn primary" data-act="fmabrir">${I.radio}${pkg ? 'Abrir la radio del equipo' : 'Elegir y abrir la radio del equipo'}</button>
+      <button class="btn" data-act="fmelegir">Cambiar app</button></div>
+      ${pkg ? `<div class="sub" style="margin-top:8px">App elegida: ${esc(nom)}</div>` : ''}
+    </div></div>
+    <div class="fm-tips"><div><b>Escanear</b><span>En la app de radio: botón «Buscar», «Scan» o «Auto».</span></div><div><b>Guardar</b><span>Mantén pulsado un número de presintonía (1–6).</span></div>
+    <div><b>AM / FM</b><span>Botón «Band» o «AM/FM» de la app de radio.</span></div><div><b>Volver</b><span>Botón de apps recientes → Fonoteca.</span></div></div>`;
+}
 /* ---------- v23 (solo radio): reloj fijo y reproductor grande completo ---------- */
 function relojPinta() {
   const n = new Date();
@@ -2276,6 +2538,7 @@ function padAtajos(main) {
   const k = (attrs, ic, t, sub, ext) => `${ext ? `<a class="pk ext" href="${attrs}" target="_blank" rel="noopener">` : `<button class="pk" ${attrs}>`}${I[ic]}<span><b>${t}</b><small>${sub}</small></span>${ext ? '</a>' : '</button>'}`;
   const L = [];
   if (S.tab !== 'home') L.push(k('data-tab="home" data-nav-x="1"', 'home', 'Inicio', 'Recientes, descargas y mixes'));
+  if (S.tab !== 'gdrive') L.push(k('data-tab="gdrive"', 'cloud', 'Google Drive', 'Elegir canciones y guardarlas aquí'));
   if (S.tab !== 'dj') L.push(k('data-tab="dj"', 'disc', 'DJ Virtual', 'Mezclas y mix de lo más escuchado'));
   if (n) L.push(k('data-act="hmix"', 'shuffle', 'Mezcla aleatoria', n + ' canciones sin conexión'));
   if (S.tab !== 'radio') L.push(k('data-tab="radio"', 'radio', 'Radio en vivo', 'Emisoras por género y país'));
@@ -2304,6 +2567,10 @@ document.addEventListener('click', async e => {
   if (act.indexOf('dj') === 0) { djAccion(act, b); return; }
   if (act[0] === 'h' && ['hplay', 'hradio', 'hver', 'hopen', 'hmix'].includes(act)) { homeAccion(act, b); return; }
   if (act === 'rgen' || act === 'rpais' || act === 'rplay' || act === 'rfav') { radioAccion(act, b); return; }
+  if (act === 'rmodo') { R.modo = b.dataset.m; lsSet('fono.rmodo', R.modo); $('#header').innerHTML = ''; render(); $('#main').scrollTop = 0; return; }
+  if (act === 'fmabrir') { fmAbrir(); return; }
+  if (act === 'fmelegir') { fmElegir(); return; }
+  if (act.indexOf('gd') === 0) { gdAccion(act, b); return; }
   if (act === 'play') { const i = pos !== undefined ? pos : ids.indexOf(id); if (id === P.cur && P.ctx === ctx) { $('#np').classList.add('open'); if (audio.paused) toggle(); } else startQueue(ids, Math.max(0, i), ctx); }
   else if (act === 'more') trackMenu(id, pos);
   else if (act === 'import') { importTarget = null; $('#file').click(); }
@@ -2362,6 +2629,7 @@ document.addEventListener('submit', e => {
   else if (e.target.id === 'ytLink') { e.preventDefault(); const v = $('#ytl').value.trim(); if (v) { $('#ytl').blur(); ytEnlace(v); } }
   else if (e.target.id === 'spLink') { e.preventDefault(); const v = $('#spl').value.trim(); if (v) { $('#spl').blur(); spAbrir(v); } }
   else if (e.target.id === 'sitioForm') { e.preventDefault(); sitioAnadir(); }
+  else if (e.target.id === 'gdForm') { e.preventDefault(); GD.q = $('#gdq').value.trim(); $('#gdq').blur(); GD.sel.clear(); gdCargar(); }
   else if (e.target.id === 'radioForm') { e.preventDefault(); const v = $('#radioq').value.trim(); R.q = v; $('#radioq').blur(); R.vista = v ? 'q:' + v : 'top'; R.clave = ''; R.error = ''; render(); }
 });
 document.addEventListener('input', e => { if (e.target.id === 'search') { S.search = e.target.value; render(); } });
@@ -2895,11 +3163,11 @@ function gGuardaToken(tok, segs) {
 const gTokenVivo = () => !!(N.token && N.exp && Date.now() < N.exp);
 // Dirección de vuelta: debe coincidir con «URIs de redireccionamiento autorizados» (p. ej. https://usuario.github.io/MUSICA/).
 const gVuelta = () => location.origin + location.pathname.replace(/index\.html$/, '');
-function gRedirigir() {
+function gRedirigir(sc) {
   const st = Math.random().toString(36).slice(2) + Date.now().toString(36);
   lsSet('fono.gstate', st);
   const p = new URLSearchParams({ client_id: N.clientId.trim(), redirect_uri: gVuelta(), response_type: 'token',
-    scope: G_SCOPE, state: st, include_granted_scopes: 'true', prompt: 'select_account' });
+    scope: sc || G_SCOPE, state: st, include_granted_scopes: 'true', prompt: 'select_account' });
   location.href = 'https://accounts.google.com/o/oauth2/v2/auth?' + p.toString();
 }
 // Al volver de Google, el permiso llega en la dirección (#access_token=…). Devuelve true si se recibió.
@@ -2936,7 +3204,7 @@ function gisCargar(fresco) {
   return _gisP;
 }
 const RE_GCID = /^[0-9][0-9a-z_-]*\.apps\.googleusercontent\.com$/i;
-const MSG_TC = 'Google no abrió bien el inicio de sesión. Cierra y abre la app y prueba otra vez; si sigue, revisa que el ID de cliente esté completo (termina en .apps.googleusercontent.com, sin comillas ni espacios) y ten internet sin modo privado. (v23)';
+const MSG_TC = 'Google no abrió bien el inicio de sesión. Cierra y abre la app y prueba otra vez; si sigue, revisa que el ID de cliente esté completo (termina en .apps.googleusercontent.com, sin comillas ni espacios) y ten internet sin modo privado. (v24)';
 // interactivo: el usuario tocó «Entrar». auto: reconexión al abrir la app (nunca saca de la app).
 function gToken(interactivo, auto) {
   return new Promise((res, rej) => {
@@ -3047,7 +3315,7 @@ async function cuentaConfigurar() {
     const v = await pedirId();
     if (v === null) return false;
     const limpio = limpiarId(v);
-    if (limpio && !RE_GCID.test(limpio)) { toast('Ese ID no parece válido. Debe verse así: 123456789012-abc…xyz.apps.googleusercontent.com (leí: «' + limpio.slice(0, 40) + (limpio.length > 40 ? '…' : '') + '»). (v23)'); continue; }
+    if (limpio && !RE_GCID.test(limpio)) { toast('Ese ID no parece válido. Debe verse así: 123456789012-abc…xyz.apps.googleusercontent.com (leí: «' + limpio.slice(0, 40) + (limpio.length > 40 ? '…' : '') + '»). (v24)'); continue; }
     N.clientId = limpio || ID_APP; lsSet('fono.gid', limpio); N.errId = false; N.errCon = '';
     toast(N.clientId ? 'ID de cliente guardado' : 'ID de cliente borrado');
     if (S.tab === 'conn') render(); else abrirMotor();
@@ -3067,7 +3335,7 @@ async function cuentaEntrar(auto, abrirHoja) {
     await gToken(true, auto);
     N.email = await gEmail();
     lsSet('fono.gmail', N.email); lsSet('fono.gses', '1'); N.st = 'on'; N.errId = false; N.errCon = '';
-    if (!auto) toast('Cuenta conectada: ' + N.email + ' (v23)');
+    if (!auto) toast('Cuenta conectada: ' + N.email + ' (v24)');
     sincronizar(auto, abrirHoja);
   } catch (e) {
     N.st = 'off'; N.token = ''; lsSet('fono.gses', '0');
