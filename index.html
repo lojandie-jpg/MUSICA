@@ -869,7 +869,7 @@ html.radio main .row.cur .row-main[data-act="play"]{box-shadow:inset 3px 0 0 var
     <button class="sitem" data-tab="yt" data-foco="ytq" data-nav="Buscador de canciones" data-ic="wave"></button>
     <button class="sitem" data-tab="dj" data-nav="DJ Virtual" data-ic="disc"></button>
     <button class="sitem" data-tab="gdrive" data-nav="Google Drive" data-ic="cloud"></button>
-    <div class="side-info" aria-label="Fecha, hora y temperatura"><b id="siClock"></b><span id="siDate"></span><button id="siTemp" aria-label="Temperatura"></button></div>
+    <div class="side-info" aria-label="Fecha y hora"><b id="siClock"></b><span id="siDate"></span></div>
   </aside>
   <aside class="derecha" id="derecha" aria-label="Reproductor"></aside>
   <div class="topbar" id="topbar">
@@ -1844,7 +1844,7 @@ function renderFind(head, main) {
 /* ---------- conectar: tu correo para sincronizar + compartir y recibir canciones ---------- */
 function renderConn(head, main) {
   head.innerHTML = `<div class="head-row"><h1>Conectar</h1><span style="flex:1"></span>${pillCuenta()}${pillMotor()}</div>`;
-  let h = '<div class="head2"><span class="meta"><span class="t" style="font-size:17px">Tu correo (Gmail)</span><span class="s">Copia tu música entre teléfono, radio y computadora con tu cuenta · versión 26</span></span></div>';
+  let h = '<div class="head2"><span class="meta"><span class="t" style="font-size:17px">Tu correo (Gmail)</span><span class="s">Copia tu música entre teléfono, radio y computadora con tu cuenta · versión 27</span></span></div>';
   if (N.busy) h += `<div class="empty" style="margin-top:8px"><b>${esc(N.nota || 'Conectando con Google…')}</b>La sincronización va en marcha; al terminar verás aquí el resultado.</div>`;
   else if (N.token) h += `<div class="empty" style="margin-top:8px"><b style="overflow-wrap:anywhere">${esc(N.email || 'Cuenta de Google')}</b>Conectada. Tus canciones se copian a tu Google Drive y llegan solas a cualquier dispositivo donde inicies sesión con la misma cuenta.</div>
     <div class="actions" style="margin-top:10px"><button class="btn primary" data-tab="gdrive">${I.cloud}Importar música de mi Drive</button><button class="btn" data-act="connsync">Sincronizar ahora</button>
@@ -2296,9 +2296,9 @@ function climaCargar(pedir) {
 function sideInfoPinta() { const n = new Date(); const a = $('#siClock'); if (a) { a.textContent = relojTxt(n); $('#siDate').textContent = fechaTxt(n); } }
 if (ES_RADIO) {
   $('#derecha').appendChild($('#mini'));
-  sideInfoPinta(); climaPinta(); climaCargar(false);
-  setInterval(sideInfoPinta, 10000); setInterval(() => climaCargar(false), 10 * 60000);
-  $('#siTemp').addEventListener('click', () => { toast('Buscando la temperatura…'); climaCargar(true); });
+  sideInfoPinta(); setInterval(sideInfoPinta, 10000);
+  // Sin temperatura del clima: la del vehículo ya la muestra el equipo en su barra.
+  try { localStorage.removeItem('fono.clima'); localStorage.removeItem('fono.climaok'); } catch (e) {}
   // La columna del reproductor solo existe mientras suena algo.
   const ob3 = new MutationObserver(() => { const v = !$('#mini').hidden; if ($('#app').classList.contains('con-mini') !== v) $('#app').classList.toggle('con-mini', v); });
   ob3.observe($('#mini'), { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['hidden', 'class'] });
@@ -3343,7 +3343,7 @@ function gisCargar(fresco) {
   return _gisP;
 }
 const RE_GCID = /^[0-9][0-9a-z_-]*\.apps\.googleusercontent\.com$/i;
-const MSG_TC = 'Google no abrió bien el inicio de sesión. Cierra y abre la app y prueba otra vez; si sigue, revisa que el ID de cliente esté completo (termina en .apps.googleusercontent.com, sin comillas ni espacios) y ten internet sin modo privado. (v26)';
+const MSG_TC = 'Google no abrió bien el inicio de sesión. Cierra y abre la app y prueba otra vez; si sigue, revisa que el ID de cliente esté completo (termina en .apps.googleusercontent.com, sin comillas ni espacios) y ten internet sin modo privado. (v27)';
 // interactivo: el usuario tocó «Entrar». auto: reconexión al abrir la app (nunca saca de la app).
 function gToken(interactivo, auto) {
   return new Promise((res, rej) => {
@@ -3454,7 +3454,7 @@ async function cuentaConfigurar() {
     const v = await pedirId();
     if (v === null) return false;
     const limpio = limpiarId(v);
-    if (limpio && !RE_GCID.test(limpio)) { toast('Ese ID no parece válido. Debe verse así: 123456789012-abc…xyz.apps.googleusercontent.com (leí: «' + limpio.slice(0, 40) + (limpio.length > 40 ? '…' : '') + '»). (v26)'); continue; }
+    if (limpio && !RE_GCID.test(limpio)) { toast('Ese ID no parece válido. Debe verse así: 123456789012-abc…xyz.apps.googleusercontent.com (leí: «' + limpio.slice(0, 40) + (limpio.length > 40 ? '…' : '') + '»). (v27)'); continue; }
     N.clientId = limpio || ID_APP; lsSet('fono.gid', limpio); N.errId = false; N.errCon = '';
     toast(N.clientId ? 'ID de cliente guardado' : 'ID de cliente borrado');
     if (S.tab === 'conn') render(); else abrirMotor();
@@ -3474,7 +3474,7 @@ async function cuentaEntrar(auto, abrirHoja) {
     await gToken(true, auto);
     N.email = await gEmail();
     lsSet('fono.gmail', N.email); lsSet('fono.gses', '1'); N.st = 'on'; N.errId = false; N.errCon = '';
-    if (!auto) toast('Cuenta conectada: ' + N.email + ' (v26)');
+    if (!auto) toast('Cuenta conectada: ' + N.email + ' (v27)');
     sincronizar(auto, abrirHoja);
   } catch (e) {
     N.st = 'off'; N.token = ''; lsSet('fono.gses', '0');
