@@ -19,6 +19,7 @@
    como app (icono instalado). ?radio=0 lo quita para siempre; ?radio=1 lo fuerza. En iPhone nunca. */
 (function () {
   try {
+    var tc = localStorage.getItem('fono.color'); if (tc) document.documentElement.setAttribute('data-color', tc);
     var m = /[?&]radio=([01])/.exec(location.search);
     if (m) localStorage.setItem('fono.radio', m[1]);
     var guardado = localStorage.getItem('fono.radio');
@@ -35,6 +36,7 @@
 </script>
 <script src="peerjs.min.js"></script>
 <style>
+:root{--acc-rgb:0,212,255;--acc2-rgb:122,92,255}
 /* Layout: one-screen app. Header, scrolling list, mini player, tab bar. Fonts are system fonts so the app works with no network. */
 :root{
   --bg:#eef3fa;
@@ -63,7 +65,7 @@
   --accent2:#7a5cff;
   --accent-ink:#00141c;
   --danger:#ff5c93;
-  --glow:0 0 16px rgba(0,212,255,.5);
+  --glow:0 0 16px rgba(var(--acc-rgb),.5);
   color-scheme:dark;
 }
 @media (prefers-color-scheme: dark){
@@ -78,7 +80,7 @@
     --accent2:#7a5cff;
     --accent-ink:#00141c;
     --danger:#ff5c93;
-    --glow:0 0 16px rgba(0,212,255,.5);
+    --glow:0 0 16px rgba(var(--acc-rgb),.5);
     color-scheme:dark;
   }
 }
@@ -138,7 +140,7 @@ ul{list-style:none;margin:0;padding:0}
 .row:first-child{border-top:0}
 .row-main{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:8px 0 8px 10px;text-align:left}
 .tile{width:44px;height:44px;border-radius:12px;flex:none;display:grid;place-items:center;color:#fff;overflow:hidden;
-  background:linear-gradient(135deg,hsl(var(--h) 90% 55% / .45),hsl(var(--h) 90% 30% / 0) 70%),linear-gradient(135deg,#00b8ff,#3b2bd6 70%,#7a2cff)}
+  background:linear-gradient(135deg,hsl(var(--h) 90% 55% / .45),hsl(var(--h) 90% 30% / 0) 70%),linear-gradient(135deg,var(--accent),var(--accent2) 85%)}
 .tile svg{width:20px;height:20px}
 .meta{min-width:0;display:flex;flex-direction:column;gap:1px}
 .t{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -264,35 +266,35 @@ nav{display:flex;border-top:1px solid var(--line);background:var(--surface);padd
 html.radio.radio{
   --bg:#000; --surface:#050a13; --raised:#0a1220; --ink:#e6f3ff; --muted:#6c84a6; --line:#10203a;
   --accent:#00d4ff; --accent2:#7a5cff; --accent-ink:#00121a; --danger:#ff4d8d; color-scheme:dark;
-  --glow:0 0 14px rgba(0,212,255,.55);
+  --glow:0 0 14px rgba(var(--acc-rgb),.55);
 }
 html.radio body{font-size:14px;background:#000}
 html.radio body::before{content:'';position:fixed;inset:0;pointer-events:none;
-  background:radial-gradient(55% 45% at 88% -8%,rgba(0,140,255,.20),transparent 70%),radial-gradient(40% 40% at 0% 110%,rgba(122,92,255,.16),transparent 70%)}
+  background:radial-gradient(55% 45% at 88% -8%,rgba(var(--acc-rgb),.20),transparent 70%),radial-gradient(40% 40% at 0% 110%,rgba(var(--acc2-rgb),.16),transparent 70%)}
 html.radio #app{max-width:none;margin:0;border:0;display:grid;grid-template-columns:228px minmax(0,1fr);
   grid-template-rows:auto auto minmax(0,1fr);grid-template-areas:"side top" "side header" "side main";position:relative}
 html.radio nav{display:none}
 /* Panel lateral */
 html.radio .side{grid-area:side;display:flex;flex-direction:column;min-height:0;padding:16px 12px 12px;gap:4px;
-  background:linear-gradient(180deg,#020711,#000 70%);border-right:1px solid rgba(0,212,255,.16);box-shadow:10px 0 34px rgba(0,120,255,.06)}
+  background:linear-gradient(180deg,#020711,#000 70%);border-right:1px solid rgba(var(--acc-rgb),.16);box-shadow:10px 0 34px rgba(var(--acc-rgb),.06)}
 html.radio .brand{padding:0 10px 14px}
 html.radio .brand b{display:block;font:800 16px/1 var(--font-display);letter-spacing:5px;color:#eafaff;
-  text-shadow:0 0 8px rgba(0,212,255,.9),0 0 22px rgba(0,170,255,.45)}
+  text-shadow:0 0 8px rgba(var(--acc-rgb),.9),0 0 22px rgba(var(--acc-rgb),.45)}
 html.radio .brand small{display:block;margin-top:7px;font-size:8.5px;font-weight:600;letter-spacing:2.4px;text-transform:uppercase;color:var(--accent);opacity:.8}
 html.radio .sitem{display:flex;align-items:center;gap:12px;min-height:38px;padding:0 12px;border-radius:10px;width:100%;
   font-size:11px;font-weight:600;letter-spacing:1.6px;text-transform:uppercase;color:var(--muted);text-align:left;position:relative}
 html.radio .sitem span{line-height:1.25;padding:6px 0}
 html.radio .sitem svg{width:17px;height:17px;stroke-width:1.7}
-html.radio .sitem[aria-current="page"]{color:#fff;background:linear-gradient(90deg,rgba(0,212,255,.16),rgba(0,212,255,0))}
+html.radio .sitem[aria-current="page"]{color:#fff;background:linear-gradient(90deg,rgba(var(--acc-rgb),.16),rgba(var(--acc-rgb),0))}
 html.radio .sitem[aria-current="page"]::before{content:'';position:absolute;left:0;top:9px;bottom:9px;width:3px;border-radius:3px;background:var(--accent);box-shadow:var(--glow)}
-html.radio .sitem[aria-current="page"] svg{color:var(--accent);filter:drop-shadow(0 0 5px rgba(0,212,255,.9))}
+html.radio .sitem[aria-current="page"] svg{color:var(--accent);filter:drop-shadow(0 0 5px rgba(var(--acc-rgb),.9))}
 /* Reproductor pequeño del panel (doble toque = pantalla grande) */
 html.radio .side .mini{margin:auto 0 0;display:grid;grid-template-columns:1fr auto 1fr;grid-template-areas:"open open open" "bar bar bar" "prev play next";
   align-items:center;justify-items:center;row-gap:9px;padding:10px 10px 8px;border-radius:16px;overflow:visible;
-  background:linear-gradient(180deg,rgba(10,18,32,.92),rgba(2,6,12,.96));border:1px solid rgba(0,212,255,.22);box-shadow:0 0 26px rgba(0,140,255,.10)}
+  background:linear-gradient(180deg,rgba(10,18,32,.92),rgba(2,6,12,.96));border:1px solid rgba(var(--acc-rgb),.22);box-shadow:0 0 26px rgba(var(--acc-rgb),.10)}
 html.radio .side .mini[hidden]{display:none}
 html.radio #miniOpen{grid-area:open;width:100%;flex-direction:column;align-items:stretch;gap:9px;padding:0}
-html.radio #miniTile{width:100%;height:auto;aspect-ratio:1;border-radius:12px;box-shadow:0 0 0 1px rgba(0,212,255,.25),0 8px 24px rgba(0,0,0,.6)}
+html.radio #miniTile{width:100%;height:auto;aspect-ratio:1;border-radius:12px;box-shadow:0 0 0 1px rgba(var(--acc-rgb),.25),0 8px 24px rgba(0,0,0,.6)}
 html.radio #miniTile svg{width:30%;height:30%}
 html.radio #miniTitle{font-size:12.5px}
 html.radio #miniArtist{font-size:10.5px}
@@ -304,14 +306,14 @@ html.radio #miniPrev svg,html.radio #miniNext svg{width:16px;height:16px}
 html.radio #miniPlay svg{width:18px;height:18px}
 /* Barra superior fija */
 html.radio .topbar{grid-area:top;display:flex;align-items:center;gap:6px;height:56px;padding:0 22px;
-  border-bottom:1px solid rgba(0,212,255,.12);background:linear-gradient(180deg,rgba(2,7,14,.96),rgba(0,0,0,.55))}
+  border-bottom:1px solid rgba(var(--acc-rgb),.12);background:linear-gradient(180deg,rgba(2,7,14,.96),rgba(0,0,0,.55))}
 html.radio .titem{height:34px;padding:0 14px;border-radius:999px;display:inline-flex;align-items:center;gap:8px;
   font-size:10.5px;font-weight:600;letter-spacing:1.7px;text-transform:uppercase;color:var(--muted);border:1px solid transparent;position:relative}
 html.radio .titem svg{width:15px;height:15px;stroke-width:1.7}
-html.radio .titem[aria-current="page"]{color:#fff;border-color:rgba(0,212,255,.55);background:rgba(0,212,255,.07);
-  box-shadow:0 0 12px rgba(0,212,255,.25),inset 0 0 10px rgba(0,212,255,.10)}
-html.radio .titem[aria-current="page"] svg{color:var(--accent);filter:drop-shadow(0 0 5px rgba(0,212,255,.9))}
-html.radio .topbar .tb-r{margin-left:auto;font:600 10px var(--font-display);letter-spacing:2.6px;color:rgba(0,212,255,.55);text-transform:uppercase}
+html.radio .titem[aria-current="page"]{color:#fff;border-color:rgba(var(--acc-rgb),.55);background:rgba(var(--acc-rgb),.07);
+  box-shadow:0 0 12px rgba(var(--acc-rgb),.25),inset 0 0 10px rgba(var(--acc-rgb),.10)}
+html.radio .titem[aria-current="page"] svg{color:var(--accent);filter:drop-shadow(0 0 5px rgba(var(--acc-rgb),.9))}
+html.radio .topbar .tb-r{margin-left:auto;font:600 10px var(--font-display);letter-spacing:2.6px;color:rgba(var(--acc-rgb),.55);text-transform:uppercase}
 /* Contenido */
 html.radio header{grid-area:header;padding:14px 24px 8px;gap:10px}
 html.radio main{grid-area:main;padding:0 24px 18px}
@@ -334,10 +336,10 @@ html.radio .tile{width:44px;height:44px;border-radius:10px}
 html.radio .tile svg{width:18px;height:18px}
 html.radio .t{font-size:13.5px}
 html.radio .s{font-size:11.5px}
-html.radio .row.cur .t{color:var(--accent);text-shadow:0 0 8px rgba(0,212,255,.6)}
+html.radio .row.cur .t{color:var(--accent);text-shadow:0 0 8px rgba(var(--acc-rgb),.6)}
 html.radio .state{width:42px;height:42px}
 html.radio .cover{width:96px;height:96px}
-html.radio .empty{border-radius:14px;padding:24px 20px;font-size:13px;border-color:rgba(0,212,255,.22)}
+html.radio .empty{border-radius:14px;padding:24px 20px;font-size:13px;border-color:rgba(var(--acc-rgb),.22)}
 html.radio .empty b{font-size:15px}
 html.radio .foot{font-size:11px}
 html.radio .opt{min-height:48px;font-size:14px}
@@ -365,21 +367,21 @@ html.radio main .banner,html.radio main .empty{max-width:none}
 .card .meta{width:100%}
 .card .t{font-size:12.5px}
 .card .s{font-size:10.5px}
-.card.mix .tile{background:linear-gradient(135deg,rgba(0,212,255,.9),rgba(122,92,255,.9) 60%,rgba(255,77,141,.85))}
-.shelf-empty{font-size:12px;color:var(--muted);padding:14px 16px;border:1px dashed rgba(0,212,255,.2);border-radius:12px}
+.card.mix .tile{background:linear-gradient(135deg,rgba(var(--acc-rgb),.9),rgba(var(--acc2-rgb),.9) 60%,rgba(255,77,141,.85))}
+.shelf-empty{font-size:12px;color:var(--muted);padding:14px 16px;border:1px dashed rgba(var(--acc-rgb),.2);border-radius:12px}
 /* Reproductor a pantalla completa en dos columnas: carátula | controles */
 html.radio .np{display:grid;grid-template-columns:minmax(0,42%) minmax(0,1fr);
   grid-template-rows:auto 1fr auto auto auto auto auto auto 1fr;column-gap:44px;justify-items:center;
-  padding:10px 44px 16px;background:radial-gradient(65% 90% at 22% 50%,rgba(0,110,255,.22) 0%,rgba(0,0,0,0) 70%),#000}
+  padding:10px 44px 16px;background:radial-gradient(65% 90% at 22% 50%,rgba(var(--acc-rgb),.22) 0%,rgba(0,0,0,0) 70%),#000}
 html.radio .np-top{grid-column:1 / -1;grid-row:1}
 html.radio .np-ctx{font-size:10.5px;letter-spacing:2.6px;text-transform:uppercase;color:var(--accent)}
 html.radio .np-art{grid-column:1;grid-row:2 / 10;padding:0;position:relative}
 html.radio .np-art .tile{width:min(36vw,66vh,380px);height:min(36vw,66vh,380px);border-radius:22px;
-  box-shadow:0 0 0 1px rgba(0,212,255,.35),0 0 46px rgba(0,150,255,.35)}
+  box-shadow:0 0 0 1px rgba(var(--acc-rgb),.35),0 0 46px rgba(var(--acc-rgb),.35)}
 html.radio .np-art .tile svg{width:30%;height:30%;stroke-width:1.4}
 html.radio .np-img{display:inline-flex;align-items:center;gap:7px;position:absolute;left:50%;bottom:calc(50% - min(18vw,33vh,190px) + 12px);transform:translateX(-50%);
   height:32px;padding:0 14px;border-radius:999px;font-size:10.5px;font-weight:600;letter-spacing:1.4px;text-transform:uppercase;
-  background:rgba(0,0,0,.62);color:#eafaff;border:1px solid rgba(0,212,255,.5);backdrop-filter:blur(6px)}
+  background:rgba(0,0,0,.62);color:#eafaff;border:1px solid rgba(var(--acc-rgb),.5);backdrop-filter:blur(6px)}
 html.radio .np-img svg{width:14px;height:14px}
 html.radio .np-title,html.radio .np-artist,html.radio .seek,html.radio .times,html.radio .ctrl,html.radio .np-extra{grid-column:2;max-width:560px}
 html.radio .np-title{grid-row:3;font-size:26px;letter-spacing:.3px}
@@ -389,16 +391,16 @@ html.radio .times{grid-row:6;font-size:11.5px}
 html.radio .ctrl{grid-row:7;max-width:460px}
 html.radio .ctrl .icon-btn{width:56px;height:56px}
 html.radio .ctrl .icon-btn svg{width:26px;height:26px}
-html.radio .ctrl .big{width:80px;height:80px;box-shadow:0 0 26px rgba(0,212,255,.55)}
+html.radio .ctrl .big{width:80px;height:80px;box-shadow:0 0 26px rgba(var(--acc-rgb),.55)}
 html.radio .ctrl .big svg{width:34px;height:34px}
 html.radio .np-extra{grid-row:8}
 html.radio .np-extra .icon-btn,html.radio .np-rate{width:46px;height:46px}
 /* Ventanas (hojas): centradas y más anchas en la radio */
 html.radio .backdrop{align-items:center}
-html.radio .sheet{max-width:680px;max-height:92%;border-radius:20px;padding:12px 22px 18px;border:1px solid rgba(0,212,255,.2)}
+html.radio .sheet{max-width:680px;max-height:92%;border-radius:20px;padding:12px 22px 18px;border:1px solid rgba(var(--acc-rgb),.2)}
 html.radio .sheet h2{font-size:18px}
 html.radio .sheet p{font-size:13.5px}
-html.radio .toast{bottom:24px;font-size:13.5px;padding:12px 20px;border:1px solid rgba(0,212,255,.35);box-shadow:var(--glow)}
+html.radio .toast{bottom:24px;font-size:13.5px;padding:12px 20px;border:1px solid rgba(var(--acc-rgb),.35);box-shadow:var(--glow)}
 /* Radios con pantalla más baja (p. ej. 1280×720 con escala 1,5 = 853×480) */
 @media (max-height:560px){
   html.radio #app{grid-template-columns:196px minmax(0,1fr)}
@@ -448,18 +450,18 @@ html.radio #miniTile{flex:1 1 auto;min-height:0;width:auto;height:auto;max-width
 html.radio #miniOpen .meta{flex:none;width:100%}
 html.radio #miniTitle{font-size:13.5px}
 html.radio #miniArtist{font-size:11px}
-html.radio .mini-track{display:block;grid-area:bar;width:100%;height:3px;border-radius:3px;background:rgba(0,212,255,.15)}
+html.radio .mini-track{display:block;grid-area:bar;width:100%;height:3px;border-radius:3px;background:rgba(var(--acc-rgb),.15)}
 html.radio .mini-bar{height:3px;z-index:1}
 html.radio .mini-time{display:flex;grid-area:time;width:100%;justify-content:space-between;font-size:10px;color:var(--muted);font-variant-numeric:tabular-nums;letter-spacing:.5px;margin-top:-4px}
 html.radio .mini .mx{display:grid;width:34px;height:34px;color:var(--muted)}
-html.radio .mini .mx.on{color:var(--accent);filter:drop-shadow(0 0 5px rgba(0,212,255,.8))}
+html.radio .mini .mx.on{color:var(--accent);filter:drop-shadow(0 0 5px rgba(var(--acc-rgb),.8))}
 html.radio .mini .mx svg{width:16px;height:16px}
 html.radio .mini .mx small{position:absolute;font-size:8px;font-weight:700;margin:10px 0 0 12px}
 html.radio #mShuf{grid-area:shuf} html.radio #mRep{grid-area:rep}
 html.radio #miniPrev,html.radio #miniNext{width:38px;height:38px;color:#eafaff}
 html.radio #miniPlay{width:48px;height:48px}
 html.radio #miniPlay svg{width:20px;height:20px}
-html.radio .mini-extra{display:flex;grid-area:ext;width:100%;justify-content:space-between;padding-top:6px;border-top:1px solid rgba(0,212,255,.12)}
+html.radio .mini-extra{display:flex;grid-area:ext;width:100%;justify-content:space-between;padding-top:6px;border-top:1px solid rgba(var(--acc-rgb),.12)}
 html.radio #mBig{display:grid;width:34px;height:34px;color:var(--accent)}
 html.radio #mBig svg{width:16px;height:16px}
 html.radio .mini.es-radio .mx{visibility:hidden}
@@ -486,17 +488,17 @@ html.radio .np-bg{display:block;position:absolute;inset:-60px;z-index:-1;backgro
 html.radio .np{isolation:isolate;overflow:hidden}
 /* Inicio: reloj grande estilo tablero */
 .home-hi .clock{margin-left:auto;text-align:right;line-height:1}
-.home-hi .clock b{display:block;font:200 44px/1 var(--font-display);letter-spacing:1px;color:#eafaff;text-shadow:0 0 18px rgba(0,212,255,.55)}
+.home-hi .clock b{display:block;font:200 44px/1 var(--font-display);letter-spacing:1px;color:#eafaff;text-shadow:0 0 18px rgba(var(--acc-rgb),.55)}
 .home-hi .clock span{display:block;margin-top:6px;font-size:10.5px;letter-spacing:2.2px;text-transform:uppercase;color:var(--muted)}
 /* Accesos rápidos al final de cada pantalla */
-html.radio .pad{display:block;margin-top:22px;padding-top:16px;border-top:1px solid rgba(0,212,255,.12)}
+html.radio .pad{display:block;margin-top:22px;padding-top:16px;border-top:1px solid rgba(var(--acc-rgb),.12)}
 html.radio .pad-h{font:700 11px var(--font-display);letter-spacing:3px;text-transform:uppercase;color:#eafaff;margin:0 2px 10px}
 html.radio .pad-h::before{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:var(--glow);margin-right:10px;vertical-align:2px}
 html.radio .pad-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
 html.radio .pk{display:flex;align-items:center;gap:11px;min-height:54px;padding:8px 12px;border-radius:12px;text-align:left;text-decoration:none;color:var(--ink);
-  background:linear-gradient(135deg,rgba(0,212,255,.08),rgba(122,92,255,.06));border:1px solid rgba(0,212,255,.16);position:relative;overflow:hidden}
+  background:linear-gradient(135deg,rgba(var(--acc-rgb),.08),rgba(var(--acc2-rgb),.06));border:1px solid rgba(var(--acc-rgb),.16);position:relative;overflow:hidden}
 html.radio .pk:active{border-color:var(--accent);box-shadow:var(--glow)}
-html.radio .pk svg{width:20px;height:20px;color:var(--accent);flex:none;filter:drop-shadow(0 0 4px rgba(0,212,255,.6))}
+html.radio .pk svg{width:20px;height:20px;color:var(--accent);flex:none;filter:drop-shadow(0 0 4px rgba(var(--acc-rgb),.6))}
 html.radio .pk b{display:block;font-size:12.5px;font-weight:700}
 html.radio .pk small{display:block;font-size:10px;color:var(--muted);margin-top:1px}
 html.radio .pk.ext::after{content:'↗';position:absolute;top:6px;right:9px;font-size:11px;color:var(--muted)}
@@ -512,32 +514,32 @@ html.radio .pk.ext::after{content:'↗';position:absolute;top:6px;right:9px;font
 }
 /* ===== v22: DJ Virtual ===== */
 .dj-deck{display:flex;gap:26px;align-items:center;padding:18px;border-radius:16px;margin-bottom:16px;
-  background:radial-gradient(80% 140% at 0% 50%,rgba(0,212,255,.14),transparent 60%),linear-gradient(135deg,rgba(10,18,34,.9),rgba(3,6,12,.95));
-  border:1px solid rgba(0,212,255,.2)}
+  background:radial-gradient(80% 140% at 0% 50%,rgba(var(--acc-rgb),.14),transparent 60%),linear-gradient(135deg,rgba(10,18,34,.9),rgba(3,6,12,.95));
+  border:1px solid rgba(var(--acc-rgb),.2)}
 .dj-disc{flex:none;width:170px;height:170px;border-radius:50%;position:relative;display:grid;place-items:center;
-  background:repeating-radial-gradient(circle,#05080f 0 2px,#0d1626 2px 4px);box-shadow:0 0 0 2px rgba(0,212,255,.35),0 0 34px rgba(0,170,255,.35)}
-.dj-disc::after{content:'';position:absolute;inset:6px;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 20%,rgba(0,212,255,.25) 25%,transparent 30% 70%,rgba(122,92,255,.25) 75%,transparent 80%)}
+  background:repeating-radial-gradient(circle,#05080f 0 2px,#0d1626 2px 4px);box-shadow:0 0 0 2px rgba(var(--acc-rgb),.35),0 0 34px rgba(var(--acc-rgb),.35)}
+.dj-disc::after{content:'';position:absolute;inset:6px;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 20%,rgba(var(--acc-rgb),.25) 25%,transparent 30% 70%,rgba(var(--acc2-rgb),.25) 75%,transparent 80%)}
 .dj-disc span{position:relative;z-index:1;width:70px;height:70px;border-radius:50%;display:grid;place-items:center;text-align:center;padding:8px;
   font-size:9px;font-weight:700;letter-spacing:.5px;line-height:1.15;color:#00121a;overflow:hidden;
-  background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 0 14px rgba(0,212,255,.6)}
+  background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 0 14px rgba(var(--acc-rgb),.6)}
 .dj-disc.gira{animation:djgira 2.4s linear infinite}
 @keyframes djgira{to{transform:rotate(360deg)}}
 .dj-mixes{flex:1;min-width:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
-.dj-mix{text-align:left;padding:12px 14px;border-radius:12px;border:1px solid rgba(0,212,255,.22);background:rgba(0,212,255,.06);min-width:0}
+.dj-mix{text-align:left;padding:12px 14px;border-radius:12px;border:1px solid rgba(var(--acc-rgb),.22);background:rgba(var(--acc-rgb),.06);min-width:0}
 .dj-mix b{display:block;font-size:13px}
 .dj-mix small{display:block;margin-top:3px;font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dj-mix:not([disabled]):active{border-color:var(--accent);box-shadow:var(--glow)}
 .dj-mix[disabled]{opacity:.45}
-.dj-now{grid-column:1 / -1;display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:10px;background:rgba(0,212,255,.10);color:var(--accent)}
+.dj-now{grid-column:1 / -1;display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:10px;background:rgba(var(--acc-rgb),.10);color:var(--accent)}
 .dj-now svg{width:18px;height:18px;flex:none}
 .dj-now b{display:block;font-size:12px;color:#eafaff}
 .dj-now small{display:block;font-size:10.5px;color:var(--muted)}
 .dj-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 2px 10px}
 .dj-bar > b{font:700 11.5px var(--font-display);letter-spacing:3px;text-transform:uppercase;color:#eafaff}
 .dj-bar > span{font-size:11px;color:var(--muted);margin-right:6px}
-.btn.dj-on{border-color:var(--accent);color:var(--accent);box-shadow:0 0 10px rgba(0,212,255,.25)}
+.btn.dj-on{border-color:var(--accent);color:var(--accent);box-shadow:0 0 10px rgba(var(--acc-rgb),.25)}
 .dj-row{padding-left:12px!important}
-.dj-check{flex:none;width:22px;height:22px;border-radius:7px;border:1.5px solid rgba(0,212,255,.45);display:grid;place-items:center;color:#00121a}
+.dj-check{flex:none;width:22px;height:22px;border-radius:7px;border:1.5px solid rgba(var(--acc-rgb),.45);display:grid;place-items:center;color:#00121a}
 .dj-check svg{width:15px!important;height:15px!important;stroke-width:3}
 .row.dj-sel .dj-check{background:var(--accent);border-color:var(--accent);box-shadow:var(--glow)}
 .row.dj-sel .t{color:var(--accent)}
@@ -588,7 +590,7 @@ html.radio .toast{font-size:15.5px}
 /* Reloj y fecha fijos en la esquina de la barra superior */
 html.radio .topbar .tb-r{display:none!important}
 html.radio .tb-clock{display:flex;align-items:baseline;gap:10px;margin-left:auto;white-space:nowrap}
-html.radio .tb-clock b{font:300 24px/1 var(--font-display);color:#eafaff;text-shadow:0 0 12px rgba(0,212,255,.6);font-variant-numeric:tabular-nums}
+html.radio .tb-clock b{font:300 24px/1 var(--font-display);color:#eafaff;text-shadow:0 0 12px rgba(var(--acc-rgb),.6);font-variant-numeric:tabular-nums}
 html.radio .tb-clock span{font-size:12px;letter-spacing:1.6px;text-transform:uppercase;color:var(--muted)}
 /* Reproductor grande: carátula | información y controles | similares */
 html.radio .np{grid-template-columns:minmax(0,32%) minmax(0,1fr) 300px;column-gap:34px;justify-items:stretch;
@@ -606,23 +608,23 @@ html.radio .times{grid-area:times;font-size:13px;max-width:none}
 html.radio .ctrl{grid-area:ctrl;justify-self:center;max-width:460px;width:100%}
 html.radio .np-extra{grid-area:extra;justify-self:center;max-width:520px;width:100%}
 html.radio .np-ctx{font-size:12px}
-html.radio .np-clock{display:block;position:absolute;top:14px;right:30px;font:300 22px/1 var(--font-display);color:#eafaff;text-shadow:0 0 12px rgba(0,212,255,.6);font-variant-numeric:tabular-nums}
+html.radio .np-clock{display:block;position:absolute;top:14px;right:30px;font:300 22px/1 var(--font-display);color:#eafaff;text-shadow:0 0 12px rgba(var(--acc-rgb),.6);font-variant-numeric:tabular-nums}
 html.radio .np-clock small{font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:var(--muted);margin-left:8px;text-shadow:none}
 html.radio .np-info{grid-area:info;display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-html.radio .np-info span{font-size:12px;letter-spacing:.5px;padding:4px 10px;border-radius:999px;border:1px solid rgba(0,212,255,.25);color:#bfe9ff;background:rgba(0,212,255,.06)}
+html.radio .np-info span{font-size:12px;letter-spacing:.5px;padding:4px 10px;border-radius:999px;border:1px solid rgba(var(--acc-rgb),.25);color:#bfe9ff;background:rgba(var(--acc-rgb),.06)}
 html.radio .np-acts{grid-area:acts;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:14px}
 html.radio .np-acts button{display:flex;flex-direction:column;align-items:center;gap:5px;padding:9px 4px;border-radius:12px;font-size:12px;letter-spacing:.4px;color:#cfeeff;
-  background:linear-gradient(180deg,rgba(0,212,255,.09),rgba(0,212,255,.02));border:1px solid rgba(0,212,255,.18);position:relative;overflow:hidden}
+  background:linear-gradient(180deg,rgba(var(--acc-rgb),.09),rgba(var(--acc-rgb),.02));border:1px solid rgba(var(--acc-rgb),.18);position:relative;overflow:hidden}
 html.radio .np-acts button svg{width:21px;height:21px;color:var(--accent)}
 html.radio .np-acts button.on{border-color:var(--accent);box-shadow:var(--glow)}
 html.radio .np-acts button.on svg{fill:currentColor}
 html.radio .np-acts button.peligro svg{color:var(--danger)}
 html.radio .np-sim{grid-area:sim;display:flex;flex-direction:column;min-height:0;overflow-y:auto;scrollbar-width:none;align-self:stretch;
-  margin:8px 0;padding:14px;border-radius:16px;background:rgba(5,10,19,.7);border:1px solid rgba(0,212,255,.14)}
+  margin:8px 0;padding:14px;border-radius:16px;background:rgba(5,10,19,.7);border:1px solid rgba(var(--acc-rgb),.14)}
 html.radio .np-sim h3{margin:4px 2px 8px;font:700 12.5px var(--font-display);letter-spacing:2.6px;text-transform:uppercase;color:#eafaff}
 html.radio .np-sim h3:not(:first-child){margin-top:16px}
 html.radio .np-sim button{display:block;width:100%;text-align:left;padding:8px 10px;border-radius:10px}
-html.radio .np-sim button:active{background:rgba(0,212,255,.1)}
+html.radio .np-sim button:active{background:rgba(var(--acc-rgb),.1)}
 html.radio .np-sim b{display:block;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html.radio .np-sim small{display:block;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html.radio .np-sim .nada{font-size:12.5px;color:var(--muted);padding:6px 10px}
@@ -636,7 +638,7 @@ html.radio .np-viz i:nth-child(2n){animation-duration:.6s!important}
 html.radio .np-viz i:nth-child(3n){animation-duration:1.05s!important;animation-delay:-.4s!important}
 /* Letra: sube desde abajo al deslizar hacia arriba */
 html.radio .np-lyr{display:flex;flex-direction:column;position:absolute;left:0;right:0;bottom:0;height:78%;z-index:5;padding:18px 34px 20px;
-  background:linear-gradient(180deg,rgba(2,6,13,.94),rgba(0,0,0,.98));border-top:1px solid rgba(0,212,255,.35);box-shadow:0 -20px 50px rgba(0,120,255,.18);
+  background:linear-gradient(180deg,rgba(2,6,13,.94),rgba(0,0,0,.98));border-top:1px solid rgba(var(--acc-rgb),.35);box-shadow:0 -20px 50px rgba(var(--acc-rgb),.18);
   border-radius:24px 24px 0 0;transform:translateY(105%);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
 html.radio .np-lyr.open{transform:none}
 html.radio .np-lyr-h{display:flex;align-items:center;gap:12px;margin-bottom:10px}
@@ -675,10 +677,10 @@ html.radio .np-lyr-t{flex:1;min-height:0;overflow-y:auto;white-space:pre-wrap;fo
 .seg{display:inline-flex;padding:3px;border-radius:999px;border:1px solid var(--line);background:var(--surface);gap:2px;align-self:flex-start}
 .seg button{height:34px;padding:0 16px;border-radius:999px;font-weight:600;font-size:14px;color:var(--muted)}
 .seg button.on{background:var(--accent);color:var(--accent-ink);box-shadow:var(--glow)}
-.fm-card{display:flex;gap:24px;align-items:center;padding:20px;border-radius:16px;border:1px solid rgba(0,212,255,.25);
-  background:radial-gradient(70% 120% at 0% 50%,rgba(0,212,255,.14),transparent 60%),var(--surface)}
-.fm-dial{flex:none;width:210px;padding:16px;border-radius:14px;background:#000;border:1px solid rgba(0,212,255,.35);display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:baseline;
-  font-variant-numeric:tabular-nums;box-shadow:inset 0 0 24px rgba(0,212,255,.15)}
+.fm-card{display:flex;gap:24px;align-items:center;padding:20px;border-radius:16px;border:1px solid rgba(var(--acc-rgb),.25);
+  background:radial-gradient(70% 120% at 0% 50%,rgba(var(--acc-rgb),.14),transparent 60%),var(--surface)}
+.fm-dial{flex:none;width:210px;padding:16px;border-radius:14px;background:#000;border:1px solid rgba(var(--acc-rgb),.35);display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:baseline;
+  font-variant-numeric:tabular-nums;box-shadow:inset 0 0 24px rgba(var(--acc-rgb),.15)}
 .fm-dial span{font-weight:800;letter-spacing:2px;color:var(--accent);text-shadow:0 0 8px var(--accent)}
 .fm-dial b{font:300 18px var(--font-display);color:#eafaff}
 .fm-txt{flex:1;min-width:0}
@@ -773,23 +775,23 @@ html.radio #app{grid-template-columns:272px minmax(0,1fr) 330px;grid-template-ar
 html.radio .derecha{grid-area:der;display:flex;flex-direction:column;min-height:0;gap:12px;padding:12px 16px 14px 0}
 html.radio .tb-clock{display:none}
 /* «A continuación» arriba de la columna derecha */
-html.radio .dq{flex:0 1 auto;min-height:0;max-height:27%;overflow-y:auto;scrollbar-width:none;padding:12px 12px 8px;border-radius:16px;background:rgba(5,10,19,.7);border:1px solid rgba(0,212,255,.14)}
+html.radio .dq{flex:0 1 auto;min-height:0;max-height:27%;overflow-y:auto;scrollbar-width:none;padding:12px 12px 8px;border-radius:16px;background:rgba(5,10,19,.7);border:1px solid rgba(var(--acc-rgb),.14)}
 html.radio .dq::-webkit-scrollbar{display:none}
 html.radio .dq h3{margin:0 4px 6px;font:700 14px var(--font-display);letter-spacing:2.6px;text-transform:uppercase;color:#eafaff}
 html.radio .dq button{display:block;width:100%;text-align:left;padding:7px 8px;border-radius:10px}
-html.radio .dq button:active{background:rgba(0,212,255,.1)}
+html.radio .dq button:active{background:rgba(var(--acc-rgb),.1)}
 html.radio .dq b{display:block;font-size:16.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html.radio .dq small{display:block;font-size:14px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html.radio .dq .nada{font-size:14px;color:var(--muted);padding:4px 8px 8px}
 html.radio .dq .dq-btns{display:grid;gap:8px;margin-top:6px}
-html.radio .dq .dq-btns button{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid rgba(0,212,255,.2);background:rgba(0,212,255,.06);font-weight:600;font-size:15.5px}
+html.radio .dq .dq-btns button{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid rgba(var(--acc-rgb),.2);background:rgba(var(--acc-rgb),.06);font-weight:600;font-size:15.5px}
 html.radio .dq .dq-btns svg{width:20px;height:20px;color:var(--accent)}
 /* Reproductor grande de la columna derecha */
 html.radio .derecha .mini{flex:1 1 auto;min-height:0;margin:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
   grid-template-rows:minmax(0,1fr) auto auto auto auto;
   grid-template-areas:"open open open open open" "bar bar bar bar bar" "time time time time time" "shuf prev play next rep" "ext ext ext ext ext";
   align-items:center;justify-items:center;row-gap:9px;padding:14px 14px 10px;border-radius:18px;overflow:hidden;
-  background:linear-gradient(180deg,rgba(10,18,32,.92),rgba(2,6,12,.96));border:1px solid rgba(0,212,255,.25);box-shadow:0 0 28px rgba(0,140,255,.12)}
+  background:linear-gradient(180deg,rgba(10,18,32,.92),rgba(2,6,12,.96));border:1px solid rgba(var(--acc-rgb),.25);box-shadow:0 0 28px rgba(var(--acc-rgb),.12)}
 html.radio .derecha .mini[hidden]{display:none}
 html.radio .derecha #miniOpen{grid-area:open;min-height:0;height:100%;width:100%;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-end;gap:10px;padding:0}
 html.radio .derecha #miniTile{flex:1 1 auto;min-height:0;width:auto;height:auto;max-width:100%;aspect-ratio:1;align-self:center;border-radius:14px}
@@ -804,14 +806,14 @@ html.radio .derecha .mini .mx,html.radio .derecha #mBig{width:40px;height:40px}
 html.radio .derecha .mini .mx svg,html.radio .derecha #mBig svg{width:19px;height:19px}
 html.radio .derecha .mini-eq{grid-area:open;align-self:start;justify-self:end}
 /* Fecha, hora y temperatura bajo el menú */
-html.radio .side-info{display:block;margin-top:auto;padding:14px 12px 4px;border-top:1px solid rgba(0,212,255,.14)}
-html.radio .side-info b{display:block;font:300 40px/1 var(--font-display);color:#eafaff;text-shadow:0 0 14px rgba(0,212,255,.6);font-variant-numeric:tabular-nums}
+html.radio .side-info{display:block;margin-top:auto;padding:14px 12px 4px;border-top:1px solid rgba(var(--acc-rgb),.14)}
+html.radio .side-info b{display:block;font:300 40px/1 var(--font-display);color:#eafaff;text-shadow:0 0 14px rgba(var(--acc-rgb),.6);font-variant-numeric:tabular-nums}
 html.radio .side-info span{display:block;margin-top:6px;font-size:14px;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted)}
 html.radio .side-info button{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:16px;color:#cfeeff;text-align:left}
-html.radio .side-info button em{font-style:normal;font-size:22px;color:var(--accent);text-shadow:0 0 8px rgba(0,212,255,.6)}
+html.radio .side-info button em{font-style:normal;font-size:22px;color:var(--accent);text-shadow:0 0 8px rgba(var(--acc-rgb),.6)}
 /* Listas en una sola columna, sin cuadros (como «A continuación») */
 html.radio main .list{display:block;background:transparent;border:0;border-radius:0}
-html.radio main .list > .row{border:0;border-bottom:1px solid rgba(0,212,255,.08)}
+html.radio main .list > .row{border:0;border-bottom:1px solid rgba(var(--acc-rgb),.08)}
 html.radio main .list > .row:nth-child(odd){border-right:0}
 html.radio main .row-main[data-act="play"]{padding:11px 0 11px 8px}
 html.radio main .row.cur .row-main[data-act="play"]{box-shadow:inset 3px 0 0 var(--accent);padding-left:14px}
@@ -841,13 +843,13 @@ html.radio #app.con-mini .derecha{display:flex;padding:12px 16px 14px 0}
 html.radio .home-hi .clock b,html.radio .home-hi .clock #hDate,html.radio .np-clock,html.radio .tb-clock{display:none!important}
 html.radio .derecha #miniOpen{justify-content:center}
 html.radio .derecha #miniTile{flex:none;width:min(100%,calc(100vh - 390px));height:auto;aspect-ratio:1/1;align-self:center}
-html.radio main .list{display:block;padding:8px;border-radius:16px;background:rgba(5,10,19,.7);border:1px solid rgba(0,212,255,.14)}
+html.radio main .list{display:block;padding:8px;border-radius:16px;background:rgba(5,10,19,.7);border:1px solid rgba(var(--acc-rgb),.14)}
 html.radio main .list > .row,html.radio main .list > .row:nth-child(odd){border:0;border-radius:10px}
 html.radio main .list > .row + .row{margin-top:2px}
 html.radio main .row-main[data-act="play"]{padding:9px 10px}
 html.radio main .row-main[data-act="play"] .t{font-weight:700}
 html.radio main .row-main[data-act="play"] .s{color:var(--muted)}
-html.radio main .row.cur{background:rgba(0,212,255,.08)}
+html.radio main .row.cur{background:rgba(var(--acc-rgb),.08)}
 html.radio main .row.cur .row-main[data-act="play"]{box-shadow:inset 3px 0 0 var(--accent);padding-left:14px}
 @media (max-height:560px){
   html.radio #app{grid-template-columns:214px minmax(0,1fr)}
@@ -855,12 +857,38 @@ html.radio main .row.cur .row-main[data-act="play"]{box-shadow:inset 3px 0 0 var
   html.radio #app.con-mini .derecha{padding:8px 10px 8px 0}
   html.radio .derecha #miniTile{width:min(100%,calc(100vh - 300px))}
 }
+
+/* ===== v28: temas de color fluorescentes (solo colores) ===== */
+html[data-color="rosa"][data-color="rosa"]{--accent:#ff2bd6;--accent2:#7a5cff;--acc-rgb:255,43,214;--acc2-rgb:122,92,255;--accent-ink:#1a0014;--glow:0 0 14px rgba(255,43,214,.55)}
+html[data-color="verde"][data-color="verde"]{--accent:#39ff14;--accent2:#00e5ff;--acc-rgb:57,255,20;--acc2-rgb:0,229,255;--accent-ink:#031400;--glow:0 0 14px rgba(57,255,20,.5)}
+html[data-color="naranja"][data-color="naranja"]{--accent:#ff7a00;--accent2:#ff2e63;--acc-rgb:255,122,0;--acc2-rgb:255,46,99;--accent-ink:#1a0800;--glow:0 0 14px rgba(255,122,0,.55)}
+html[data-color="aurora"][data-color="aurora"]{--accent:#00ffc6;--accent2:#b14bff;--acc-rgb:0,255,198;--acc2-rgb:177,75,255;--accent-ink:#00140f;--glow:0 0 14px rgba(0,255,198,.5)}
+.temas{margin:0 0 16px;padding:14px;border-radius:16px;border:1px solid rgba(var(--acc-rgb),.25);background:var(--surface)}
+.temas-h{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.temas-h b{font:700 17px var(--font-display)}
+.temas-h span{font-size:13px;color:var(--muted)}
+.temas-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+html.radio .temas-g{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.tema{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 8px;border-radius:14px;border:1px solid var(--line);font-size:13px;font-weight:600}
+.tema-m{width:40px;height:40px;border-radius:50%}
+html.radio .tema-m{width:54px;height:54px}
+.tema.on{border-color:var(--accent);box-shadow:var(--glow)}
+.ytp-video{position:relative;width:100%;max-width:min(960px,calc((100vh - 250px) * 16 / 9));aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#000;border:1px solid rgba(var(--acc-rgb),.3);box-shadow:0 0 30px rgba(var(--acc-rgb),.18)}
+.ytp-video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.ytp-vacio{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:30px 20px;border-radius:16px;border:1px dashed rgba(var(--acc-rgb),.3);color:var(--muted)}
+.ytp-vacio svg{width:48px;height:48px;color:var(--accent);filter:drop-shadow(0 0 8px var(--accent))}
+.ytp-vacio b{color:var(--ink);font-size:18px}
+html.radio .temas-h b{font-size:20px}
+html.radio .temas-h span,html.radio .tema{font-size:15.5px}
+html.radio .ytp-vacio b{font-size:21px}
+html.radio .ytp-vacio span{font-size:17px}
+.np-lyr-h .btn{height:38px;font-size:14px;padding:0 14px}
 </style>
 </head>
 <body>
 <div id="app">
   <aside class="side" id="side" aria-label="Menú">
-    <div class="brand"><b>FONOTECA</b><small>Designed for Ford Ranger</small></div>
+    <div class="brand"><b>FORDMUSIC</b><small>Designed for Ford Ranger</small></div>
     <button class="sitem" data-tab="home" data-nav="Inicio" data-ic="home"></button>
     <button class="sitem" data-tab="songs" data-foco="search" data-nav="Buscar" data-ic="search"></button>
     <button class="sitem" data-tab="songs" data-nav="Canciones" data-ic="note"></button>
@@ -869,6 +897,7 @@ html.radio main .row.cur .row-main[data-act="play"]{box-shadow:inset 3px 0 0 var
     <button class="sitem" data-tab="yt" data-foco="ytq" data-nav="Buscador de canciones" data-ic="wave"></button>
     <button class="sitem" data-tab="dj" data-nav="DJ Virtual" data-ic="disc"></button>
     <button class="sitem" data-tab="gdrive" data-nav="Google Drive" data-ic="cloud"></button>
+    <button class="sitem" data-tab="ytplay" data-nav="Reproductor YouTube" data-ic="yt"></button>
     <div class="side-info" aria-label="Fecha y hora"><b id="siClock"></b><span id="siDate"></span></div>
   </aside>
   <aside class="derecha" id="derecha" aria-label="Reproductor"></aside>
@@ -950,7 +979,7 @@ html.radio main .row.cur .row-main[data-act="play"]{box-shadow:inset 3px 0 0 var
   <div class="np-hint"><span class="np-viz"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><b>⌃</b>Desliza hacia arriba para ver la letra<span class="np-viz"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
   <div class="np-clock" id="npClock"></div>
   <div class="np-lyr" id="npLyr" aria-label="Letra de la canción">
-    <div class="np-lyr-h"><b>Letra</b><span id="npLyrSub"></span><button class="icon-btn" id="npLyrX" aria-label="Cerrar la letra">✕</button></div>
+    <div class="np-lyr-h"><b>Letra</b><span id="npLyrSub"></span><button class="btn" data-letra="dl">⬇ Descargar .txt</button><button class="btn" data-letra="sh">Compartir</button><button class="icon-btn" id="npLyrX" aria-label="Cerrar la letra">✕</button></div>
     <div class="np-lyr-t" id="npLyrT"></div>
   </div>
 </section>
@@ -1152,7 +1181,7 @@ function render() {
         ? `<div class="head-row"><button class="icon-btn" data-act="carpback" aria-label="Volver a la biblioteca" style="margin-left:-10px">${I.back}</button>
            <h1>${esc(car.name)}</h1>${S.carpeta !== '__fav' ? `<button class="icon-btn" data-act="carpmore" aria-label="Opciones de la carpeta" style="margin-right:-10px">${I.more}</button>` : ''}</div>
            <div class="find-form"><input class="search" id="search" type="search" placeholder="Buscar en «${esc(car.name)}»" autocomplete="off" aria-label="Buscar"></div>`
-        : `<div class="head-row"><h1>Fonoteca</h1>
+        : `<div class="head-row"><h1>${document.documentElement.classList.contains('radio') ? 'FordMusic' : 'Fonoteca'}</h1>
            <button class="btn" data-act="newcarpeta">${I.folder}Carpeta</button>
            <button class="btn primary" data-act="import">${I.plus}Añadir</button></div>
            <div class="find-form"><input class="search" id="search" type="search" placeholder="Buscar canción o artista" autocomplete="off" aria-label="Buscar">
@@ -1191,6 +1220,7 @@ function render() {
     h += `<div class="foot" id="foot"></div>`;
     main.innerHTML = h; main.dataset.ids = JSON.stringify(shown.map(t => t.id));
     footer();
+  } else if (S.tab === 'ytplay') { renderYTP(head, main);
   } else if (S.tab === 'gdrive') { renderGDrive(head, main);
   } else if (S.tab === 'radio' && R.modo === 'fm') { head.innerHTML = `<div class="head-row"><h1>Radio</h1></div>${radioSeg()}`; main.dataset.ids = '[]'; main.innerHTML = renderFM();
   } else if (S.tab === 'dj') { renderDJ(head, main);
@@ -1224,6 +1254,7 @@ function render() {
           </button></li>`; }).join('')}</ul>`
       : `<div class="empty"><b>Sin playlists</b>Crea una con «Nueva» y añade las canciones que quieras, en el orden que quieras.</div>`);
   }
+  if (S.tab === 'conn' && !main.querySelector('.temas')) main.insertAdjacentHTML('afterbegin', temasHTML());
   if (ES_RADIO) padAtajos(main);
   pintaConnDot();
 }
@@ -1654,7 +1685,7 @@ async function letrasVer() {
   const t = S.tracks.get(P.cur); if (!t) return;
   openSheet(`<h2>Letras</h2><p>${esc(t.title)}${t.artist ? ' · ' + esc(t.artist) : ''}</p>
     <div class="sheet-body" id="lyr"><p>Buscando la letra…</p></div>
-    <div class="sheet-foot"><button class="btn" data-sheet="cancel">Cerrar</button></div>`);
+    <div class="sheet-foot"><button class="btn" data-letra="dl">${I.dl}Descargar .txt</button><button class="btn" data-letra="sh">${I.share}Compartir</button><button class="btn" data-sheet="cancel">Cerrar</button></div>`);
   sheetResolve = null;
   const el = $('#lyr');
   try {
@@ -1844,7 +1875,7 @@ function renderFind(head, main) {
 /* ---------- conectar: tu correo para sincronizar + compartir y recibir canciones ---------- */
 function renderConn(head, main) {
   head.innerHTML = `<div class="head-row"><h1>Conectar</h1><span style="flex:1"></span>${pillCuenta()}${pillMotor()}</div>`;
-  let h = '<div class="head2"><span class="meta"><span class="t" style="font-size:17px">Tu correo (Gmail)</span><span class="s">Copia tu música entre teléfono, radio y computadora con tu cuenta · versión 27</span></span></div>';
+  let h = '<div class="head2"><span class="meta"><span class="t" style="font-size:17px">Tu correo (Gmail)</span><span class="s">Copia tu música entre teléfono, radio y computadora con tu cuenta · versión 28</span></span></div>';
   if (N.busy) h += `<div class="empty" style="margin-top:8px"><b>${esc(N.nota || 'Conectando con Google…')}</b>La sincronización va en marcha; al terminar verás aquí el resultado.</div>`;
   else if (N.token) h += `<div class="empty" style="margin-top:8px"><b style="overflow-wrap:anywhere">${esc(N.email || 'Cuenta de Google')}</b>Conectada. Tus canciones se copian a tu Google Drive y llegan solas a cualquier dispositivo donde inicies sesión con la misma cuenta.</div>
     <div class="actions" style="margin-top:10px"><button class="btn primary" data-tab="gdrive">${I.cloud}Importar música de mi Drive</button><button class="btn" data-act="connsync">Sincronizar ahora</button>
@@ -2220,7 +2251,7 @@ function renderHome(head, main) {
     S.playlists.map(p => mix('hopen', `data-kind="pl" data-id="${p.id}"`, p.name, p.trackIds.filter(id => S.tracks.has(id)).length + ' canciones', I.list, hue(p.name))).join('') +
     S.carpetas.map(c => mix('hopen', `data-kind="carp" data-id="${c.id}"`, c.name, 'Carpeta', I.folder, hue(c.name))).join('')
   }</div>`);
-  h += `<div class="foot">Fonoteca · Designed for Ford Ranger</div>`;
+  h += `<div class="foot">FordMusic · Designed for Ford Ranger</div>`;
   main.innerHTML = h;
 }
 function homeAccion(act, b) {
@@ -2254,6 +2285,82 @@ async function ponerImagen() {
   inp.click();
 }
 let miniToque = 0;
+/* ---------- v28: temas de color, reproductor de YouTube y letra en .txt ---------- */
+const TEMAS = [['', 'Neón azul', '#00d4ff', '#7a5cff'], ['rosa', 'Synthwave rosa', '#ff2bd6', '#7a5cff'], ['verde', 'Verde ácido', '#39ff14', '#00e5ff'],
+  ['naranja', 'Volcán naranja', '#ff7a00', '#ff2e63'], ['aurora', 'Aurora boreal', '#00ffc6', '#b14bff']];
+function temaColor(c) {
+  if (c) document.documentElement.dataset.color = c; else delete document.documentElement.dataset.color;
+  lsSet('fono.color', c || '');
+}
+function temasHTML() {
+  const act = lsGet('fono.color', '');
+  return `<div class="temas"><div class="temas-h"><b>Tema de color</b><span>Solo cambia los colores, no las funciones</span></div>
+    <div class="temas-g">${TEMAS.map(([id, n, a, b]) => `<button class="tema${act === id ? ' on' : ''}" data-act="tema" data-c="${id}" aria-pressed="${act === id}">
+      <span class="tema-m" style="background:linear-gradient(135deg,${a},${b});box-shadow:0 0 14px ${a}88"></span><span>${n}</span></button>`).join('')}</div></div>`;
+}
+/* Letra en .txt: descargar o compartir (WhatsApp, Bluetooth, Drive, correo…) */
+function letraTexto() {
+  const t = S.tracks.get(P.cur); if (!t) return null;
+  const v = letrasCache.get(t.id); if (!v) return null;
+  return { t, nombre: ((t.artist ? t.artist + ' - ' : '') + t.title).replace(/[\\/:*?"<>|]/g, '_').slice(0, 90) + ' (letra).txt',
+    txt: `${t.title}${t.artist ? ' — ' + t.artist : ''}\n\n${v}\n\n(Letra: lrclib.net · FordMusic)\n` };
+}
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-letra]'); if (!b) return;
+  const L = letraTexto(); if (!L) { toast('Espera a que aparezca la letra de la canción'); return; }
+  if (b.dataset.letra === 'dl') {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([L.txt], { type: 'text/plain;charset=utf-8' })); a.download = L.nombre;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); toast('Letra guardada en Descargas: ' + L.nombre);
+  } else {
+    try {
+      const f = new File([L.txt], L.nombre, { type: 'text/plain' });
+      if (navigator.canShare && navigator.canShare({ files: [f] })) await navigator.share({ files: [f], title: L.t.title });
+      else if (navigator.share) await navigator.share({ title: L.t.title, text: L.txt });
+      else { await navigator.clipboard.writeText(L.txt); toast('Letra copiada: pégala donde quieras'); }
+    } catch (err) { if (err && err.name !== 'AbortError') toast('No se pudo compartir la letra'); }
+  }
+});
+/* Reproductor de YouTube: busca en la página de YouTube y reproduce aquí los enlaces que pegues. */
+const YTP = { id: '', lista: '', hist: (() => { try { return JSON.parse(lsGet('fono.ythist', '[]')) || []; } catch (e) { return []; } })() };
+function ytpId(txt) {
+  const s = String(txt || '').trim(); let m;
+  const lista = (/[?&]list=([\w-]{10,})/.exec(s) || [])[1] || '';
+  if ((m = /(?:youtu\.be\/|[?&]v=|\/shorts\/|\/embed\/|\/live\/)([\w-]{11})/.exec(s))) return { id: m[1], lista };
+  if (/^[\w-]{11}$/.test(s)) return { id: s, lista: '' };
+  if (lista) return { id: '', lista };
+  return null;
+}
+async function ytpTocar(txt) {
+  const r = ytpId(txt); if (!r) { toast('Ese enlace no parece de YouTube'); return; }
+  YTP.id = r.id; YTP.lista = r.lista;
+  if (P.cur && !audio.paused) audio.pause(); if (radioOn()) radioAudio.pause();
+  const k = r.id || 'L' + r.lista; let titulo = '';
+  try { const o = await fetch('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent(r.id ? 'https://www.youtube.com/watch?v=' + r.id : 'https://www.youtube.com/playlist?list=' + r.lista)); if (o.ok) titulo = (await o.json()).title || ''; } catch (e) {}
+  YTP.hist = [{ k, id: r.id, lista: r.lista, t: titulo || (r.id ? 'Video ' + r.id : 'Lista de YouTube') }, ...YTP.hist.filter(x => x.k !== k)].slice(0, 12);
+  lsSet('fono.ythist', JSON.stringify(YTP.hist)); render(); $('#main').scrollTop = 0;
+}
+function ytpBuscar(q) { q = (q || '').trim(); if (!q) return; window.open('https://www.youtube.com/results?search_query=' + encodeURIComponent(q), '_blank', 'noopener'); }
+function renderYTP(head, main) {
+  main.dataset.ids = '[]';
+  head.innerHTML = `<div class="head-row"><h1>Reproductor YouTube</h1></div>
+    <form class="find-form" id="ytpForm"><input class="search" id="ytpq" type="search" placeholder="Buscar en YouTube" autocomplete="off" aria-label="Buscar en YouTube">
+    <button class="btn primary">${I.search}Buscar</button></form>
+    <div class="chips">${['Música 2026', 'Éxitos en español', 'Reggaetón', 'Salsa', 'Cumbia', 'Rock en español', 'Baladas', 'Bachata', 'Vallenato', 'Música para manejar']
+      .map(g => `<button class="chip" data-act="ytpq" data-q="${esc(g)}">${esc(g)}</button>`).join('')}</div>`;
+  const src = YTP.id ? `https://www.youtube-nocookie.com/embed/${YTP.id}?autoplay=1&playsinline=1&rel=0${YTP.lista ? '&list=' + YTP.lista : ''}`
+    : YTP.lista ? `https://www.youtube-nocookie.com/embed/videoseries?list=${YTP.lista}&autoplay=1&playsinline=1&rel=0` : '';
+  let h = src ? `<div class="ytp-video"><iframe src="${src}" title="Video de YouTube" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+      <div class="actions" style="margin:10px 0 4px"><a class="btn" href="https://www.youtube.com/${YTP.id ? 'watch?v=' + YTP.id : 'playlist?list=' + YTP.lista}" target="_blank" rel="noopener">${I.yt}Abrir en YouTube</a>
+      <button class="btn" data-act="ytpcerrar">${I.x}Cerrar video</button></div>
+      <div class="sub" style="margin:0 2px 12px">Si dice «Video no disponible», su dueño no deja verlo fuera de YouTube: tócalo en «Abrir en YouTube».</div>`
+    : `<div class="ytp-vacio">${I.yt}<b>Busca arriba o pega un enlace</b><span>La búsqueda abre la página de YouTube. Para verlo aquí dentro: en YouTube toca <b>Compartir → Copiar enlace</b>, vuelve y pégalo abajo.</span></div>`;
+  h += `<form class="find-form" id="ytpLink" style="margin:6px 0 14px"><input class="search" id="ytpl" type="text" inputmode="url" placeholder="Pega aquí el enlace de YouTube (youtu.be/… o youtube.com/watch?v=…)" autocomplete="off" aria-label="Enlace de YouTube">
+    <button class="btn primary">${I.play}Ver aquí</button></form>`;
+  if (YTP.hist.length) h += `<div class="sub" style="margin:0 2px 8px">Vistos hace poco</div><ul class="list">${YTP.hist.map((x, i) => `<li class="row${x.k === (YTP.id || 'L' + YTP.lista) ? ' cur' : ''}">
+      <button class="row-main" data-act="ytph" data-i="${i}" style="padding-right:10px"><span class="tile" style="--h:${hue(x.t)}">${x.id ? `<img src="https://i.ytimg.com/vi/${x.id}/mqdefault.jpg" alt="" loading="lazy" onerror="this.remove()">` : I.list}</span>
+      <span class="meta"><span class="t">${esc(x.t)}</span><span class="s">YouTube</span></span></button></li>`).join('')}</ul>`;
+  main.innerHTML = h;
+}
 /* ---------- v25 (solo radio): columna derecha con «A continuación» y el reproductor; fecha, hora y temperatura ---------- */
 let dqClave = '';
 function dqPinta() {
@@ -2703,6 +2810,10 @@ document.addEventListener('click', async e => {
   const act = b.dataset.act, id = b.dataset.id, pos = b.dataset.pos !== undefined ? +b.dataset.pos : undefined;
   const ids = JSON.parse($('#main').dataset.ids || '[]');
   const ctx = S.tab === 'find' && S.find.album ? S.find.album.title : S.tab === 'lists' && playlist(S.listId) ? playlist(S.listId).name : 'Todas las canciones';
+  if (act === 'tema') { temaColor(b.dataset.c); render(); toast('Tema: ' + (TEMAS.find(x => x[0] === b.dataset.c) || TEMAS[0])[1]); return; }
+  if (act === 'ytpq') { ytpBuscar(b.dataset.q); return; }
+  if (act === 'ytph') { const x = YTP.hist[+b.dataset.i]; if (x) ytpTocar(x.id ? 'https://youtu.be/' + x.id + (x.lista ? '?list=' + x.lista : '') : 'https://www.youtube.com/playlist?list=' + x.lista); return; }
+  if (act === 'ytpcerrar') { YTP.id = ''; YTP.lista = ''; render(); return; }
   if (act.indexOf('dj') === 0) { djAccion(act, b); return; }
   if (act[0] === 'h' && ['hplay', 'hradio', 'hver', 'hopen', 'hmix'].includes(act)) { homeAccion(act, b); return; }
   if (act === 'rgen' || act === 'rpais' || act === 'rplay' || act === 'rfav') { radioAccion(act, b); return; }
@@ -2768,6 +2879,8 @@ document.addEventListener('submit', e => {
   else if (e.target.id === 'ytLink') { e.preventDefault(); const v = $('#ytl').value.trim(); if (v) { $('#ytl').blur(); ytEnlace(v); } }
   else if (e.target.id === 'spLink') { e.preventDefault(); const v = $('#spl').value.trim(); if (v) { $('#spl').blur(); spAbrir(v); } }
   else if (e.target.id === 'sitioForm') { e.preventDefault(); sitioAnadir(); }
+  else if (e.target.id === 'ytpForm') { e.preventDefault(); ytpBuscar($('#ytpq').value); }
+  else if (e.target.id === 'ytpLink') { e.preventDefault(); const v = $('#ytpl').value.trim(); if (v) ytpTocar(v); }
   else if (e.target.id === 'gdForm') { e.preventDefault(); GD.q = $('#gdq').value.trim(); $('#gdq').blur(); GD.sel.clear(); gdCargar(); }
   else if (e.target.id === 'radioForm') { e.preventDefault(); const v = $('#radioq').value.trim(); R.q = v; $('#radioq').blur(); R.vista = v ? 'q:' + v : 'top'; R.clave = ''; R.error = ''; render(); }
 });
@@ -3343,7 +3456,7 @@ function gisCargar(fresco) {
   return _gisP;
 }
 const RE_GCID = /^[0-9][0-9a-z_-]*\.apps\.googleusercontent\.com$/i;
-const MSG_TC = 'Google no abrió bien el inicio de sesión. Cierra y abre la app y prueba otra vez; si sigue, revisa que el ID de cliente esté completo (termina en .apps.googleusercontent.com, sin comillas ni espacios) y ten internet sin modo privado. (v27)';
+const MSG_TC = 'Google no abrió bien el inicio de sesión. Cierra y abre la app y prueba otra vez; si sigue, revisa que el ID de cliente esté completo (termina en .apps.googleusercontent.com, sin comillas ni espacios) y ten internet sin modo privado. (v28)';
 // interactivo: el usuario tocó «Entrar». auto: reconexión al abrir la app (nunca saca de la app).
 function gToken(interactivo, auto) {
   return new Promise((res, rej) => {
@@ -3454,7 +3567,7 @@ async function cuentaConfigurar() {
     const v = await pedirId();
     if (v === null) return false;
     const limpio = limpiarId(v);
-    if (limpio && !RE_GCID.test(limpio)) { toast('Ese ID no parece válido. Debe verse así: 123456789012-abc…xyz.apps.googleusercontent.com (leí: «' + limpio.slice(0, 40) + (limpio.length > 40 ? '…' : '') + '»). (v27)'); continue; }
+    if (limpio && !RE_GCID.test(limpio)) { toast('Ese ID no parece válido. Debe verse así: 123456789012-abc…xyz.apps.googleusercontent.com (leí: «' + limpio.slice(0, 40) + (limpio.length > 40 ? '…' : '') + '»). (v28)'); continue; }
     N.clientId = limpio || ID_APP; lsSet('fono.gid', limpio); N.errId = false; N.errCon = '';
     toast(N.clientId ? 'ID de cliente guardado' : 'ID de cliente borrado');
     if (S.tab === 'conn') render(); else abrirMotor();
@@ -3474,7 +3587,7 @@ async function cuentaEntrar(auto, abrirHoja) {
     await gToken(true, auto);
     N.email = await gEmail();
     lsSet('fono.gmail', N.email); lsSet('fono.gses', '1'); N.st = 'on'; N.errId = false; N.errCon = '';
-    if (!auto) toast('Cuenta conectada: ' + N.email + ' (v27)');
+    if (!auto) toast('Cuenta conectada: ' + N.email + ' (v28)');
     sincronizar(auto, abrirHoja);
   } catch (e) {
     N.st = 'off'; N.token = ''; lsSet('fono.gses', '0');
