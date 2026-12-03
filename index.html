@@ -883,6 +883,26 @@ html.radio .temas-h span,html.radio .tema{font-size:15.5px}
 html.radio .ytp-vacio b{font-size:21px}
 html.radio .ytp-vacio span{font-size:17px}
 .np-lyr-h .btn{height:38px;font-size:14px;padding:0 14px}
+/* ===== v29: Autorizar usuarios ===== */
+.us-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;align-items:end;padding:14px;margin-bottom:14px;border-radius:16px;border:1px solid rgba(var(--acc-rgb),.25);background:var(--surface)}
+.us-form label{display:flex;flex-direction:column;gap:5px;min-width:0}
+.us-form label span{font-size:13px;color:var(--muted);font-weight:600}
+.us-form > .btn{grid-column:1 / -1;justify-self:start}
+.us-paso{padding:14px 16px;margin-bottom:14px;border-radius:16px;border:1px solid var(--accent);background:rgba(var(--acc-rgb),.08);box-shadow:var(--glow)}
+.us-paso > b{display:block;font-size:16px;margin-bottom:4px}
+.us-paso ol{margin:6px 0 12px;padding-left:22px;line-height:1.6;color:var(--ink)}
+.us-h{display:flex;align-items:baseline;gap:10px;margin:4px 2px 8px}
+.us-h b{font:700 16px var(--font-display)}
+.us-h span{font-size:13px;color:var(--muted)}
+.us-row{cursor:default}
+.us-row .tile{font:700 20px var(--font-display)}
+.us-est{flex:none;margin:0 6px 0 8px;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+.us-est.ok{color:#39e27a;border:1px solid rgba(57,226,122,.5);background:rgba(57,226,122,.1)}
+.us-est.pend{color:#ffc247;border:1px solid rgba(255,194,71,.5);background:rgba(255,194,71,.1)}
+.us-est.susp{color:#ff5c7a;border:1px solid rgba(255,92,122,.5);background:rgba(255,92,122,.1)}
+html.radio .us-form label span,html.radio .us-h span,html.radio .us-est{font-size:15px}
+html.radio .us-h b,html.radio .us-paso > b{font-size:19px}
+html.radio .us-paso ol{font-size:17px}
 </style>
 </head>
 <body>
@@ -898,6 +918,7 @@ html.radio .ytp-vacio span{font-size:17px}
     <button class="sitem" data-tab="dj" data-nav="DJ Virtual" data-ic="disc"></button>
     <button class="sitem" data-tab="gdrive" data-nav="Google Drive" data-ic="cloud"></button>
     <button class="sitem" data-tab="ytplay" data-nav="Reproductor YouTube" data-ic="yt"></button>
+    <button class="sitem" data-tab="usuarios" data-nav="Autorizar usuarios" data-ic="users"></button>
     <div class="side-info" aria-label="Fecha y hora"><b id="siClock"></b><span id="siDate"></span></div>
   </aside>
   <aside class="derecha" id="derecha" aria-label="Reproductor"></aside>
@@ -1005,6 +1026,7 @@ const lsGet = (k, d) => { try { const v = localStorage.getItem(k); return v === 
 const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
 
 const I = {
+  users:'<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.3-5.6 6.5-5.6s5.9 2 6.5 5.6"/><path d="M16 4.8a3.3 3.3 0 0 1 0 6.4M18 14.7c2 .7 3.2 2.5 3.5 5.3"/></svg>',
   cloud:'<svg viewBox="0 0 24 24"><path d="M7 18.5h10.5a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.6 9.1 4.75 4.75 0 0 0 7 18.5z"/><path d="M12 10v6M9.5 13.5 12 16l2.5-2.5"/></svg>',
   edit:'<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg>',
   trash:'<svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v5M14 11v5"/></svg>',
@@ -1220,6 +1242,7 @@ function render() {
     h += `<div class="foot" id="foot"></div>`;
     main.innerHTML = h; main.dataset.ids = JSON.stringify(shown.map(t => t.id));
     footer();
+  } else if (S.tab === 'usuarios') { renderUsuarios(head, main);
   } else if (S.tab === 'ytplay') { renderYTP(head, main);
   } else if (S.tab === 'gdrive') { renderGDrive(head, main);
   } else if (S.tab === 'radio' && R.modo === 'fm') { head.innerHTML = `<div class="head-row"><h1>Radio</h1></div>${radioSeg()}`; main.dataset.ids = '[]'; main.innerHTML = renderFM();
@@ -1254,7 +1277,7 @@ function render() {
           </button></li>`; }).join('')}</ul>`
       : `<div class="empty"><b>Sin playlists</b>Crea una con «Nueva» y añade las canciones que quieras, en el orden que quieras.</div>`);
   }
-  if (S.tab === 'conn' && !main.querySelector('.temas')) main.insertAdjacentHTML('afterbegin', temasHTML());
+  if (S.tab === 'conn' && !main.querySelector('.temas')) main.insertAdjacentHTML('afterbegin', temasHTML() + `<div class="actions" style="margin:-4px 0 16px"><button class="btn" data-tab="usuarios">${I.users}Autorizar usuarios (${US.lista.length})</button></div>`);
   if (ES_RADIO) padAtajos(main);
   pintaConnDot();
 }
@@ -1875,7 +1898,7 @@ function renderFind(head, main) {
 /* ---------- conectar: tu correo para sincronizar + compartir y recibir canciones ---------- */
 function renderConn(head, main) {
   head.innerHTML = `<div class="head-row"><h1>Conectar</h1><span style="flex:1"></span>${pillCuenta()}${pillMotor()}</div>`;
-  let h = '<div class="head2"><span class="meta"><span class="t" style="font-size:17px">Tu correo (Gmail)</span><span class="s">Copia tu música entre teléfono, radio y computadora con tu cuenta · versión 28</span></span></div>';
+  let h = '<div class="head2"><span class="meta"><span class="t" style="font-size:17px">Tu correo (Gmail)</span><span class="s">Copia tu música entre teléfono, radio y computadora con tu cuenta · versión 29</span></span></div>';
   if (N.busy) h += `<div class="empty" style="margin-top:8px"><b>${esc(N.nota || 'Conectando con Google…')}</b>La sincronización va en marcha; al terminar verás aquí el resultado.</div>`;
   else if (N.token) h += `<div class="empty" style="margin-top:8px"><b style="overflow-wrap:anywhere">${esc(N.email || 'Cuenta de Google')}</b>Conectada. Tus canciones se copian a tu Google Drive y llegan solas a cualquier dispositivo donde inicies sesión con la misma cuenta.</div>
     <div class="actions" style="margin-top:10px"><button class="btn primary" data-tab="gdrive">${I.cloud}Importar música de mi Drive</button><button class="btn" data-act="connsync">Sincronizar ahora</button>
@@ -2285,6 +2308,101 @@ async function ponerImagen() {
   inp.click();
 }
 let miniToque = 0;
+/* ---------- v29: Autorizar usuarios ----------
+   Registro de las personas que pueden entrar con su correo en FordMusic (otra radio u otro teléfono).
+   Google solo deja autorizar correos en su consola («Usuarios de prueba»): la app guarda los datos,
+   copia el correo y abre esa página para pegarlo. Así el registro y la lista de Google coinciden. */
+const GC_USUARIOS = 'https://console.cloud.google.com/auth/audience?project=igneous-shell-516123-q5';
+const US = { lista: (() => { try { return JSON.parse(lsGet('fono.usuarios', '[]')) || []; } catch (e) { return []; } })(), paso: null };
+const usGuardar = () => lsSet('fono.usuarios', JSON.stringify(US.lista));
+const usValido = e => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e);
+async function usCopiar(txt, aviso) {
+  try { await navigator.clipboard.writeText(txt); toast(aviso || 'Copiado'); }
+  catch (e) { const t = document.createElement('textarea'); t.value = txt; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); toast(aviso || 'Copiado'); } catch (e2) { toast('No se pudo copiar'); } t.remove(); }
+}
+function usGoogle(u, para) {
+  usCopiar(u.email, para === 'quitar' ? 'Correo copiado: búscalo en la lista de Google y toca la papelera' : 'Correo copiado: en Google toca «+ Add users», pégalo y guarda');
+  window.open(GC_USUARIOS, '_blank', 'noopener');
+}
+const US_ESTADO = { autorizado: ['Autorizado', 'ok'], pendiente: ['Falta agregarlo en Google', 'pend'], suspendido: ['Suspendido', 'susp'] };
+function renderUsuarios(head, main) {
+  main.dataset.ids = '[]';
+  head.innerHTML = `<div class="head-row"><h1>Autorizar usuarios</h1></div>
+    <div class="sub">Personas que pueden entrar con su correo en FordMusic (en otra radio o teléfono) y usar su propio Google Drive.</div>`;
+  let h = `<form class="us-form" id="usForm" autocomplete="off">
+      <label><span>Nombre</span><input class="search" id="usNom" type="text" maxlength="60" placeholder="Ej.: Carlos Pérez" required></label>
+      <label><span>Teléfono</span><input class="search" id="usTel" type="tel" inputmode="tel" maxlength="20" placeholder="Ej.: 987 654 321"></label>
+      <label><span>Correo de Gmail</span><input class="search" id="usMail" type="email" inputmode="email" autocapitalize="off" maxlength="80" placeholder="Ej.: carlos@gmail.com" required></label>
+      <button class="btn primary">${I.plus}Guardar y autorizar</button></form>`;
+  if (US.paso) {
+    const u = US.lista.find(x => x.id === US.paso);
+    if (u) h += `<div class="us-paso"><b>Último paso en Google para ${esc(u.nombre)}</b>
+      <ol><li>Toca <b>«Abrir Google»</b> (el correo ya queda copiado).</li><li>En <b>Usuarios de prueba</b> toca <b>«+ Add users»</b>, pega el correo y toca <b>Guardar</b>.</li><li>Vuelve aquí y toca <b>«Ya lo agregué»</b>.</li></ol>
+      <div class="actions"><button class="btn primary" data-act="usgoo" data-id="${u.id}">${I.cloud}Abrir Google</button><button class="btn" data-act="usok" data-id="${u.id}">${I.check}Ya lo agregué</button><button class="btn" data-act="uslater">Después</button></div></div>`;
+  }
+  h += `<div class="us-h"><b>Correos autorizados</b><span>${US.lista.length} ${US.lista.length === 1 ? 'persona' : 'personas'}</span></div>`;
+  h += US.lista.length ? `<ul class="list">${US.lista.map(u => { const [et, ec] = US_ESTADO[u.estado] || US_ESTADO.pendiente;
+      return `<li class="row"><div class="row-main us-row"><span class="tile" style="--h:${hue(u.nombre)}">${esc((u.nombre || '?').trim().charAt(0).toUpperCase())}</span>
+        <span class="meta"><span class="t">${esc(u.nombre)}</span><span class="s">${esc(u.email)}${u.tel ? ' · ' + esc(u.tel) : ''}</span></span>
+        <span class="us-est ${ec}">${et}</span></div>
+        <button class="icon-btn" data-act="usmas" data-id="${u.id}" aria-label="Opciones de ${esc(u.nombre)}">${I.more}</button></li>`; }).join('')}</ul>`
+    : '<div class="empty"><b>Aún no hay usuarios</b>Ingresa arriba el nombre, teléfono y correo de quien quieras autorizar.</div>';
+  h += `<div class="foot">El dueño del proyecto de Google (tu cuenta) es quien agrega o quita correos en la lista de Google. Para que alguien deje de entrar, suspéndelo aquí y quítalo de esa lista.</div>`;
+  main.innerHTML = h;
+}
+function usFormulario(u) {
+  return new Promise(res => {
+    openSheet(`<h2>Modificar usuario</h2><form id="usEd" class="sheet-form"><div class="sheet-body us-form" style="display:grid">
+      <label><span>Nombre</span><input class="search" id="ueNom" type="text" maxlength="60" required></label>
+      <label><span>Teléfono</span><input class="search" id="ueTel" type="tel" inputmode="tel" maxlength="20"></label>
+      <label><span>Correo de Gmail</span><input class="search" id="ueMail" type="email" inputmode="email" autocapitalize="off" maxlength="80" required></label></div>
+      <div class="sheet-foot"><button type="button" class="btn" data-sheet="cancel">Cancelar</button><button class="btn primary">Guardar</button></div></form>`);
+    sheetResolve = res;
+    $('#ueNom').value = u.nombre; $('#ueTel').value = u.tel || ''; $('#ueMail').value = u.email;
+    $('#usEd').addEventListener('submit', e => { e.preventDefault(); closeSheet({ nombre: $('#ueNom').value.trim(), tel: $('#ueTel').value.trim(), email: $('#ueMail').value.trim().toLowerCase() }); });
+  });
+}
+async function usAccion(act, b) {
+  const u = US.lista.find(x => x.id === b.dataset.id);
+  if (act === 'uslater') { US.paso = null; render(); return; }
+  if (!u) return;
+  if (act === 'usgoo') usGoogle(u);
+  else if (act === 'usok') { u.estado = 'autorizado'; US.paso = null; usGuardar(); render(); toast(`${u.nombre} ya puede entrar con ${u.email}`); }
+  else if (act === 'usmas') {
+    const ops = [{ id: 'mod', label: 'Modificar datos' }, { id: 'cop', label: 'Copiar correo' }, { id: 'copt', label: 'Copiar todos los datos' }];
+    if (u.estado === 'autorizado') ops.push({ id: 'sus', label: 'Suspender (quitarle el acceso)' });
+    else ops.push({ id: 'aut', label: u.estado === 'suspendido' ? 'Reactivar (volver a autorizar)' : 'Terminar de autorizar en Google' });
+    ops.push({ id: 'del', label: 'Eliminar', danger: true });
+    const c = await askOptions(u.nombre, u.email + (u.tel ? ' · ' + u.tel : ''), ops); if (!c) return;
+    if (c === 'mod') {
+      const v = await usFormulario(u); if (!v) return;
+      if (!v.nombre || !usValido(v.email)) { toast('Revisa el nombre y el correo'); return; }
+      if (US.lista.some(x => x.id !== u.id && x.email === v.email)) { toast('Ese correo ya está en la lista'); return; }
+      const cambio = v.email !== u.email; Object.assign(u, v);
+      if (cambio && u.estado !== 'suspendido') { u.estado = 'pendiente'; US.paso = u.id; toast('Correo cambiado: agrega el nuevo en Google (y quita el anterior)'); }
+      usGuardar(); render();
+    } else if (c === 'cop') usCopiar(u.email, 'Correo copiado');
+    else if (c === 'copt') usCopiar(`${u.nombre}${u.tel ? '\nTeléfono: ' + u.tel : ''}\nCorreo: ${u.email}`, 'Datos copiados');
+    else if (c === 'aut') { u.estado = 'pendiente'; US.paso = u.id; usGuardar(); render(); $('#main').scrollTop = 0; }
+    else if (c === 'sus') {
+      if (!(await askConfirm('¿Suspender a ' + u.nombre + '?', 'Para que deje de entrar hay que quitar su correo de la lista de Google. Se abrirá esa página con el correo copiado: búscalo y toca la papelera.', 'Suspender y abrir Google'))) return;
+      u.estado = 'suspendido'; usGuardar(); render(); usGoogle(u, 'quitar');
+    } else if (c === 'del') {
+      if (!(await askConfirm('¿Eliminar a ' + u.nombre + '?', 'Se borra de este registro.' + (u.estado === 'autorizado' ? ' Sigue pudiendo entrar hasta que quites su correo de la lista de Google.' : ''), 'Eliminar'))) return;
+      US.lista = US.lista.filter(x => x.id !== u.id); if (US.paso === u.id) US.paso = null; usGuardar(); render();
+      if (u.estado === 'autorizado' && await askConfirm('¿Quitarlo también de Google?', 'Se abrirá la lista de Google con su correo copiado para que toques la papelera.', 'Abrir Google')) usGoogle(u, 'quitar');
+    }
+  }
+}
+function usNuevo() {
+  const nombre = $('#usNom').value.trim(), tel = $('#usTel').value.trim(), email = $('#usMail').value.trim().toLowerCase();
+  if (!nombre) { toast('Escribe el nombre'); return; }
+  if (!usValido(email)) { toast('Ese correo no parece válido'); return; }
+  if (US.lista.some(x => x.email === email)) { toast('Ese correo ya está en la lista'); return; }
+  const u = { id: uid(), nombre, tel, email, estado: 'pendiente', fecha: Date.now() };
+  US.lista.unshift(u); US.paso = u.id; usGuardar(); render(); $('#main').scrollTop = 0;
+  toast('Guardado. Falta el último paso en Google');
+}
 /* ---------- v28: temas de color, reproductor de YouTube y letra en .txt ---------- */
 const TEMAS = [['', 'Neón azul', '#00d4ff', '#7a5cff'], ['rosa', 'Synthwave rosa', '#ff2bd6', '#7a5cff'], ['verde', 'Verde ácido', '#39ff14', '#00e5ff'],
   ['naranja', 'Volcán naranja', '#ff7a00', '#ff2e63'], ['aurora', 'Aurora boreal', '#00ffc6', '#b14bff']];
@@ -2784,6 +2902,7 @@ function padAtajos(main) {
   const k = (attrs, ic, t, sub, ext) => `${ext ? `<a class="pk ext" href="${attrs}" target="_blank" rel="noopener">` : `<button class="pk" ${attrs}>`}${I[ic]}<span><b>${t}</b><small>${sub}</small></span>${ext ? '</a>' : '</button>'}`;
   const L = [];
   if (S.tab !== 'home') L.push(k('data-tab="home" data-nav-x="1"', 'home', 'Inicio', 'Recientes, descargas y mixes'));
+  if (S.tab !== 'usuarios') L.push(k('data-tab="usuarios"', 'users', 'Autorizar usuarios', 'Quién puede entrar con su correo'));
   if (S.tab !== 'gdrive') L.push(k('data-tab="gdrive"', 'cloud', 'Google Drive', 'Elegir canciones y guardarlas aquí'));
   if (S.tab !== 'dj') L.push(k('data-tab="dj"', 'disc', 'DJ Virtual', 'Mezclas y mix de lo más escuchado'));
   if (n) L.push(k('data-act="hmix"', 'shuffle', 'Mezcla aleatoria', n + ' canciones sin conexión'));
@@ -2810,6 +2929,7 @@ document.addEventListener('click', async e => {
   const act = b.dataset.act, id = b.dataset.id, pos = b.dataset.pos !== undefined ? +b.dataset.pos : undefined;
   const ids = JSON.parse($('#main').dataset.ids || '[]');
   const ctx = S.tab === 'find' && S.find.album ? S.find.album.title : S.tab === 'lists' && playlist(S.listId) ? playlist(S.listId).name : 'Todas las canciones';
+  if (act.indexOf('us') === 0 && ['usgoo', 'usok', 'uslater', 'usmas'].includes(act)) { usAccion(act, b); return; }
   if (act === 'tema') { temaColor(b.dataset.c); render(); toast('Tema: ' + (TEMAS.find(x => x[0] === b.dataset.c) || TEMAS[0])[1]); return; }
   if (act === 'ytpq') { ytpBuscar(b.dataset.q); return; }
   if (act === 'ytph') { const x = YTP.hist[+b.dataset.i]; if (x) ytpTocar(x.id ? 'https://youtu.be/' + x.id + (x.lista ? '?list=' + x.lista : '') : 'https://www.youtube.com/playlist?list=' + x.lista); return; }
@@ -2879,6 +2999,7 @@ document.addEventListener('submit', e => {
   else if (e.target.id === 'ytLink') { e.preventDefault(); const v = $('#ytl').value.trim(); if (v) { $('#ytl').blur(); ytEnlace(v); } }
   else if (e.target.id === 'spLink') { e.preventDefault(); const v = $('#spl').value.trim(); if (v) { $('#spl').blur(); spAbrir(v); } }
   else if (e.target.id === 'sitioForm') { e.preventDefault(); sitioAnadir(); }
+  else if (e.target.id === 'usForm') { e.preventDefault(); usNuevo(); }
   else if (e.target.id === 'ytpForm') { e.preventDefault(); ytpBuscar($('#ytpq').value); }
   else if (e.target.id === 'ytpLink') { e.preventDefault(); const v = $('#ytpl').value.trim(); if (v) ytpTocar(v); }
   else if (e.target.id === 'gdForm') { e.preventDefault(); GD.q = $('#gdq').value.trim(); $('#gdq').blur(); GD.sel.clear(); gdCargar(); }
@@ -3456,7 +3577,7 @@ function gisCargar(fresco) {
   return _gisP;
 }
 const RE_GCID = /^[0-9][0-9a-z_-]*\.apps\.googleusercontent\.com$/i;
-const MSG_TC = 'Google no abrió bien el inicio de sesión. Cierra y abre la app y prueba otra vez; si sigue, revisa que el ID de cliente esté completo (termina en .apps.googleusercontent.com, sin comillas ni espacios) y ten internet sin modo privado. (v28)';
+const MSG_TC = 'Google no abrió bien el inicio de sesión. Cierra y abre la app y prueba otra vez; si sigue, revisa que el ID de cliente esté completo (termina en .apps.googleusercontent.com, sin comillas ni espacios) y ten internet sin modo privado. (v29)';
 // interactivo: el usuario tocó «Entrar». auto: reconexión al abrir la app (nunca saca de la app).
 function gToken(interactivo, auto) {
   return new Promise((res, rej) => {
@@ -3567,7 +3688,7 @@ async function cuentaConfigurar() {
     const v = await pedirId();
     if (v === null) return false;
     const limpio = limpiarId(v);
-    if (limpio && !RE_GCID.test(limpio)) { toast('Ese ID no parece válido. Debe verse así: 123456789012-abc…xyz.apps.googleusercontent.com (leí: «' + limpio.slice(0, 40) + (limpio.length > 40 ? '…' : '') + '»). (v28)'); continue; }
+    if (limpio && !RE_GCID.test(limpio)) { toast('Ese ID no parece válido. Debe verse así: 123456789012-abc…xyz.apps.googleusercontent.com (leí: «' + limpio.slice(0, 40) + (limpio.length > 40 ? '…' : '') + '»). (v29)'); continue; }
     N.clientId = limpio || ID_APP; lsSet('fono.gid', limpio); N.errId = false; N.errCon = '';
     toast(N.clientId ? 'ID de cliente guardado' : 'ID de cliente borrado');
     if (S.tab === 'conn') render(); else abrirMotor();
@@ -3587,7 +3708,7 @@ async function cuentaEntrar(auto, abrirHoja) {
     await gToken(true, auto);
     N.email = await gEmail();
     lsSet('fono.gmail', N.email); lsSet('fono.gses', '1'); N.st = 'on'; N.errId = false; N.errCon = '';
-    if (!auto) toast('Cuenta conectada: ' + N.email + ' (v28)');
+    if (!auto) toast('Cuenta conectada: ' + N.email + ' (v29)');
     sincronizar(auto, abrirHoja);
   } catch (e) {
     N.st = 'off'; N.token = ''; lsSet('fono.gses', '0');
