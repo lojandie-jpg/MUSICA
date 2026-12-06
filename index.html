@@ -945,12 +945,46 @@ html.radio .np .np-sim,html.radio .np .np-lyr-t{touch-action:pan-y}
 /* ===== v31 ===== */
 .ytp-res .ytp-mini{width:96px;height:54px;border-radius:8px}
 html.radio main .ytp-res .tile.ytp-mini{width:120px;height:68px;display:grid}
+/* ===== v33: temas nuevos, modo día en la radio, brújula y lugar ===== */
+html[data-color="esmeralda"][data-color="esmeralda"]{--accent:#00e0a4;--accent2:#00b3ff;--acc-rgb:0,224,164;--acc2-rgb:0,179,255;--accent-ink:#00140e;--glow:0 0 14px rgba(0,224,164,.5)}
+html[data-color="champan"][data-color="champan"]{--accent:#f5c46b;--accent2:#e07a5f;--acc-rgb:245,196,107;--acc2-rgb:224,122,95;--accent-ink:#1a1206;--glow:0 0 14px rgba(245,196,107,.45)}
+html[data-color="rubi"][data-color="rubi"]{--accent:#ff3d6e;--accent2:#ff9a3d;--acc-rgb:255,61,110;--acc2-rgb:255,154,61;--accent-ink:#1a0008;--glow:0 0 14px rgba(255,61,110,.5)}
+html[data-color="lavanda"][data-color="lavanda"]{--accent:#b18cff;--accent2:#5ce1e6;--acc-rgb:177,140,255;--acc2-rgb:92,225,230;--accent-ink:#120a24;--glow:0 0 14px rgba(177,140,255,.5)}
+html[data-color="artico"][data-color="artico"]{--accent:#9fe7ff;--accent2:#e9f6ff;--acc-rgb:159,231,255;--acc2-rgb:233,246,255;--accent-ink:#04202b;--glow:0 0 14px rgba(159,231,255,.45)}
+.modos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tema.modo{flex-direction:row;justify-content:center;padding:10px 6px}
+.si-fila{display:flex;align-items:center;gap:10px}
+.brujula{display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--accent)}
+.brujula svg{width:30px;height:30px;stroke:currentColor;stroke-width:1.4;fill:none}
+.brujula .aguja{transform-origin:12px 12px;transform:rotate(var(--r,0deg));transition:transform .6s}
+.brujula .n{fill:var(--accent);stroke:none}
+.brujula .s{fill:var(--muted);stroke:none;opacity:.6}
+.brujula em{font-style:normal;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--ink)}
+.brujula.quieto .aguja{opacity:.45}
+.side-info .si-lugar{display:block;margin-top:6px;font-size:15px;font-weight:600;letter-spacing:.4px;text-transform:none;color:#eafaff}
+@media (max-height:560px){ .brujula svg{width:22px;height:22px} .side-info .si-lugar{font-size:12.5px;margin-top:3px} }
+/* Modo día en la radio: fondo claro y textos oscuros, con el mismo acento del tema */
+html.radio.dia.dia{--bg:#eef3f9;--surface:#ffffff;--raised:#f2f6fb;--ink:#0c1828;--muted:#566780;--line:#d4deea;color-scheme:light}
+html.radio.dia body{background:#eef3f9}
+html.radio.dia body::before{opacity:.35}
+html.radio.dia .side{background:linear-gradient(180deg,#ffffff,#eaf1f8 70%)!important;border-right-color:var(--line)!important;box-shadow:none!important}
+html.radio.dia .topbar{background:linear-gradient(180deg,#ffffff,rgba(255,255,255,.75))!important;border-bottom-color:var(--line)!important}
+html.radio.dia main .list,html.radio.dia .derecha .mini,html.radio.dia .np-sim,html.radio.dia .dq,html.radio.dia .pk,html.radio.dia .dj-deck,html.radio.dia .dj-mix,
+html.radio.dia .temas,html.radio.dia .fm-card,html.radio.dia .fm-tips div,html.radio.dia .us-form,html.radio.dia .empty,html.radio.dia .search,html.radio.dia .btn:not(.primary){background:#ffffff!important;border-color:var(--line)!important}
+html.radio.dia .np{background:radial-gradient(65% 90% at 22% 50%,rgba(var(--acc-rgb),.18) 0%,rgba(255,255,255,0) 70%),#f4f7fb!important}
+html.radio.dia .np-lyr{background:linear-gradient(180deg,rgba(255,255,255,.97),#f2f6fb)!important}
+html.radio.dia .sheet{background:#ffffff}
+html.radio.dia .brand b,html.radio.dia .shelf-h b,html.radio.dia .pad-h,html.radio.dia .dj-bar > b,html.radio.dia .np-sim h3,html.radio.dia .dq h3,
+html.radio.dia .side-info b,html.radio.dia .side-info .si-lugar,html.radio.dia .np-lyr-h b,html.radio.dia .ytp-vacio b,html.radio.dia .us-h b,html.radio.dia .tb-clock b,
+html.radio.dia .np-lyr-t,html.radio.dia .np-info span,html.radio.dia .np-acts button,html.radio.dia #miniPrev,html.radio.dia #miniNext{color:var(--ink)!important;text-shadow:none!important}
+html.radio.dia .sitem[aria-current="page"],html.radio.dia .titem[aria-current="page"]{color:var(--ink)}
+html.radio.dia .np-info span{background:rgba(var(--acc-rgb),.10)}
 </style>
 </head>
 <body>
 <div id="app">
   <aside class="side" id="side" aria-label="Menú">
-    <div class="brand"><b>FORDMUSIC</b><small>Designed for Ford Ranger</small></div>
+    <div class="brand"><b>FORDMUSIC</b><small>Ford Ranger</small></div>
     <button class="sitem" data-tab="home" data-nav="Inicio" data-ic="home"></button>
     <button class="sitem" data-tab="songs" data-foco="search" data-nav="Buscar" data-ic="search"></button>
     <button class="sitem" data-tab="songs" data-nav="Canciones" data-ic="note"></button>
@@ -961,7 +995,7 @@ html.radio main .ytp-res .tile.ytp-mini{width:120px;height:68px;display:grid}
     <button class="sitem" data-tab="gdrive" data-nav="Google Drive" data-ic="cloud"></button>
     <button class="sitem" data-tab="ytplay" data-nav="Reproductor YouTube" data-ic="yt"></button>
     <button class="sitem" data-tab="usuarios" data-nav="Autorizar usuarios" data-ic="users"></button>
-    <div class="side-info" aria-label="Fecha y hora"><b id="siClock"></b><span id="siDate"></span></div>
+    <div class="side-info" aria-label="Hora, lugar y rumbo"><div class="si-fila"><b id="siClock"></b><span class="brujula quieto" id="siBrujula" aria-label="Rumbo"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5"/><g class="aguja"><path d="M12 3.5 15 12h-6z" class="n"/><path d="M12 20.5 9 12h6z" class="s"/></g></svg><em id="siRumbo">—</em></span></div><span id="siDate"></span><span class="si-lugar" id="siLugar"></span></div>
   </aside>
   <aside class="derecha" id="derecha" aria-label="Reproductor"></aside>
   <div class="topbar" id="topbar">
@@ -1320,7 +1354,7 @@ function render() {
           </button></li>`; }).join('')}</ul>`
       : `<div class="empty"><b>Sin playlists</b>Crea una con «Nueva» y añade las canciones que quieras, en el orden que quieras.</div>`);
   }
-  selPintar();
+  selPintar(); organizarBoton();
   if (S.tab === 'conn' && !main.querySelector('.temas')) main.insertAdjacentHTML('afterbegin', temasHTML() + `<div class="actions" style="margin:-4px 0 16px"><button class="btn" data-tab="usuarios">${I.users}Autorizar usuarios (${US.lista.length})</button></div>`);
   if (ES_RADIO) padAtajos(main);
   pintaConnDot();
@@ -1931,7 +1965,7 @@ function renderFind(head, main) {
 /* ---------- conectar: tu correo para sincronizar + compartir y recibir canciones ---------- */
 function renderConn(head, main) {
   head.innerHTML = `<div class="head-row"><h1>Conectar</h1><span style="flex:1"></span>${pillCuenta()}${pillMotor()}</div>`;
-  let h = '<div class="head2"><span class="meta"><span class="t" style="font-size:17px">Tu correo (Gmail)</span><span class="s">Copia tu música entre teléfono, radio y computadora con tu cuenta · versión 32</span></span></div>';
+  let h = '<div class="head2"><span class="meta"><span class="t" style="font-size:17px">Tu correo (Gmail)</span><span class="s">Copia tu música entre teléfono, radio y computadora con tu cuenta · versión 33</span></span></div>';
   if (N.busy) h += `<div class="empty" style="margin-top:8px"><b>${esc(N.nota || 'Conectando con Google…')}</b>La sincronización va en marcha; al terminar verás aquí el resultado.</div>`;
   else if (N.token) h += `<div class="empty" style="margin-top:8px"><b style="overflow-wrap:anywhere">${esc(N.email || 'Cuenta de Google')}</b>Conectada. Tus canciones se copian a tu Google Drive y llegan solas a cualquier dispositivo donde inicies sesión con la misma cuenta.</div>
     <div class="actions" style="margin-top:10px"><button class="btn primary" data-tab="gdrive">${I.cloud}Importar música de mi Drive</button><button class="btn" data-act="connsync">Sincronizar ahora</button>
@@ -2307,7 +2341,7 @@ function renderHome(head, main) {
     S.playlists.map(p => mix('hopen', `data-kind="pl" data-id="${p.id}"`, p.name, p.trackIds.filter(id => S.tracks.has(id)).length + ' canciones', I.list, hue(p.name))).join('') +
     S.carpetas.map(c => mix('hopen', `data-kind="carp" data-id="${c.id}"`, c.name, 'Carpeta', I.folder, hue(c.name))).join('')
   }</div>`);
-  h += `<div class="foot">FordMusic · Designed for Ford Ranger</div>`;
+  h += `<div class="foot">FordMusic · Ford Ranger</div>`;
   main.innerHTML = h;
 }
 function homeAccion(act, b) {
@@ -2341,6 +2375,159 @@ async function ponerImagen() {
   inp.click();
 }
 let miniToque = 0;
+/* ---------- v33: carátulas en segundo plano, organizar canciones, lugar/temperatura/brújula, temas y día/noche ---------- */
+
+/* Carátulas: se buscan (catálogo de iTunes, o miniatura de YouTube) y se guardan dentro de la canción
+   para verlas también sin conexión. De paso se anota el género y el álbum. */
+async function aDataURL(url) {
+  const r = await fetch(url); if (!r.ok) throw new Error('img');
+  const b = await r.blob(); if (!/^image\//.test(b.type) || b.size < 1500) throw new Error('img');
+  return await new Promise((ok, mal) => { const f = new FileReader(); f.onload = () => ok(f.result); f.onerror = mal; f.readAsDataURL(b); });
+}
+async function itunesBuscar(t) {
+  const term = [t.artist, t.title].filter(Boolean).join(' ').replace(/\(.*?\)|\[.*?\]|official|video|audio|lyrics?|letra/gi, ' ').replace(/\s+/g, ' ').trim();
+  if (!term) return null;
+  const r = await fetch('https://itunes.apple.com/search?' + new URLSearchParams({ term, entity: 'song', limit: '3', country: 'EC' })); if (!r.ok) throw new Error('itunes');
+  const res = ((await r.json()).results || []); return res[0] || null;
+}
+async function caratulaDe(t, forzar) {
+  let cambio = false;
+  const yt = /^desc:yt-([\w-]{11})$/.exec(t.file || '');
+  let it = null;
+  if (forzar || !t.genero || !(t.cover || '').startsWith('data:')) { try { it = await itunesBuscar(t); } catch (e) {} }
+  if (it) {
+    if (!t.genero && it.primaryGenreName) { t.genero = it.primaryGenreName; cambio = true; }
+    if (!t.album && it.collectionName) { t.album = it.collectionName; cambio = true; }
+  } else if (!t.genero) { t.generoNo = Date.now(); cambio = true; }
+  if (!(t.cover || '').startsWith('data:')) {
+    const urls = [];
+    if (t.cover && /^https?:/.test(t.cover)) urls.push(t.cover);
+    if (it && it.artworkUrl100) urls.push(it.artworkUrl100.replace('100x100bb', '400x400bb'));
+    if (yt) urls.push('https://i.ytimg.com/vi/' + yt[1] + '/hqdefault.jpg', 'https://i.ytimg.com/vi/' + yt[1] + '/mqdefault.jpg');
+    for (const u of urls) { try { t.cover = await aDataURL(u); delete t.caraNo; cambio = true; break; } catch (e) {} }
+    if (!(t.cover || '').startsWith('data:')) { t.caraNo = Date.now(); cambio = true; }
+  }
+  if (cambio && S.tracks.has(t.id)) await dbPut('tracks', t).catch(() => {});
+  return cambio;
+}
+let caraOcupado = false;
+async function caratulasAuto() {
+  if (caraOcupado || navigator.onLine === false) return; caraOcupado = true;
+  try {
+    const sem = Date.now() - 7 * 864e5; let hechos = 0;
+    for (const t of [...S.tracks.values()]) {
+      if (navigator.onLine === false) break;
+      const falta = !(t.cover || '').startsWith('data:') && !(t.caraNo > sem);
+      const faltaG = !t.genero && !(t.generoNo > sem);
+      if (!falta && !faltaG) continue;
+      try { if (await caratulaDe(t)) hechos++; } catch (e) {}
+      if (t.id === P.cur) updateNow();
+      if (hechos && hechos % 5 === 0 && (S.tab === 'songs' || S.tab === 'home')) render();
+      await new Promise(r => setTimeout(r, 2500));
+    }
+    if (hechos && (S.tab === 'songs' || S.tab === 'home')) render();
+  } finally { caraOcupado = false; }
+}
+setTimeout(caratulasAuto, 8000);
+window.addEventListener('online', () => setTimeout(caratulasAuto, 5000));
+setInterval(caratulasAuto, 10 * 60000);
+
+/* Organizar las canciones sueltas (sin carpeta): por artista, género, álbum o eligiendo. */
+function artistaPrincipal(a) { return String(a || '').split(/\s*(?:,|&|\bfeat\.?|\bft\.?|\bx\b|\by\b)\s*/i)[0].trim(); }
+async function organizar() {
+  const sueltas = sortedTracks().filter(t => !t.carpeta);
+  if (!sueltas.length) { toast('No hay canciones sueltas: ya están todas en carpetas'); return; }
+  const o = await askOptions('Organizar ' + sueltas.length + ' canciones sueltas', 'Se crean carpetas y se mueven las canciones. Puedes deshacerlo con «Sacar todo a la biblioteca» en cada carpeta.',
+    [{ id: 'artista', label: '🎤 Por artista' }, { id: 'genero', label: '🎸 Por género' }, { id: 'album', label: '💿 Por álbum' }, { id: 'yo', label: '☑ Elegir yo cuáles mover' }]);
+  if (!o) return;
+  if (o === 'yo') { S.carpeta = null; SEL.on = true; SEL.ids.clear(); render(); toast('Marca las canciones y toca «Mover»'); return; }
+  if (o === 'genero') {
+    const sin = sueltas.filter(t => !t.genero);
+    if (sin.length && navigator.onLine !== false) {
+      for (let i = 0; i < sin.length; i++) { toast(`Buscando géneros ${i + 1} de ${sin.length}…`, true); try { await caratulaDe(sin[i]); } catch (e) {} }
+    }
+  }
+  const clave = t => o === 'artista' ? artistaPrincipal(t.artist) : o === 'genero' ? (t.genero || '') : (t.album || '');
+  const grupos = new Map();
+  sueltas.forEach(t => { const k = clave(t) || ''; if (!grupos.has(k)) grupos.set(k, []); grupos.get(k).push(t); });
+  const otros = o === 'artista' ? 'Varios artistas' : o === 'genero' ? 'Otros géneros' : 'Otros álbumes';
+  const plan = new Map();
+  grupos.forEach((ts, k) => { const n = k && (ts.length > 1 || o === 'genero') ? k : otros; if (!plan.has(n)) plan.set(n, []); plan.get(n).push(...ts); });
+  const resumen = [...plan.entries()].sort((a, b) => b[1].length - a[1].length).map(([n, ts]) => n + ' (' + ts.length + ')');
+  if (!(await askConfirm('¿Crear ' + plan.size + (plan.size === 1 ? ' carpeta?' : ' carpetas?'), resumen.slice(0, 12).join(' · ') + (resumen.length > 12 ? ' · y ' + (resumen.length - 12) + ' más' : ''), 'Organizar'))) return;
+  for (const [n, ts] of plan) { const c = await asegurarCarpeta(n.slice(0, 60)); for (const t of ts) { t.carpeta = c; await dbPut('tracks', t); } }
+  toast(sueltas.length + ' canciones organizadas en ' + plan.size + ' carpetas'); $('#header').innerHTML = ''; render();
+}
+function organizarBoton() {
+  if (S.tab !== 'songs' || S.carpeta || SEL.on) return;
+  const fila = $('#header .head-row'); if (!fila || fila.querySelector('[data-act="organizar"]')) return;
+  if (![...S.tracks.values()].some(t => !t.carpeta)) return;
+  fila.insertAdjacentHTML('beforeend', `<button class="btn" data-act="organizar" aria-label="Organizar las canciones sueltas">${I.folder}Organizar</button>`);
+}
+
+/* Lugar, temperatura y brújula (rumbo del auto) bajo la hora, con el GPS del equipo. El lugar se calcula sin
+   internet con una lista de ciudades; la temperatura es la del clima de la zona (la del sensor del auto no
+   está al alcance de las apps). */
+const CIUDADES = [['Loja', -3.9931, -79.2042], ['Catamayo', -3.9833, -79.35], ['Malacatos', -4.22, -79.26], ['Vilcabamba', -4.26, -79.22], ['Saraguro', -3.62, -79.24],
+  ['Gonzanamá', -4.23, -79.43], ['Cariamanga', -4.33, -79.55], ['Catacocha', -4.06, -79.64], ['Celica', -4.10, -79.95], ['Alamor', -4.02, -80.02], ['Macará', -4.38, -79.95],
+  ['Zamora', -4.0692, -78.9567], ['Yantzaza', -3.83, -78.76], ['Gualaquiza', -3.40, -78.57], ['Zaruma', -3.69, -79.61], ['Piñas', -3.68, -79.68], ['Pasaje', -3.33, -79.81],
+  ['Machala', -3.2581, -79.9554], ['Santa Rosa', -3.45, -79.96], ['Arenillas', -3.55, -80.06], ['Huaquillas', -3.4762, -80.2308], ['Cuenca', -2.9001, -79.0059],
+  ['Azogues', -2.7397, -78.8486], ['Macas', -2.3087, -78.1114], ['Guayaquil', -2.1894, -79.8891], ['Milagro', -2.1347, -79.5872], ['Babahoyo', -1.8022, -79.5344],
+  ['Quevedo', -1.0286, -79.4635], ['Santa Elena', -2.2262, -80.8583], ['Salinas', -2.2145, -80.952], ['Portoviejo', -1.0546, -80.4545], ['Manta', -0.9677, -80.7089],
+  ['Riobamba', -1.6636, -78.6546], ['Ambato', -1.2491, -78.6168], ['Latacunga', -0.9352, -78.6155], ['Puyo', -1.4836, -77.9875], ['Tena', -0.9938, -77.8129],
+  ['Santo Domingo', -0.253, -79.1754], ['Quito', -0.1807, -78.4678], ['Ibarra', 0.3517, -78.1223], ['Tulcán', 0.8118, -77.7178], ['Esmeraldas', 0.9682, -79.6517],
+  ['Nueva Loja', 0.0847, -76.8828], ['Tumbes', -3.5669, -80.4515], ['Sullana', -4.9039, -80.6853], ['Piura', -5.1945, -80.6328], ['Chiclayo', -6.7714, -79.8409],
+  ['Trujillo', -8.112, -79.0288], ['Lima', -12.0464, -77.0428], ['Bogotá', 4.711, -74.0721], ['Cali', 3.4516, -76.532], ['Pasto', 1.2136, -77.2811]];
+function distKm(a, b, c, d) { const r = Math.PI / 180, x = (d - b) * r * Math.cos((a + c) / 2 * r), y = (c - a) * r; return Math.sqrt(x * x + y * y) * 6371; }
+function lugarDe(lat, lon) {
+  let m = null, md = 1e9; CIUDADES.forEach(([n, a, b]) => { const dd = distKm(lat, lon, a, b); if (dd < md) { md = dd; m = n; } });
+  if (md < 20) return m; if (md < 70) return 'Cerca de ' + m; return lat.toFixed(2) + ', ' + lon.toFixed(2);
+}
+const RUMBOS = ['Norte', 'Noreste', 'Este', 'Sureste', 'Sur', 'Suroeste', 'Oeste', 'Noroeste'];
+const GPS = { pos: null, prev: null, rumbo: null, temp: (() => { try { return JSON.parse(localStorage.getItem('fono.temp2') || 'null'); } catch (e) { return null; } })() };
+function gpsPinta() {
+  const el = $('#siLugar'); if (!el) return;
+  const lugar = GPS.pos ? lugarDe(GPS.pos.lat, GPS.pos.lon) : (localStorage.getItem('fono.lugar') || '');
+  const t = GPS.temp && Date.now() - GPS.temp.t < 3 * 3600e3 ? Math.round(GPS.temp.c) + '°C' : '';
+  el.textContent = [lugar, t].filter(Boolean).join(' · ') || 'Buscando ubicación…';
+  const b = $('#siBrujula');
+  if (b) { const r = GPS.rumbo; b.style.setProperty('--r', (r == null ? 0 : r) + 'deg'); b.classList.toggle('quieto', r == null);
+    $('#siRumbo').textContent = r == null ? '—' : RUMBOS[Math.round(r / 45) % 8]; }
+}
+async function gpsTemp(force) {
+  if (!GPS.pos || navigator.onLine === false) return;
+  if (!force && GPS.temp && Date.now() - GPS.temp.t < 20 * 60e3) return;
+  try {
+    const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${GPS.pos.lat.toFixed(2)}&longitude=${GPS.pos.lon.toFixed(2)}&current=temperature_2m`);
+    const j = await r.json(); if (j.current) { GPS.temp = { c: j.current.temperature_2m, t: Date.now() }; localStorage.setItem('fono.temp2', JSON.stringify(GPS.temp)); gpsPinta(); }
+  } catch (e) {}
+}
+function rumboEntre(a, b) { const r = Math.PI / 180, y = Math.sin((b.lon - a.lon) * r) * Math.cos(b.lat * r),
+  x = Math.cos(a.lat * r) * Math.sin(b.lat * r) - Math.sin(a.lat * r) * Math.cos(b.lat * r) * Math.cos((b.lon - a.lon) * r); return (Math.atan2(y, x) / r + 360) % 360; }
+function gpsIniciar() {
+  if (!ES_RADIO || !navigator.geolocation) return;
+  navigator.geolocation.watchPosition(p => {
+    const c = p.coords, nuevo = { lat: c.latitude, lon: c.longitude };
+    if (c.heading != null && !isNaN(c.heading) && (c.speed || 0) > 1.5) GPS.rumbo = c.heading;
+    else if (GPS.prev && distKm(GPS.prev.lat, GPS.prev.lon, nuevo.lat, nuevo.lon) > 0.03) GPS.rumbo = rumboEntre(GPS.prev, nuevo);
+    if (!GPS.prev || distKm(GPS.prev.lat, GPS.prev.lon, nuevo.lat, nuevo.lon) > 0.03) GPS.prev = nuevo;
+    GPS.pos = nuevo; localStorage.setItem('fono.lugar', lugarDe(nuevo.lat, nuevo.lon)); gpsPinta(); gpsTemp();
+  }, () => gpsPinta(), { enableHighAccuracy: true, maximumAge: 5000, timeout: 30000 });
+  setInterval(() => gpsTemp(), 5 * 60e3);
+  gpsPinta();
+}
+
+/* Temas nuevos y modo día / noche (manual o automático por la hora). */
+setTimeout(() => { TEMAS.push(['esmeralda', 'Esmeralda', '#00e0a4', '#00b3ff'], ['champan', 'Champán', '#f5c46b', '#e07a5f'], ['rubi', 'Rubí', '#ff3d6e', '#ff9a3d'],
+  ['lavanda', 'Lavanda', '#b18cff', '#5ce1e6'], ['artico', 'Ártico', '#9fe7ff', '#e9f6ff']); gpsIniciar(); }, 0);
+function modoRadio() {
+  if (!ES_RADIO) return;
+  const m = lsGet('fono.tema', 'auto'), h = new Date().getHours() + new Date().getMinutes() / 60;
+  const dia = m === 'light' || (m === 'auto' && h >= 6.5 && h < 18.5);
+  document.documentElement.classList.toggle('dia', dia);
+}
+function modoPoner(m) { lsSet('fono.tema', m); temaAplicar(); modoRadio(); render(); toast(m === 'auto' ? 'Día y noche automático (por la hora)' : m === 'light' ? 'Modo día' : 'Modo noche'); }
+modoRadio(); setInterval(modoRadio, 60e3);
 /* ---------- v31: carpetas con todas sus opciones, búsqueda de YouTube dentro de la app, radio de fábrica ---------- */
 
 /* Opciones de una carpeta (mantener pulsada, o ⋯ dentro de la carpeta). */
@@ -2811,7 +2998,9 @@ function temaColor(c) {
 }
 function temasHTML() {
   const act = lsGet('fono.color', '');
-  return `<div class="temas"><div class="temas-h"><b>Tema de color</b><span>Solo cambia los colores, no las funciones</span></div>
+  const md = lsGet('fono.tema', 'auto');
+  return `<div class="temas"><div class="temas-h"><b>Día / noche</b></div><div class="modos">${[['auto', '🌗 Automático'], ['light', '☀ Día'], ['dark', '🌙 Noche']].map(([m, l]) => `<button class="tema modo${md === m ? ' on' : ''}" data-act="modo" data-m="${m}" aria-pressed="${md === m}">${l}</button>`).join('')}</div>
+    <div class="temas-h" style="margin-top:14px"><b>Tema de color</b><span>Solo cambia los colores, no las funciones</span></div>
     <div class="temas-g">${TEMAS.map(([id, n, a, b]) => `<button class="tema${act === id ? ' on' : ''}" data-act="tema" data-c="${id}" aria-pressed="${act === id}">
       <span class="tema-m" style="background:linear-gradient(135deg,${a},${b});box-shadow:0 0 14px ${a}88"></span><span>${n}</span></button>`).join('')}</div></div>`;
 }
@@ -3343,6 +3532,8 @@ document.addEventListener('click', async e => {
   if (act === 'selop') { selAccion(b.dataset.op); return; }
   if (act.indexOf('qq') === 0) { colaAccion(act, b); return; }
   if (act.indexOf('us') === 0 && ['usgoo', 'usok', 'uslater', 'usmas'].includes(act)) { usAccion(act, b); return; }
+  if (act === 'organizar') { organizar(); return; }
+  if (act === 'modo') { modoPoner(b.dataset.m); return; }
   if (act === 'tema') { temaColor(b.dataset.c); render(); toast('Tema: ' + (TEMAS.find(x => x[0] === b.dataset.c) || TEMAS[0])[1]); return; }
   if (act === 'ytpq') { ytpBuscarDentro(b.dataset.q); return; }
   if (act === 'ytpres') { const x = YTP.res[+b.dataset.i]; if (x) { YTP.saltos = 0; ytpTocar('https://youtu.be/' + x.id); } return; }
@@ -4002,7 +4193,7 @@ function gisCargar(fresco) {
   return _gisP;
 }
 const RE_GCID = /^[0-9][0-9a-z_-]*\.apps\.googleusercontent\.com$/i;
-const MSG_TC = 'Google no abrió bien el inicio de sesión. Cierra y abre la app y prueba otra vez; si sigue, revisa que el ID de cliente esté completo (termina en .apps.googleusercontent.com, sin comillas ni espacios) y ten internet sin modo privado. (v32)';
+const MSG_TC = 'Google no abrió bien el inicio de sesión. Cierra y abre la app y prueba otra vez; si sigue, revisa que el ID de cliente esté completo (termina en .apps.googleusercontent.com, sin comillas ni espacios) y ten internet sin modo privado. (v33)';
 // interactivo: el usuario tocó «Entrar». auto: reconexión al abrir la app (nunca saca de la app).
 function gToken(interactivo, auto) {
   return new Promise((res, rej) => {
@@ -4113,7 +4304,7 @@ async function cuentaConfigurar() {
     const v = await pedirId();
     if (v === null) return false;
     const limpio = limpiarId(v);
-    if (limpio && !RE_GCID.test(limpio)) { toast('Ese ID no parece válido. Debe verse así: 123456789012-abc…xyz.apps.googleusercontent.com (leí: «' + limpio.slice(0, 40) + (limpio.length > 40 ? '…' : '') + '»). (v32)'); continue; }
+    if (limpio && !RE_GCID.test(limpio)) { toast('Ese ID no parece válido. Debe verse así: 123456789012-abc…xyz.apps.googleusercontent.com (leí: «' + limpio.slice(0, 40) + (limpio.length > 40 ? '…' : '') + '»). (v33)'); continue; }
     N.clientId = limpio || ID_APP; lsSet('fono.gid', limpio); N.errId = false; N.errCon = '';
     toast(N.clientId ? 'ID de cliente guardado' : 'ID de cliente borrado');
     if (S.tab === 'conn') render(); else abrirMotor();
@@ -4133,7 +4324,7 @@ async function cuentaEntrar(auto, abrirHoja) {
     await gToken(true, auto);
     N.email = await gEmail();
     lsSet('fono.gmail', N.email); lsSet('fono.gses', '1'); N.st = 'on'; N.errId = false; N.errCon = '';
-    if (!auto) toast('Cuenta conectada: ' + N.email + ' (v32)');
+    if (!auto) toast('Cuenta conectada: ' + N.email + ' (v33)');
     sincronizar(auto, abrirHoja);
   } catch (e) {
     N.st = 'off'; N.token = ''; lsSet('fono.gses', '0');
