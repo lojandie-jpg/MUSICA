@@ -1006,27 +1006,29 @@ html.claro .row.cur .t,html.claro .kara p.on{text-shadow:none!important}
 html.claro .s,html.claro .sub,html.claro .foot{color:#3f5068}
 html.radio.claro .sitem,html.radio.claro .titem{color:#33445c}
 html.radio.claro .side-info span,html.radio.claro .brujula em{color:#33445c}
-/* ===== v35: brújula grande y legible ===== */
-.side-info .brujula,html.radio .side-info .brujula{display:flex!important;flex-direction:row;align-items:center;gap:7px;color:var(--ink);margin:0}
-.side-info .brujula svg{width:50px;height:50px;fill:none;stroke:none;filter:drop-shadow(0 1px 3px rgba(0,0,0,.5))}
-.side-info .brujula .disco{fill:#070b12;stroke:#ffffff;stroke-width:2.2}
-.side-info .brujula .marcas{stroke:#c9d4e2;stroke-width:2.4;stroke-linecap:round}
-.side-info .brujula .marca-n{stroke:#ff4b3e;stroke-width:3;stroke-linecap:round}
-.side-info .brujula .aguja{transform-origin:24px 24px;transform:rotate(var(--r,0deg));transition:transform .6s}
-.side-info .brujula .n{fill:#ff3b30;stroke:#ffffff;stroke-width:1.4;stroke-linejoin:round}
-.side-info .brujula .s{fill:#e9eef5;stroke:#070b12;stroke-width:1;opacity:1}
-.side-info .brujula .eje{fill:#ffffff;stroke:#070b12;stroke-width:1}
-.side-info .brujula.quieto .aguja{opacity:.6}
+/* ===== v36: brújula moderna con los colores del tema ===== */
+.side-info .brujula,html.radio .side-info .brujula{display:flex!important;flex-direction:row;align-items:center;gap:8px;color:var(--ink);margin:0}
+.side-info .brujula svg{width:50px;height:50px;fill:none;stroke:none;overflow:visible}
+.side-info .brujula .bj-a{stop-color:var(--accent)}
+.side-info .brujula .bj-b{stop-color:var(--accent2,var(--accent))}
+.side-info .brujula .fondo{fill:rgba(var(--acc-rgb),.08)}
+.side-info .brujula .aro{stroke:url(#bjG);stroke-width:1.6;filter:drop-shadow(0 0 3px rgba(var(--acc-rgb),.55))}
+.side-info .brujula .escala{stroke:var(--ink);stroke-width:1.4;stroke-dasharray:.6 3.1;stroke-linecap:round;opacity:.38}
+.side-info .brujula .norte{fill:var(--accent2,var(--accent))}
+.side-info .brujula .aguja{transform-origin:24px 24px;transform:rotate(var(--r,0deg));transition:transform .8s cubic-bezier(.3,.7,.2,1)}
+.side-info .brujula .flecha{fill:url(#bjG);filter:drop-shadow(0 0 4px rgba(var(--acc-rgb),.75))}
+.side-info .brujula .centro{fill:var(--bg,#05070c)}
+.side-info .brujula.quieto .aguja{opacity:.4}
+.side-info .brujula.quieto .aro{filter:none;opacity:.6}
 .side-info .brujula em{display:flex;flex-direction:column;line-height:1.05;font-style:normal;text-transform:none;letter-spacing:0}
-.side-info .brujula em b{font-size:20px;font-weight:800;color:var(--ink);letter-spacing:.5px}
-.side-info .brujula em small{font-size:13px;font-weight:700;color:var(--ink);opacity:.85}
-html.dia .side-info .brujula .disco,html.claro .side-info .brujula .disco{fill:#ffffff;stroke:#0c1828}
-html.dia .side-info .brujula .marcas,html.claro .side-info .brujula .marcas{stroke:#44546a}
-html.dia .side-info .brujula .s,html.claro .side-info .brujula .s{fill:#2b3646;stroke:#ffffff}
-html.dia .side-info .brujula .eje,html.claro .side-info .brujula .eje{fill:#0c1828;stroke:#ffffff}
-html.dia .side-info .brujula svg,html.claro .side-info .brujula svg{filter:drop-shadow(0 1px 2px rgba(0,0,0,.25))}
-html.radio.claro .side-info .brujula em b,html.radio.claro .side-info .brujula em small,html.radio.dia .side-info .brujula em b,html.radio.dia .side-info .brujula em small{color:#0c1828}
-@media (max-height:560px){ .side-info .brujula svg{width:40px;height:40px} .side-info .brujula em b{font-size:16px} .side-info .brujula em small{font-size:11.5px} }
+.side-info .brujula em b{font-size:19px;font-weight:700;color:var(--ink);letter-spacing:1px}
+.side-info .brujula em small{font-size:12.5px;font-weight:600;color:var(--accent);letter-spacing:.5px;font-variant-numeric:tabular-nums}
+html.claro .side-info .brujula .fondo,html.dia .side-info .brujula .fondo{fill:rgba(var(--acc-rgb),.07)}
+html.claro .side-info .brujula .aro,html.dia .side-info .brujula .aro{filter:none;stroke-width:1.8}
+html.claro .side-info .brujula .flecha,html.dia .side-info .brujula .flecha{filter:drop-shadow(0 1px 2px rgba(var(--acc-rgb),.45))}
+html.claro .side-info .brujula .centro,html.dia .side-info .brujula .centro{fill:#ffffff}
+html.radio.claro .side-info .brujula em b,html.radio.dia .side-info .brujula em b{color:#0c1828}
+@media (max-height:560px){ .side-info .brujula svg{width:40px;height:40px} .side-info .brujula em b{font-size:16px} .side-info .brujula em small{font-size:11px} }
 </style>
 </head>
 <body>
@@ -1043,7 +1045,7 @@ html.radio.claro .side-info .brujula em b,html.radio.claro .side-info .brujula e
     <button class="sitem" data-tab="gdrive" data-nav="Google Drive" data-ic="cloud"></button>
     <button class="sitem" data-tab="ytplay" data-nav="Reproductor YouTube" data-ic="yt"></button>
     <button class="sitem" data-tab="usuarios" data-nav="Autorizar usuarios" data-ic="users"></button>
-    <div class="side-info" aria-label="Hora, lugar y rumbo"><div class="si-fila"><b id="siClock"></b><span class="brujula quieto" id="siBrujula" aria-label="Rumbo"><svg viewBox="0 0 48 48"><circle class="disco" cx="24" cy="24" r="22"/><path class="marcas" d="M24 3.5v5M24 39.5v5M3.5 24h5M39.5 24h5"/><path class="marca-n" d="M24 3.5v5"/><g class="aguja"><path d="M24 7.5 31 25H17z" class="n"/><path d="M24 40.5 17 25h14z" class="s"/><circle cx="24" cy="25" r="3" class="eje"/></g></svg><em id="siRumbo"><b>—</b><small>sin GPS</small></em></span></div><span id="siDate"></span><span class="si-lugar" id="siLugar"></span></div>
+    <div class="side-info" aria-label="Hora, lugar y rumbo"><div class="si-fila"><b id="siClock"></b><span class="brujula quieto" id="siBrujula" aria-label="Rumbo"><svg viewBox="0 0 48 48"><defs><linearGradient id="bjG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" class="bj-a"/><stop offset="1" class="bj-b"/></linearGradient></defs><circle class="fondo" cx="24" cy="24" r="22"/><circle class="aro" cx="24" cy="24" r="22"/><circle class="escala" cx="24" cy="24" r="18"/><circle class="norte" cx="24" cy="4.6" r="1.9"/><g class="aguja"><path class="flecha" d="M24 9.5 32.5 34 24 29.2 15.5 34Z"/><circle class="centro" cx="24" cy="26.2" r="1.6"/></g></svg><em id="siRumbo"><b>—</b><small>sin GPS</small></em></span></div><span id="siDate"></span><span class="si-lugar" id="siLugar"></span></div>
   </aside>
   <aside class="derecha" id="derecha" aria-label="Reproductor"></aside>
   <div class="topbar" id="topbar">
@@ -2013,7 +2015,7 @@ function renderFind(head, main) {
 /* ---------- conectar: tu correo para sincronizar + compartir y recibir canciones ---------- */
 function renderConn(head, main) {
   head.innerHTML = `<div class="head-row"><h1>Conectar</h1><span style="flex:1"></span>${pillCuenta()}${pillMotor()}</div>`;
-  let h = '<div class="head2"><span class="meta"><span class="t" style="font-size:17px">Tu correo (Gmail)</span><span class="s">Copia tu música entre teléfono, radio y computadora con tu cuenta · versión 35</span></span></div>';
+  let h = '<div class="head2"><span class="meta"><span class="t" style="font-size:17px">Tu correo (Gmail)</span><span class="s">Copia tu música entre teléfono, radio y computadora con tu cuenta · versión 36</span></span></div>';
   if (N.busy) h += `<div class="empty" style="margin-top:8px"><b>${esc(N.nota || 'Conectando con Google…')}</b>La sincronización va en marcha; al terminar verás aquí el resultado.</div>`;
   else if (N.token) h += `<div class="empty" style="margin-top:8px"><b style="overflow-wrap:anywhere">${esc(N.email || 'Cuenta de Google')}</b>Conectada. Tus canciones se copian a tu Google Drive y llegan solas a cualquier dispositivo donde inicies sesión con la misma cuenta.</div>
     <div class="actions" style="margin-top:10px"><button class="btn primary" data-tab="gdrive">${I.cloud}Importar música de mi Drive</button><button class="btn" data-act="connsync">Sincronizar ahora</button>
@@ -2506,7 +2508,7 @@ function selResumen() {
   return [a ? a + (a === 1 ? ' canción' : ' canciones') : '', b ? b + (b === 1 ? ' carpeta' : ' carpetas') : ''].filter(Boolean).join(' + ') || '0 elegidas';
 }
 
-/* DJ: mix mágico de ~1 minuto (v35). Para cada canción se busca el CORO: la parte que más se repite
+/* DJ: mix mágico de ~1 minuto (v36). Para cada canción se busca el CORO: la parte que más se repite
    (misma armonía/notas varias veces en la canción) y que suena con más fuerza. Las canciones entran
    y salen con un fundido largo y suave (curva de igual potencia), el bajo de la que entra se suma a la
    mitad del cruce y la que sale se apaga cerrando los agudos, como en una mezcla de DJ. */
@@ -4616,7 +4618,7 @@ function gisCargar(fresco) {
   return _gisP;
 }
 const RE_GCID = /^[0-9][0-9a-z_-]*\.apps\.googleusercontent\.com$/i;
-const MSG_TC = 'Google no abrió bien el inicio de sesión. Cierra y abre la app y prueba otra vez; si sigue, revisa que el ID de cliente esté completo (termina en .apps.googleusercontent.com, sin comillas ni espacios) y ten internet sin modo privado. (v35)';
+const MSG_TC = 'Google no abrió bien el inicio de sesión. Cierra y abre la app y prueba otra vez; si sigue, revisa que el ID de cliente esté completo (termina en .apps.googleusercontent.com, sin comillas ni espacios) y ten internet sin modo privado. (v36)';
 // interactivo: el usuario tocó «Entrar». auto: reconexión al abrir la app (nunca saca de la app).
 function gToken(interactivo, auto) {
   return new Promise((res, rej) => {
@@ -4727,7 +4729,7 @@ async function cuentaConfigurar() {
     const v = await pedirId();
     if (v === null) return false;
     const limpio = limpiarId(v);
-    if (limpio && !RE_GCID.test(limpio)) { toast('Ese ID no parece válido. Debe verse así: 123456789012-abc…xyz.apps.googleusercontent.com (leí: «' + limpio.slice(0, 40) + (limpio.length > 40 ? '…' : '') + '»). (v35)'); continue; }
+    if (limpio && !RE_GCID.test(limpio)) { toast('Ese ID no parece válido. Debe verse así: 123456789012-abc…xyz.apps.googleusercontent.com (leí: «' + limpio.slice(0, 40) + (limpio.length > 40 ? '…' : '') + '»). (v36)'); continue; }
     N.clientId = limpio || ID_APP; lsSet('fono.gid', limpio); N.errId = false; N.errCon = '';
     toast(N.clientId ? 'ID de cliente guardado' : 'ID de cliente borrado');
     if (S.tab === 'conn') render(); else abrirMotor();
@@ -4747,7 +4749,7 @@ async function cuentaEntrar(auto, abrirHoja) {
     await gToken(true, auto);
     N.email = await gEmail();
     lsSet('fono.gmail', N.email); lsSet('fono.gses', '1'); N.st = 'on'; N.errId = false; N.errCon = '';
-    if (!auto) toast('Cuenta conectada: ' + N.email + ' (v35)');
+    if (!auto) toast('Cuenta conectada: ' + N.email + ' (v36)');
     sincronizar(auto, abrirHoja);
   } catch (e) {
     N.st = 'off'; N.token = ''; lsSet('fono.gses', '0');
