@@ -979,6 +979,33 @@ html.radio.dia .side-info b,html.radio.dia .side-info .si-lugar,html.radio.dia .
 html.radio.dia .np-lyr-t,html.radio.dia .np-info span,html.radio.dia .np-acts button,html.radio.dia #miniPrev,html.radio.dia #miniNext{color:var(--ink)!important;text-shadow:none!important}
 html.radio.dia .sitem[aria-current="page"],html.radio.dia .titem[aria-current="page"]{color:var(--ink)}
 html.radio.dia .np-info span{background:rgba(var(--acc-rgb),.10)}
+/* ===== v34 ===== */
+#main .row{touch-action:pan-y;transition:transform .15s}
+html.radio .head-row{flex-wrap:wrap;row-gap:8px}
+html.radio .head-row h1{min-width:max-content}
+#main .row,#main .row-main,.card,.sitem,.titem{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+#main .row.sw-der{background:linear-gradient(90deg,rgba(255,77,110,.35),transparent 70%)}
+#main .row.sw-izq{background:linear-gradient(270deg,rgba(var(--acc-rgb),.3),transparent 70%)}
+.dj-mix.magico{border-color:var(--accent);background:linear-gradient(135deg,rgba(var(--acc-rgb),.22),rgba(var(--acc2-rgb),.16));box-shadow:var(--glow)}
+.dj-now.magia{align-items:center}
+.dj-now.magia .btn{margin-left:auto;height:34px}
+/* Modo claro: acentos oscuros para que se lean sobre fondo blanco (mismos tonos de cada tema) */
+html.claro.claro{--accent:#0068b8;--acc-rgb:0,104,184;--accent-ink:#ffffff;--muted:#4a5b72}
+html.claro[data-color="rosa"][data-color="rosa"]{--accent:#b0127f;--acc-rgb:176,18,127;--accent-ink:#fff}
+html.claro[data-color="verde"][data-color="verde"]{--accent:#1d7d08;--acc-rgb:29,125,8;--accent-ink:#fff}
+html.claro[data-color="naranja"][data-color="naranja"]{--accent:#b84f00;--acc-rgb:184,79,0;--accent-ink:#fff}
+html.claro[data-color="aurora"][data-color="aurora"]{--accent:#007a63;--acc-rgb:0,122,99;--accent-ink:#fff}
+html.claro[data-color="esmeralda"][data-color="esmeralda"]{--accent:#00744f;--acc-rgb:0,116,79;--accent-ink:#fff}
+html.claro[data-color="champan"][data-color="champan"]{--accent:#8a5a00;--acc-rgb:138,90,0;--accent-ink:#fff}
+html.claro[data-color="rubi"][data-color="rubi"]{--accent:#b3103a;--acc-rgb:179,16,58;--accent-ink:#fff}
+html.claro[data-color="lavanda"][data-color="lavanda"]{--accent:#5a32c4;--acc-rgb:90,50,196;--accent-ink:#fff}
+html.claro[data-color="artico"][data-color="artico"]{--accent:#00658a;--acc-rgb:0,101,138;--accent-ink:#fff}
+html.claro{--glow:0 2px 8px rgba(var(--acc-rgb),.25)}
+html.claro .t,html.claro .s,html.claro .sub{text-shadow:none!important}
+html.claro .row.cur .t,html.claro .kara p.on{text-shadow:none!important}
+html.claro .s,html.claro .sub,html.claro .foot{color:#3f5068}
+html.radio.claro .sitem,html.radio.claro .titem{color:#33445c}
+html.radio.claro .side-info span,html.radio.claro .brujula em{color:#33445c}
 </style>
 </head>
 <body>
@@ -1965,7 +1992,7 @@ function renderFind(head, main) {
 /* ---------- conectar: tu correo para sincronizar + compartir y recibir canciones ---------- */
 function renderConn(head, main) {
   head.innerHTML = `<div class="head-row"><h1>Conectar</h1><span style="flex:1"></span>${pillCuenta()}${pillMotor()}</div>`;
-  let h = '<div class="head2"><span class="meta"><span class="t" style="font-size:17px">Tu correo (Gmail)</span><span class="s">Copia tu música entre teléfono, radio y computadora con tu cuenta · versión 33</span></span></div>';
+  let h = '<div class="head2"><span class="meta"><span class="t" style="font-size:17px">Tu correo (Gmail)</span><span class="s">Copia tu música entre teléfono, radio y computadora con tu cuenta · versión 34</span></span></div>';
   if (N.busy) h += `<div class="empty" style="margin-top:8px"><b>${esc(N.nota || 'Conectando con Google…')}</b>La sincronización va en marcha; al terminar verás aquí el resultado.</div>`;
   else if (N.token) h += `<div class="empty" style="margin-top:8px"><b style="overflow-wrap:anywhere">${esc(N.email || 'Cuenta de Google')}</b>Conectada. Tus canciones se copian a tu Google Drive y llegan solas a cualquier dispositivo donde inicies sesión con la misma cuenta.</div>
     <div class="actions" style="margin-top:10px"><button class="btn primary" data-tab="gdrive">${I.cloud}Importar música de mi Drive</button><button class="btn" data-act="connsync">Sincronizar ahora</button>
@@ -2375,6 +2402,160 @@ async function ponerImagen() {
   inp.click();
 }
 let miniToque = 0;
+/* ---------- v34: día legible, menú de carpeta sin el de Android, deslizar, ordenar/deshacer, carpetas al DJ y mix mágico ---------- */
+
+/* Modo claro (día en la radio, o tema claro en el iPhone): acentos más oscuros para que el texto se lea. */
+function claroActualizar() {
+  const h = document.documentElement, t = lsGet('fono.tema', 'auto');
+  const claro = ES_RADIO ? h.classList.contains('dia') : (t === 'light' || (t === 'auto' && !matchMedia('(prefers-color-scheme: dark)').matches));
+  h.classList.toggle('claro', claro);
+}
+setTimeout(claroActualizar, 0); setInterval(claroActualizar, 60e3);
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => setTimeout(claroActualizar, 50)); } catch (e) {}
+
+/* Android abre su propio menú (copiar, seleccionar…) al mantener pulsado: se bloquea en canciones y carpetas,
+   y en carpetas ese mismo gesto abre las opciones de la app. */
+document.addEventListener('contextmenu', e => {
+  const c = e.target.closest('[data-act="opencarpeta"][data-id]');
+  if (c) { e.preventDefault(); if (!SEL.on) carpetaMenuUnico(c.dataset.id); return; }
+  if (e.target.closest('.row-main, .row, .card, .sitem, .titem')) e.preventDefault();
+});
+
+/* Un solo menú de carpeta aunque el gesto lo pidan a la vez el temporizador y el menú contextual. */
+let carpUlt = 0;
+function carpetaMenuUnico(id) {
+  if (Date.now() - carpUlt < 1500 || !$('#backdrop').hidden) return;
+  carpUlt = Date.now(); SEL.saltarCarp = true; carpetaOpciones(id);
+}
+
+/* Deslizar una canción o carpeta: a la derecha = eliminar; a la izquierda = sus opciones. */
+const SW = { x: 0, y: 0, el: null, fila: null, activo: false, saltar: false, menuAbierto: false };
+document.addEventListener('pointerdown', e => {
+  const el = e.target.closest('#main .row-main[data-act="play"][data-id], #main [data-act="opencarpeta"][data-id]');
+  if (!el || SEL.on) { SW.el = null; return; }
+  SW.el = el; SW.fila = el.closest('.row'); SW.x = e.clientX; SW.y = e.clientY; SW.activo = false;
+});
+document.addEventListener('pointermove', e => {
+  if (!SW.el) return; const dx = e.clientX - SW.x, dy = e.clientY - SW.y;
+  if (!SW.activo) { if (Math.abs(dx) > 18 && Math.abs(dx) > Math.abs(dy) * 1.6) { SW.activo = true; clearTimeout(SEL.largo); } else if (Math.abs(dy) > 14) { SW.el = null; return; } else return; }
+  SW.fila.style.transform = `translateX(${Math.max(-140, Math.min(140, dx * 0.7))}px)`;
+  SW.fila.classList.toggle('sw-der', dx > 0); SW.fila.classList.toggle('sw-izq', dx < 0);
+});
+async function swFin(e) {
+  if (!SW.el) return; const el = SW.el, fila = SW.fila, dx = (e.clientX || SW.x) - SW.x, activo = SW.activo; SW.el = null;
+  if (!activo) return;
+  fila.style.transform = ''; fila.classList.remove('sw-der', 'sw-izq'); SW.saltar = true; setTimeout(() => { SW.saltar = false; }, 400);
+  if (Math.abs(dx) < 90) return;
+  const id = el.dataset.id, carp = el.dataset.act === 'opencarpeta';
+  if (dx > 0) {   // derecha: eliminar
+    if (carp) { if (id === '__fav') return; const c = carpeta(id); if (c && await askConfirm('¿Eliminar la carpeta «' + c.name + '»?', 'Las canciones no se pierden: vuelven a la biblioteca sin carpeta.', 'Eliminar')) { await carpetaBorrar(c, false); $('#header').innerHTML = ''; render(); } }
+    else { const t = S.tracks.get(id); if (t && await askConfirm('¿Borrar «' + t.title + '»?', 'Se borra del equipo y de todas las playlists.', 'Borrar')) { await removeTrack(id); render(); toast('Canción borrada'); } }
+  } else {        // izquierda: opciones
+    if (carp) carpetaOpciones(id); else trackMenu(id, el.dataset.pos !== undefined ? +el.dataset.pos : undefined);
+  }
+}
+document.addEventListener('pointerup', swFin);
+document.addEventListener('pointercancel', e => { if (SW.fila) { SW.fila.style.transform = ''; SW.fila.classList.remove('sw-der', 'sw-izq'); } SW.el = null; });
+
+/* Ordenar: carpetas vacías y deshacer el último orden. */
+async function vaciasBorrar() {
+  const vacias = S.carpetas.filter(c => ![...S.tracks.values()].some(t => t.carpeta === c.id));
+  if (!vacias.length) { toast('No hay carpetas vacías'); return; }
+  if (!(await askConfirm('¿Eliminar ' + vacias.length + (vacias.length === 1 ? ' carpeta vacía?' : ' carpetas vacías?'), vacias.map(c => c.name).slice(0, 15).join(' · '), 'Eliminar'))) return;
+  for (const c of vacias) await carpetaBorrar(c, false);
+  toast(vacias.length + (vacias.length === 1 ? ' carpeta eliminada' : ' carpetas eliminadas')); $('#header').innerHTML = ''; render();
+}
+async function deshacerOrden() {
+  let d; try { d = JSON.parse(lsGet('fono.deshacer', 'null')); } catch (e) { d = null; }
+  if (!d || !d.movs || !d.movs.length) { toast('No hay ningún orden que deshacer'); return; }
+  if (!(await askConfirm('¿Deshacer el último orden?', d.movs.length + ' canciones vuelven a donde estaban y se quitan las carpetas que se crearon.', 'Deshacer'))) return;
+  for (const [id, antes] of d.movs) { const t = S.tracks.get(id); if (t) { t.carpeta = antes && carpeta(antes) ? antes : ''; await dbPut('tracks', t); } }
+  for (const cid of d.nuevas || []) { const c = carpeta(cid); if (c && ![...S.tracks.values()].some(t => t.carpeta === cid)) await carpetaBorrar(c, false); }
+  lsSet('fono.deshacer', ''); toast('Orden deshecho'); $('#header').innerHTML = ''; render();
+}
+
+/* Selección: también carpetas enteras. */
+function selCanciones() {
+  const ids = new Set(SEL.ids);
+  SEL.carps.forEach(cid => S.tracks.forEach(t => { if (cid === '__fav' ? t.fav : t.carpeta === cid) ids.add(t.id); }));
+  return [...ids].map(id => S.tracks.get(id)).filter(Boolean);
+}
+function selResumen() {
+  const a = SEL.ids.size, b = SEL.carps.size;
+  return [a ? a + (a === 1 ? ' canción' : ' canciones') : '', b ? b + (b === 1 ? ' carpeta' : ' carpetas') : ''].filter(Boolean).join(' + ') || '0 elegidas';
+}
+
+/* DJ: mix mágico de ~1 minuto con lo más «sonado» de cada canción (la parte con más energía, casi siempre el coro). */
+const MM = { on: false, lista: [], idx: 0, seg: 10, estado: '', audio: null, url: null, t1: null, iv: null };
+async function ganchoDe(t, seg) {
+  if (typeof t.gancho === 'number') return t.gancho;
+  let ini = Math.max(0, (t.dur || 180) * 0.35);
+  try {
+    const buf = await dbGet('blobs', t.id);
+    const ctx = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 2, 8000);
+    const ab = await ctx.decodeAudioData(buf.slice(0));
+    const d = ab.getChannelData(0), sr = ab.sampleRate, win = Math.round(sr / 2), n = Math.floor(d.length / win);
+    const e = new Float32Array(n);
+    for (let i = 0; i < n; i++) { let s = 0; for (let j = i * win, f = j + win; j < f; j += 4) s += d[j] * d[j]; e[i] = s; }
+    const w = Math.max(2, Math.round(seg * 2)), desde = Math.floor(n * 0.12), hasta = Math.max(desde + 1, Math.floor(n * 0.88) - w);
+    let suma = 0, mejor = -1, pos = desde;
+    for (let i = desde; i < desde + w && i < n; i++) suma += e[i];
+    for (let i = desde; i < hasta; i++) { if (suma > mejor) { mejor = suma; pos = i; } suma += (e[i + w] || 0) - e[i]; }
+    ini = pos / 2;
+  } catch (er) {}
+  t.gancho = ini; dbPut('tracks', t).catch(() => {});
+  return ini;
+}
+function mixEstadoHTML() {
+  if (!MM.on) return '';
+  const a = MM.lista[MM.idx];
+  return `<div class="dj-now magia">✨<span><b>${a ? 'Mix mágico · ' + (MM.idx + 1) + ' de ' + MM.lista.length : 'Mix mágico'}</b><small>${esc(a ? a.t.title + (a.t.artist ? ' — ' + a.t.artist : '') : MM.estado)}</small></span>
+    <button class="btn" data-act="djparar">${I.x}Parar</button></div>`;
+}
+function mixRefrescar() { if (S.tab === 'dj') { const sc = $('#main').scrollTop; render(); $('#main').scrollTop = sc; } }
+function mixParar(silencio) {
+  const era = MM.on; MM.on = false; clearTimeout(MM.t1); clearInterval(MM.iv);
+  if (MM.audio) { MM.audio.pause(); MM.audio.removeAttribute('src'); }
+  if (MM.url) { URL.revokeObjectURL(MM.url); MM.url = null; }
+  if (era && !silencio) toast('Mix mágico detenido'); mixRefrescar();
+}
+function mixFundido(a, hasta, ms, fin) {
+  clearInterval(MM.iv); const desde = a.volume, pasos = Math.max(1, Math.round(ms / 50)); let k = 0;
+  MM.iv = setInterval(() => { k++; a.volume = Math.max(0, Math.min(1, desde + (hasta - desde) * k / pasos)); if (k >= pasos) { clearInterval(MM.iv); if (fin) fin(); } }, 50);
+}
+async function mixSiguiente() {
+  if (!MM.on) return;
+  if (MM.idx >= MM.lista.length) { mixParar(true); toast('✨ Fin del mix mágico'); return; }
+  const { t, ini } = MM.lista[MM.idx];
+  const buf = await dbGet('blobs', t.id); if (!MM.on) return;
+  if (!buf) { MM.idx++; return mixSiguiente(); }
+  if (MM.url) URL.revokeObjectURL(MM.url);
+  MM.url = URL.createObjectURL(new Blob([buf], { type: t.type || 'audio/mpeg' }));
+  const a = MM.audio || (MM.audio = new Audio());
+  a.src = MM.url; a.volume = 0;
+  await new Promise(r => { a.onloadedmetadata = r; setTimeout(r, 3000); });
+  try { a.currentTime = Math.min(ini, Math.max(0, (a.duration || 9999) - MM.seg - 1)); } catch (e) {}
+  try { await a.play(); } catch (e) {}
+  mixFundido(a, 1, 700); mixRefrescar();
+  if ('mediaSession' in navigator && window.MediaMetadata) try { navigator.mediaSession.metadata = new MediaMetadata({ title: t.title, artist: 'Mix mágico · ' + (t.artist || '') }); } catch (e) {}
+  MM.t1 = setTimeout(() => mixFundido(a, 0, 900, () => { MM.idx++; mixSiguiente(); }), Math.max(2000, (MM.seg - 0.9) * 1000));
+}
+async function mixMagico() {
+  let ids = [...DJ.sel]; if (ids.length < 2) ids = djTop(); if (ids.length < 2) ids = [...S.tracks.keys()];
+  ids = barajar(ids).slice(0, 8);
+  if (!ids.length) { toast('No hay canciones para el mix'); return; }
+  mixParar(true); if (P.cur && !audio.paused) audio.pause(); if (radioOn()) radioApagar();
+  MM.on = true; MM.lista = []; MM.idx = 0; MM.seg = Math.max(6, Math.min(15, Math.round(60 / ids.length)));
+  for (let i = 0; i < ids.length; i++) {
+    const t = S.tracks.get(ids[i]); if (!t) continue;
+    MM.estado = `Buscando lo mejor de cada canción (${i + 1} de ${ids.length})…`; mixRefrescar();
+    const ini = await ganchoDe(t, MM.seg); if (!MM.on) return;
+    MM.lista.push({ t, ini });
+  }
+  toast(`✨ Mix mágico: ${MM.lista.length} canciones · ${MM.seg} s de cada una`);
+  mixSiguiente();
+}
+audio.addEventListener('play', () => { if (MM.on) mixParar(true); });
 /* ---------- v33: carátulas en segundo plano, organizar canciones, lugar/temperatura/brújula, temas y día/noche ---------- */
 
 /* Carátulas: se buscan (catálogo de iTunes, o miniatura de YouTube) y se guardan dentro de la canción
@@ -2436,10 +2617,12 @@ setInterval(caratulasAuto, 10 * 60000);
 function artistaPrincipal(a) { return String(a || '').split(/\s*(?:,|&|\bfeat\.?|\bft\.?|\bx\b|\by\b)\s*/i)[0].trim(); }
 async function organizar() {
   const sueltas = sortedTracks().filter(t => !t.carpeta);
-  if (!sueltas.length) { toast('No hay canciones sueltas: ya están todas en carpetas'); return; }
   const o = await askOptions('Organizar ' + sueltas.length + ' canciones sueltas', 'Se crean carpetas y se mueven las canciones. Puedes deshacerlo con «Sacar todo a la biblioteca» en cada carpeta.',
-    [{ id: 'artista', label: '🎤 Por artista' }, { id: 'genero', label: '🎸 Por género' }, { id: 'album', label: '💿 Por álbum' }, { id: 'yo', label: '☑ Elegir yo cuáles mover' }]);
+    [{ id: 'artista', label: '🎤 Por artista' }, { id: 'genero', label: '🎸 Por género' }, { id: 'album', label: '💿 Por álbum' }, { id: 'yo', label: '☑ Elegir yo cuáles mover' }, { id: 'vacias', label: '🗑 Eliminar carpetas vacías' }, { id: 'deshacer', label: '↩ Deshacer el último orden' }]);
   if (!o) return;
+  if (o === 'vacias') { await vaciasBorrar(); return; }
+  if (o === 'deshacer') { await deshacerOrden(); return; }
+  if (!sueltas.length) { toast('No hay canciones sueltas: ya están todas en carpetas'); return; }
   if (o === 'yo') { S.carpeta = null; SEL.on = true; SEL.ids.clear(); render(); toast('Marca las canciones y toca «Mover»'); return; }
   if (o === 'genero') {
     const sin = sueltas.filter(t => !t.genero);
@@ -2455,14 +2638,15 @@ async function organizar() {
   grupos.forEach((ts, k) => { const n = k && (ts.length > 1 || o === 'genero') ? k : otros; if (!plan.has(n)) plan.set(n, []); plan.get(n).push(...ts); });
   const resumen = [...plan.entries()].sort((a, b) => b[1].length - a[1].length).map(([n, ts]) => n + ' (' + ts.length + ')');
   if (!(await askConfirm('¿Crear ' + plan.size + (plan.size === 1 ? ' carpeta?' : ' carpetas?'), resumen.slice(0, 12).join(' · ') + (resumen.length > 12 ? ' · y ' + (resumen.length - 12) + ' más' : ''), 'Organizar'))) return;
-  for (const [n, ts] of plan) { const c = await asegurarCarpeta(n.slice(0, 60)); for (const t of ts) { t.carpeta = c; await dbPut('tracks', t); } }
+  const antes = new Set(S.carpetas.map(c => c.id)), movs = [];
+  for (const [n, ts] of plan) { const c = await asegurarCarpeta(n.slice(0, 60)); for (const t of ts) { movs.push([t.id, t.carpeta || '']); t.carpeta = c; await dbPut('tracks', t); } }
+  lsSet('fono.deshacer', JSON.stringify({ movs, nuevas: S.carpetas.filter(c => !antes.has(c.id)).map(c => c.id), fecha: Date.now() }));
   toast(sueltas.length + ' canciones organizadas en ' + plan.size + ' carpetas'); $('#header').innerHTML = ''; render();
 }
 function organizarBoton() {
   if (S.tab !== 'songs' || S.carpeta || SEL.on) return;
   const fila = $('#header .head-row'); if (!fila || fila.querySelector('[data-act="organizar"]')) return;
-  if (![...S.tracks.values()].some(t => !t.carpeta)) return;
-  fila.insertAdjacentHTML('beforeend', `<button class="btn" data-act="organizar" aria-label="Organizar las canciones sueltas">${I.folder}Organizar</button>`);
+  fila.insertAdjacentHTML('beforeend', `<button class="btn" data-act="organizar" aria-label="Ordenar canciones y carpetas">${I.folder}Ordenar</button>`);
 }
 
 /* Lugar, temperatura y brújula (rumbo del auto) bajo la hora, con el GPS del equipo. El lugar se calcula sin
@@ -2525,8 +2709,9 @@ function modoRadio() {
   const m = lsGet('fono.tema', 'auto'), h = new Date().getHours() + new Date().getMinutes() / 60;
   const dia = m === 'light' || (m === 'auto' && h >= 6.5 && h < 18.5);
   document.documentElement.classList.toggle('dia', dia);
+  if (typeof claroActualizar === 'function') claroActualizar();
 }
-function modoPoner(m) { lsSet('fono.tema', m); temaAplicar(); modoRadio(); render(); toast(m === 'auto' ? 'Día y noche automático (por la hora)' : m === 'light' ? 'Modo día' : 'Modo noche'); }
+function modoPoner(m) { lsSet('fono.tema', m); temaAplicar(); modoRadio(); claroActualizar(); render(); toast(m === 'auto' ? 'Día y noche automático (por la hora)' : m === 'light' ? 'Modo día' : 'Modo noche'); }
 modoRadio(); setInterval(modoRadio, 60e3);
 /* ---------- v31: carpetas con todas sus opciones, búsqueda de YouTube dentro de la app, radio de fábrica ---------- */
 
@@ -2565,7 +2750,7 @@ async function carpetaBorrar(c, conCanciones) {
 // Mantener pulsada una carpeta abre sus opciones
 document.addEventListener('pointerdown', e => {
   const b = e.target.closest('[data-act="opencarpeta"][data-id]'); if (!b) return;
-  const x = e.clientX, y = e.clientY; let t = setTimeout(() => { t = null; SEL.saltarCarp = true; if (navigator.vibrate) try { navigator.vibrate(30); } catch (er) {} carpetaOpciones(b.dataset.id); }, 600);
+  const x = e.clientX, y = e.clientY; let t = setTimeout(() => { t = null; SEL.saltarCarp = true; carpetaMenuUnico(b.dataset.id); }, 600);
   const fin = ev => { if (ev.type !== 'pointermove' || Math.abs(ev.clientX - x) + Math.abs(ev.clientY - y) > 12) { if (t) clearTimeout(t); quitar(); } };
   const quitar = () => { ['pointermove', 'pointerup', 'pointercancel'].forEach(n => document.removeEventListener(n, fin)); };
   ['pointermove', 'pointerup', 'pointercancel'].forEach(n => document.addEventListener(n, fin));
@@ -2753,8 +2938,8 @@ function colaAccion(act, b) {
 }
 
 /* Selección múltiple en Canciones, carpetas, Favoritas y playlists. */
-const SEL = { on: false, ids: new Set(), largo: null, saltar: false };
-function selSalir() { SEL.on = false; SEL.ids.clear(); render(); }
+const SEL = { on: false, ids: new Set(), carps: new Set(), largo: null, saltar: false };
+function selSalir() { SEL.on = false; SEL.ids.clear(); SEL.carps.clear(); render(); }
 function selPintar() {
   const main = $('#main'), head = $('#header');
   const lista = S.tab === 'songs' || (S.tab === 'lists' && S.listId && playlist(S.listId));
@@ -2768,16 +2953,23 @@ function selPintar() {
     let c = bt.querySelector('.dj-check'); if (!c) { bt.insertAdjacentHTML('afterbegin', '<span class="dj-check"></span>'); c = bt.querySelector('.dj-check'); }
     c.innerHTML = on ? I.check : '';
   });
+  main.querySelectorAll('[data-act="opencarpeta"][data-id]').forEach(bt => {
+    const on = SEL.carps.has(bt.dataset.id); bt.closest('.row').classList.toggle('sel', on);
+    let c = bt.querySelector('.dj-check'); if (!c) { bt.insertAdjacentHTML('afterbegin', '<span class="dj-check"></span>'); c = bt.querySelector('.dj-check'); }
+    c.innerHTML = on ? I.check : '';
+  });
   const enPl = S.tab === 'lists' && S.listId;
-  const barra = `<div class="selbar" id="selbar"><b>${SEL.ids.size} elegidas</b>
+  const barra = `<div class="selbar" id="selbar"><b>${selResumen()}</b>
     <button class="btn" data-act="selop" data-op="todas">Todas</button>
-    <button class="btn" data-act="selop" data-op="fav"${SEL.ids.size ? '' : ' disabled'}>${I.heart}Favoritas</button>
-    <button class="btn" data-act="selop" data-op="pl"${SEL.ids.size ? '' : ' disabled'}>${I.list}Playlist</button>
-    <button class="btn" data-act="selop" data-op="mover"${SEL.ids.size ? '' : ' disabled'}>${I.folder}Mover</button>
-    <button class="btn" data-act="selop" data-op="copiar"${SEL.ids.size ? '' : ' disabled'}>${I.plus}Copiar</button>
-    <button class="btn" data-act="selop" data-op="enviar"${SEL.ids.size ? '' : ' disabled'}>${I.share}Enviar</button>
-    ${enPl ? `<button class="btn" data-act="selop" data-op="quitar"${SEL.ids.size ? '' : ' disabled'}>Quitar de la lista</button>` : ''}
-    <button class="btn danger" data-act="selop" data-op="borrar"${SEL.ids.size ? '' : ' disabled'}>${I.trash}Borrar</button>
+    <button class="btn" data-act="selop" data-op="fav"${SEL.ids.size || SEL.carps.size ? '' : ' disabled'}>${I.heart}Favoritas</button>
+    <button class="btn" data-act="selop" data-op="pl"${SEL.ids.size || SEL.carps.size ? '' : ' disabled'}>${I.list}Playlist</button>
+    <button class="btn" data-act="selop" data-op="mover"${SEL.ids.size || SEL.carps.size ? '' : ' disabled'}>${I.folder}Mover</button>
+    <button class="btn" data-act="selop" data-op="copiar"${SEL.ids.size || SEL.carps.size ? '' : ' disabled'}>${I.plus}Copiar</button>
+    <button class="btn" data-act="selop" data-op="enviar"${SEL.ids.size || SEL.carps.size ? '' : ' disabled'}>${I.share}Enviar</button>
+    ${enPl ? `<button class="btn" data-act="selop" data-op="quitar"${SEL.ids.size || SEL.carps.size ? '' : ' disabled'}>Quitar de la lista</button>` : ''}
+    <button class="btn" data-act="selop" data-op="dj"${SEL.ids.size || SEL.carps.size ? '' : ' disabled'}>${I.disc}Al DJ</button>
+    ${SEL.carps.size ? `<button class="btn" data-act="selop" data-op="vaciar">Sacar a la biblioteca</button><button class="btn danger" data-act="selop" data-op="delcarp">Eliminar carpetas</button>` : ''}
+    <button class="btn danger" data-act="selop" data-op="borrar"${SEL.ids.size || SEL.carps.size ? '' : ' disabled'}>${I.trash}Borrar</button>
     <button class="icon-btn" data-act="selop" data-op="salir" aria-label="Terminar la selección">${I.x}</button></div>`;
   const vieja = $('#selbar'); if (vieja) vieja.outerHTML = barra; else main.insertAdjacentHTML('afterbegin', barra);
 }
@@ -2791,7 +2983,14 @@ async function selAccion(op) {
   if (op === 'salir') { selSalir(); return; }
   const visibles = JSON.parse($('#main').dataset.ids || '[]');
   if (op === 'todas') { const todas = visibles.every(id => SEL.ids.has(id)); visibles.forEach(id => todas ? SEL.ids.delete(id) : SEL.ids.add(id)); selPintar(); return; }
-  const ts = [...SEL.ids].map(id => S.tracks.get(id)).filter(Boolean); if (!ts.length) return;
+  if (op === 'vaciar' || op === 'delcarp') {
+    const cs = [...SEL.carps].map(carpeta).filter(Boolean); if (!cs.length) return;
+    if (op === 'delcarp' && !(await askConfirm('¿Eliminar ' + cs.length + (cs.length === 1 ? ' carpeta?' : ' carpetas?'), cs.map(c => c.name).join(' · ') + '. Las canciones vuelven a la biblioteca sin carpeta.', 'Eliminar'))) return;
+    for (const c of cs) { if (op === 'delcarp') await carpetaBorrar(c, false); else for (const t of sortedTracks().filter(x => x.carpeta === c.id)) { t.carpeta = ''; await dbPut('tracks', t); } }
+    toast(op === 'delcarp' ? 'Carpetas eliminadas' : 'Canciones en la biblioteca'); SEL.ids.clear(); SEL.carps.clear(); SEL.on = false; $('#header').innerHTML = ''; render(); return;
+  }
+  const ts = selCanciones(); if (!ts.length) { toast('No hay canciones en lo elegido'); return; }
+  if (op === 'dj') { DJ.sel = new Set(ts.map(t => t.id)); SEL.ids.clear(); SEL.carps.clear(); SEL.on = false; S.tab = 'dj'; S.foco = ''; $('#header').innerHTML = ''; render(); toast(ts.length + ' canciones listas en el DJ: toca «Mezclar» o «Mix mágico»'); return; }
   const n = ts.length + (ts.length === 1 ? ' canción' : ' canciones');
   if (op === 'fav') { const poner = !ts.every(t => t.fav); for (const t of ts) { t.fav = poner ? 1 : 0; await dbPut('tracks', t); } toast(poner ? n + ' en Favoritas' : n + ' quitadas de Favoritas'); }
   else if (op === 'pl') {
@@ -2820,9 +3019,11 @@ async function selAccion(op) {
   } else if (op === 'quitar') { const p = playlist(S.listId); if (!p) return; p.trackIds = p.trackIds.filter(id => !SEL.ids.has(id)); await dbPut('playlists', p); toast(n + ' quitadas de «' + p.name + '»'); }
   else if (op === 'borrar') {
     if (!(await askConfirm('¿Borrar ' + n + '?', 'Se borran del equipo y de todas las playlists. Tus archivos originales no se tocan.', 'Borrar'))) return;
-    for (const t of ts) await removeTrack(t.id); toast(n + ' borradas');
+    for (const t of ts) await removeTrack(t.id);
+    for (const cid of SEL.carps) { const c = carpeta(cid); if (c) await carpetaBorrar(c, false); }
+    toast(n + ' borradas');
   }
-  SEL.ids.clear(); SEL.on = false; $('#header').innerHTML = ''; render();
+  SEL.ids.clear(); SEL.carps.clear(); SEL.on = false; $('#header').innerHTML = ''; render();
 }
 // Mantener pulsada una canción también empieza la selección
 document.addEventListener('pointerdown', e => {
@@ -3416,10 +3617,11 @@ function renderDJ(head, main) {
   const nombres = ids => ids.slice(0, 3).map(id => S.tracks.get(id).title).join(' · ');
   let h = `<div class="dj-deck">
     <div class="dj-disc${enDJ && !audio.paused ? ' gira' : ''}" aria-hidden="true"><span>${cur ? esc(cur.title) : 'DJ'}</span></div>
-    <div class="dj-mixes">
+    <div class="dj-mixes">${mixEstadoHTML()}
       ${enDJ ? `<div class="dj-now">${I.wave}<span><b>Sonando: ${esc(P.ctx.replace('DJ · ', ''))}</b><small>${cur ? esc(cur.title + (cur.artist ? ' — ' + cur.artist : '')) : ''}</small></span></div>` : ''}
       <button class="dj-mix" data-act="djtop"${top.length ? '' : ' disabled'}><b>Mix de tus más escuchadas</b><small>${top.length ? top.length + ' canciones · ' + esc(nombres(top)) : 'Escucha música y el DJ lo arma solo'}</small></button>
       <button class="dj-mix" data-act="djfav"${favs.length ? '' : ' disabled'}><b>Mix de favoritas</b><small>${favs.length} canciones con ♥</small></button>
+      <button class="dj-mix magico" data-act="djmagia"${todas.length ? '' : ' disabled'}><b>✨ Mix mágico · 1 minuto</b><small>${DJ.sel.size > 1 ? 'Lo mejor de tus ' + DJ.sel.size + ' elegidas' : 'Lo mejor de tus más escuchadas'}, una tras otra</small></button>
       <button class="dj-mix" data-act="djall"${todas.length ? '' : ' disabled'}><b>Mix sorpresa</b><small>${todas.length} canciones al azar</small></button>
     </div></div>`;
   const lista = DJ.filtro === 'fav' ? todas.filter(t => t.fav) : todas;
@@ -3439,6 +3641,8 @@ function renderDJ(head, main) {
 }
 function djAccion(act, b) {
   const sc = $('#main').scrollTop, todas = sortedTracks();
+  if (act === 'djmagia') { mixMagico(); return; }
+  if (act === 'djparar') { mixParar(); return; }
   if (act === 'djtop') djTocar(djTop(), 'Más escuchadas');
   else if (act === 'djfav') djTocar(todas.filter(t => t.fav).map(t => t.id), 'Favoritas');
   else if (act === 'djall') djTocar(todas.map(t => t.id), 'Sorpresa');
@@ -3525,10 +3729,12 @@ document.addEventListener('click', async e => {
   const act = b.dataset.act, id = b.dataset.id, pos = b.dataset.pos !== undefined ? +b.dataset.pos : undefined;
   const ids = JSON.parse($('#main').dataset.ids || '[]');
   const ctx = S.tab === 'find' && S.find.album ? S.find.album.title : S.tab === 'lists' && playlist(S.listId) ? playlist(S.listId).name : 'Todas las canciones';
+  if (SW.saltar) { SW.saltar = false; return; }
   if (SEL.saltar) { SEL.saltar = false; if (act === 'play') return; }
+  if (SEL.on && act === 'opencarpeta' && id) { if (SEL.carps.has(id)) SEL.carps.delete(id); else SEL.carps.add(id); selPintar(); return; }
   if (SEL.saltarCarp) { SEL.saltarCarp = false; if (act === 'opencarpeta') return; }
   if (SEL.on && (act === 'play' || act === 'more') && id && S.tracks.has(id)) { if (SEL.ids.has(id)) SEL.ids.delete(id); else SEL.ids.add(id); selPintar(); return; }
-  if (act === 'selmodo') { SEL.on = !SEL.on; SEL.ids.clear(); render(); return; }
+  if (act === 'selmodo') { SEL.on = !SEL.on; SEL.ids.clear(); SEL.carps.clear(); render(); return; }
   if (act === 'selop') { selAccion(b.dataset.op); return; }
   if (act.indexOf('qq') === 0) { colaAccion(act, b); return; }
   if (act.indexOf('us') === 0 && ['usgoo', 'usok', 'uslater', 'usmas'].includes(act)) { usAccion(act, b); return; }
@@ -4193,7 +4399,7 @@ function gisCargar(fresco) {
   return _gisP;
 }
 const RE_GCID = /^[0-9][0-9a-z_-]*\.apps\.googleusercontent\.com$/i;
-const MSG_TC = 'Google no abrió bien el inicio de sesión. Cierra y abre la app y prueba otra vez; si sigue, revisa que el ID de cliente esté completo (termina en .apps.googleusercontent.com, sin comillas ni espacios) y ten internet sin modo privado. (v33)';
+const MSG_TC = 'Google no abrió bien el inicio de sesión. Cierra y abre la app y prueba otra vez; si sigue, revisa que el ID de cliente esté completo (termina en .apps.googleusercontent.com, sin comillas ni espacios) y ten internet sin modo privado. (v34)';
 // interactivo: el usuario tocó «Entrar». auto: reconexión al abrir la app (nunca saca de la app).
 function gToken(interactivo, auto) {
   return new Promise((res, rej) => {
@@ -4304,7 +4510,7 @@ async function cuentaConfigurar() {
     const v = await pedirId();
     if (v === null) return false;
     const limpio = limpiarId(v);
-    if (limpio && !RE_GCID.test(limpio)) { toast('Ese ID no parece válido. Debe verse así: 123456789012-abc…xyz.apps.googleusercontent.com (leí: «' + limpio.slice(0, 40) + (limpio.length > 40 ? '…' : '') + '»). (v33)'); continue; }
+    if (limpio && !RE_GCID.test(limpio)) { toast('Ese ID no parece válido. Debe verse así: 123456789012-abc…xyz.apps.googleusercontent.com (leí: «' + limpio.slice(0, 40) + (limpio.length > 40 ? '…' : '') + '»). (v34)'); continue; }
     N.clientId = limpio || ID_APP; lsSet('fono.gid', limpio); N.errId = false; N.errCon = '';
     toast(N.clientId ? 'ID de cliente guardado' : 'ID de cliente borrado');
     if (S.tab === 'conn') render(); else abrirMotor();
@@ -4324,7 +4530,7 @@ async function cuentaEntrar(auto, abrirHoja) {
     await gToken(true, auto);
     N.email = await gEmail();
     lsSet('fono.gmail', N.email); lsSet('fono.gses', '1'); N.st = 'on'; N.errId = false; N.errCon = '';
-    if (!auto) toast('Cuenta conectada: ' + N.email + ' (v33)');
+    if (!auto) toast('Cuenta conectada: ' + N.email + ' (v34)');
     sincronizar(auto, abrirHoja);
   } catch (e) {
     N.st = 'off'; N.token = ''; lsSet('fono.gses', '0');
