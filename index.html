@@ -1006,6 +1006,27 @@ html.claro .row.cur .t,html.claro .kara p.on{text-shadow:none!important}
 html.claro .s,html.claro .sub,html.claro .foot{color:#3f5068}
 html.radio.claro .sitem,html.radio.claro .titem{color:#33445c}
 html.radio.claro .side-info span,html.radio.claro .brujula em{color:#33445c}
+/* ===== v35: brújula grande y legible ===== */
+.side-info .brujula,html.radio .side-info .brujula{display:flex!important;flex-direction:row;align-items:center;gap:7px;color:var(--ink);margin:0}
+.side-info .brujula svg{width:50px;height:50px;fill:none;stroke:none;filter:drop-shadow(0 1px 3px rgba(0,0,0,.5))}
+.side-info .brujula .disco{fill:#070b12;stroke:#ffffff;stroke-width:2.2}
+.side-info .brujula .marcas{stroke:#c9d4e2;stroke-width:2.4;stroke-linecap:round}
+.side-info .brujula .marca-n{stroke:#ff4b3e;stroke-width:3;stroke-linecap:round}
+.side-info .brujula .aguja{transform-origin:24px 24px;transform:rotate(var(--r,0deg));transition:transform .6s}
+.side-info .brujula .n{fill:#ff3b30;stroke:#ffffff;stroke-width:1.4;stroke-linejoin:round}
+.side-info .brujula .s{fill:#e9eef5;stroke:#070b12;stroke-width:1;opacity:1}
+.side-info .brujula .eje{fill:#ffffff;stroke:#070b12;stroke-width:1}
+.side-info .brujula.quieto .aguja{opacity:.6}
+.side-info .brujula em{display:flex;flex-direction:column;line-height:1.05;font-style:normal;text-transform:none;letter-spacing:0}
+.side-info .brujula em b{font-size:20px;font-weight:800;color:var(--ink);letter-spacing:.5px}
+.side-info .brujula em small{font-size:13px;font-weight:700;color:var(--ink);opacity:.85}
+html.dia .side-info .brujula .disco,html.claro .side-info .brujula .disco{fill:#ffffff;stroke:#0c1828}
+html.dia .side-info .brujula .marcas,html.claro .side-info .brujula .marcas{stroke:#44546a}
+html.dia .side-info .brujula .s,html.claro .side-info .brujula .s{fill:#2b3646;stroke:#ffffff}
+html.dia .side-info .brujula .eje,html.claro .side-info .brujula .eje{fill:#0c1828;stroke:#ffffff}
+html.dia .side-info .brujula svg,html.claro .side-info .brujula svg{filter:drop-shadow(0 1px 2px rgba(0,0,0,.25))}
+html.radio.claro .side-info .brujula em b,html.radio.claro .side-info .brujula em small,html.radio.dia .side-info .brujula em b,html.radio.dia .side-info .brujula em small{color:#0c1828}
+@media (max-height:560px){ .side-info .brujula svg{width:40px;height:40px} .side-info .brujula em b{font-size:16px} .side-info .brujula em small{font-size:11.5px} }
 </style>
 </head>
 <body>
@@ -1022,7 +1043,7 @@ html.radio.claro .side-info span,html.radio.claro .brujula em{color:#33445c}
     <button class="sitem" data-tab="gdrive" data-nav="Google Drive" data-ic="cloud"></button>
     <button class="sitem" data-tab="ytplay" data-nav="Reproductor YouTube" data-ic="yt"></button>
     <button class="sitem" data-tab="usuarios" data-nav="Autorizar usuarios" data-ic="users"></button>
-    <div class="side-info" aria-label="Hora, lugar y rumbo"><div class="si-fila"><b id="siClock"></b><span class="brujula quieto" id="siBrujula" aria-label="Rumbo"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5"/><g class="aguja"><path d="M12 3.5 15 12h-6z" class="n"/><path d="M12 20.5 9 12h6z" class="s"/></g></svg><em id="siRumbo">—</em></span></div><span id="siDate"></span><span class="si-lugar" id="siLugar"></span></div>
+    <div class="side-info" aria-label="Hora, lugar y rumbo"><div class="si-fila"><b id="siClock"></b><span class="brujula quieto" id="siBrujula" aria-label="Rumbo"><svg viewBox="0 0 48 48"><circle class="disco" cx="24" cy="24" r="22"/><path class="marcas" d="M24 3.5v5M24 39.5v5M3.5 24h5M39.5 24h5"/><path class="marca-n" d="M24 3.5v5"/><g class="aguja"><path d="M24 7.5 31 25H17z" class="n"/><path d="M24 40.5 17 25h14z" class="s"/><circle cx="24" cy="25" r="3" class="eje"/></g></svg><em id="siRumbo"><b>—</b><small>sin GPS</small></em></span></div><span id="siDate"></span><span class="si-lugar" id="siLugar"></span></div>
   </aside>
   <aside class="derecha" id="derecha" aria-label="Reproductor"></aside>
   <div class="topbar" id="topbar">
@@ -1283,7 +1304,7 @@ async function carpetaMenu() {
 /* ---------- rendering ---------- */
 function trackRow(t, pos) {
   const sub = [t.artist, t.dur ? fmt(t.dur) : ''].filter(Boolean).join(' · ') || 'Audio';
-  const art = t.cover ? `<img src="${esc(t.cover)}" alt="" loading="lazy" onerror="this.remove()">` : I.note;
+  const art = t.cover ? `<img src="${esc(t.cover)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : I.note;
   return `<li class="row${t.id === P.cur ? ' cur' : ''}">
     <button class="row-main" data-act="play" data-id="${t.id}"${pos !== undefined ? ` data-pos="${pos}"` : ''}>
       <span class="tile" style="--h:${hue(t.title)}">${art}</span>
@@ -1992,7 +2013,7 @@ function renderFind(head, main) {
 /* ---------- conectar: tu correo para sincronizar + compartir y recibir canciones ---------- */
 function renderConn(head, main) {
   head.innerHTML = `<div class="head-row"><h1>Conectar</h1><span style="flex:1"></span>${pillCuenta()}${pillMotor()}</div>`;
-  let h = '<div class="head2"><span class="meta"><span class="t" style="font-size:17px">Tu correo (Gmail)</span><span class="s">Copia tu música entre teléfono, radio y computadora con tu cuenta · versión 34</span></span></div>';
+  let h = '<div class="head2"><span class="meta"><span class="t" style="font-size:17px">Tu correo (Gmail)</span><span class="s">Copia tu música entre teléfono, radio y computadora con tu cuenta · versión 35</span></span></div>';
   if (N.busy) h += `<div class="empty" style="margin-top:8px"><b>${esc(N.nota || 'Conectando con Google…')}</b>La sincronización va en marcha; al terminar verás aquí el resultado.</div>`;
   else if (N.token) h += `<div class="empty" style="margin-top:8px"><b style="overflow-wrap:anywhere">${esc(N.email || 'Cuenta de Google')}</b>Conectada. Tus canciones se copian a tu Google Drive y llegan solas a cualquier dispositivo donde inicies sesión con la misma cuenta.</div>
     <div class="actions" style="margin-top:10px"><button class="btn primary" data-tab="gdrive">${I.cloud}Importar música de mi Drive</button><button class="btn" data-act="connsync">Sincronizar ahora</button>
@@ -2323,7 +2344,7 @@ function navLateral() {
   });
 }
 function cardPista(t, k, i) {
-  const art = t.cover ? `<img src="${esc(t.cover)}" alt="" loading="lazy" onerror="this.remove()">` : I.note;
+  const art = t.cover ? `<img src="${esc(t.cover)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : I.note;
   return `<button class="card${t.id === P.cur ? ' cur' : ''}" data-act="hplay" data-k="${k}" data-i="${i}" aria-label="Reproducir ${esc(t.title)}">
     <span class="tile" style="--h:${hue(t.title)}">${art}</span>
     <span class="meta"><span class="t">${esc(t.title)}</span><span class="s">${esc(t.artist || 'Artista desconocido')}</span></span></button>`;
@@ -2485,75 +2506,208 @@ function selResumen() {
   return [a ? a + (a === 1 ? ' canción' : ' canciones') : '', b ? b + (b === 1 ? ' carpeta' : ' carpetas') : ''].filter(Boolean).join(' + ') || '0 elegidas';
 }
 
-/* DJ: mix mágico de ~1 minuto con lo más «sonado» de cada canción (la parte con más energía, casi siempre el coro). */
-const MM = { on: false, lista: [], idx: 0, seg: 10, estado: '', audio: null, url: null, t1: null, iv: null };
+/* DJ: mix mágico de ~1 minuto (v35). Para cada canción se busca el CORO: la parte que más se repite
+   (misma armonía/notas varias veces en la canción) y que suena con más fuerza. Las canciones entran
+   y salen con un fundido largo y suave (curva de igual potencia), el bajo de la que entra se suma a la
+   mitad del cruce y la que sale se apaga cerrando los agudos, como en una mezcla de DJ. */
+const MM = { on: false, lista: [], proms: [], idx: 0, seg: 8, cruce: 3.5, estado: '', ctx: null, decks: null, k: -1, gen: 0, timers: [] };
+const MM_V = 3;
+function mmT(fn, ms) { const id = setTimeout(fn, ms); MM.timers.push(id); return id; }
+function mmFFT(re, im) {
+  const n = re.length;
+  for (let i = 1, j = 0; i < n; i++) { let b = n >> 1; for (; j & b; b >>= 1) j ^= b; j ^= b;
+    if (i < j) { let x = re[i]; re[i] = re[j]; re[j] = x; x = im[i]; im[i] = im[j]; im[j] = x; } }
+  for (let len = 2; len <= n; len <<= 1) {
+    const ang = -2 * Math.PI / len, wr = Math.cos(ang), wi = Math.sin(ang);
+    for (let i = 0; i < n; i += len) { let cr = 1, ci = 0;
+      for (let k = 0; k < len / 2; k++) {
+        const a = i + k, b = a + len / 2, xr = re[b] * cr - im[b] * ci, xi = re[b] * ci + im[b] * cr;
+        re[b] = re[a] - xr; im[b] = im[a] - xi; re[a] += xr; im[a] += xi;
+        const t = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = t; } } }
+}
+/* Devuelve el segundo donde empieza el coro. Cuadros de medio segundo con su «color» armónico (12 notas)
+   y su energía; se busca el tramo de `seg` segundos que más se repite en otra parte de la canción y que más suena. */
+function coroDe(d, sr, seg) {
+  const hop = Math.round(sr / 2), N = 1024, n = Math.floor((d.length - N) / hop);
+  if (n < 24) return 0;
+  const win = new Float32Array(N); for (let j = 0; j < N; j++) win[j] = 0.5 - 0.5 * Math.cos(2 * Math.PI * j / (N - 1));
+  const pc = new Int8Array(N / 2).fill(-1);
+  for (let k = 1; k < N / 2; k++) { const f = k * sr / N; if (f >= 90 && f <= 2100) pc[k] = ((Math.round(12 * Math.log2(f / 440)) % 12) + 12) % 12; }
+  const C = new Float32Array(n * 12), E = new Float32Array(n), re = new Float32Array(N), im = new Float32Array(N);
+  for (let i = 0; i < n; i++) {
+    const o = i * hop; let en = 0;
+    for (let j = o, f = Math.min(d.length, o + hop); j < f; j += 2) en += d[j] * d[j];
+    E[i] = Math.sqrt(en / (hop / 2));
+    for (const desf of [0, hop >> 1]) {
+      const b = o + desf; if (b + N > d.length) continue;
+      for (let j = 0; j < N; j++) { re[j] = d[b + j] * win[j]; im[j] = 0; }
+      mmFFT(re, im);
+      for (let k = 1; k < N / 2; k++) if (pc[k] >= 0) C[i * 12 + pc[k]] += Math.sqrt(re[k] * re[k] + im[k] * im[k]);
+    }
+    let s = 0; for (let c = 0; c < 12; c++) s += C[i * 12 + c] * C[i * 12 + c]; s = Math.sqrt(s) || 1;
+    for (let c = 0; c < 12; c++) C[i * 12 + c] /= s;
+  }
+  const W = Math.max(8, Math.min(n >> 2, Math.round(seg * 2)));
+  const rep = new Float32Array(n), dg = new Float32Array(n);
+  for (let L = W; L < n - W; L++) {
+    for (let i = 0; i + L < n; i++) { let s = 0; for (let c = 0; c < 12; c++) s += C[i * 12 + c] * C[(i + L) * 12 + c]; dg[i] = s; }
+    let s = 0; for (let i = 0; i < W; i++) s += dg[i];
+    for (let i = 0; i + L + W <= n; i++) {
+      const m = s / W; if (m > rep[i]) rep[i] = m; if (m > rep[i + L]) rep[i + L] = m;
+      s += (dg[i + W] || 0) - dg[i];
+    }
+  }
+  const eW = new Float32Array(n); let s = 0, eMax = 1e-9;
+  for (let i = 0; i < W; i++) s += E[i];
+  for (let i = 0; i + W <= n; i++) { eW[i] = s / W; if (eW[i] > eMax) eMax = eW[i]; s += (E[i + W] || 0) - E[i]; }
+  let rMin = 1, rMax = 0; const lo = Math.floor(n * 0.1), hi = Math.max(lo + 1, Math.floor(n * 0.9) - W);
+  for (let i = lo; i < hi; i++) { if (rep[i] < rMin) rMin = rep[i]; if (rep[i] > rMax) rMax = rep[i]; }
+  let mejor = -1, pos = lo;
+  for (let i = lo; i < hi; i++) {
+    const r = (rep[i] - rMin) / ((rMax - rMin) || 1), e = eW[i] / eMax;
+    const lugar = i > n * 0.18 && i < n * 0.75 ? 0.06 : 0;
+    const sc = 0.55 * r + 0.45 * e + lugar - (e < 0.35 ? 0.4 : 0);
+    if (sc > mejor) { mejor = sc; pos = i; }
+  }
+  // Ajuste fino: arrancar donde la música «entra» (el salto de energía más fuerte cerca del inicio elegido).
+  let ataque = pos, salto = -1;
+  for (let i = Math.max(1, pos - 12); i <= Math.min(n - 2, pos + 2); i++) { const dj = E[i] - E[i - 1]; if (dj > salto) { salto = dj; ataque = i; } }
+  return ataque * hop / sr;
+}
 async function ganchoDe(t, seg) {
-  if (typeof t.gancho === 'number') return t.gancho;
-  let ini = Math.max(0, (t.dur || 180) * 0.35);
+  if (t.ganchoV === MM_V && typeof t.gancho === 'number') return t.gancho;
+  let ini = Math.max(0, (t.dur || 180) * 0.33);
   try {
-    const buf = await dbGet('blobs', t.id);
+    let buf = await dbGet('blobs', t.id); if (!buf) throw new Error('sin audio');
     const ctx = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 2, 8000);
-    const ab = await ctx.decodeAudioData(buf.slice(0));
-    const d = ab.getChannelData(0), sr = ab.sampleRate, win = Math.round(sr / 2), n = Math.floor(d.length / win);
-    const e = new Float32Array(n);
-    for (let i = 0; i < n; i++) { let s = 0; for (let j = i * win, f = j + win; j < f; j += 4) s += d[j] * d[j]; e[i] = s; }
-    const w = Math.max(2, Math.round(seg * 2)), desde = Math.floor(n * 0.12), hasta = Math.max(desde + 1, Math.floor(n * 0.88) - w);
-    let suma = 0, mejor = -1, pos = desde;
-    for (let i = desde; i < desde + w && i < n; i++) suma += e[i];
-    for (let i = desde; i < hasta; i++) { if (suma > mejor) { mejor = suma; pos = i; } suma += (e[i + w] || 0) - e[i]; }
-    ini = pos / 2;
+    const ab = await ctx.decodeAudioData(buf.slice(0)); buf = null;
+    let d = ab.getChannelData(0);
+    if (ab.numberOfChannels > 1) { const r = ab.getChannelData(1), m = new Float32Array(d.length); for (let i = 0; i < d.length; i++) m[i] = (d[i] + r[i]) * 0.5; d = m; }
+    await new Promise(r => setTimeout(r, 0));
+    ini = coroDe(d, ab.sampleRate, seg);
   } catch (er) {}
-  t.gancho = ini; dbPut('tracks', t).catch(() => {});
+  t.gancho = ini; t.ganchoV = MM_V; if (S.tracks.has(t.id)) dbPut('tracks', t).catch(() => {});
   return ini;
 }
 function mixEstadoHTML() {
   if (!MM.on) return '';
-  const a = MM.lista[MM.idx];
-  return `<div class="dj-now magia">✨<span><b>${a ? 'Mix mágico · ' + (MM.idx + 1) + ' de ' + MM.lista.length : 'Mix mágico'}</b><small>${esc(a ? a.t.title + (a.t.artist ? ' — ' + a.t.artist : '') : MM.estado)}</small></span>
+  const a = MM.lista[MM.idx], tot = MM.proms.length;
+  return `<div class="dj-now magia">✨<span><b>${a ? 'Mix mágico · ' + (MM.idx + 1) + ' de ' + tot : 'Mix mágico'}</b><small>${esc(a ? a.t.title + (a.t.artist ? ' — ' + a.t.artist : '') : MM.estado)}</small></span>
     <button class="btn" data-act="djparar">${I.x}Parar</button></div>`;
 }
 function mixRefrescar() { if (S.tab === 'dj') { const sc = $('#main').scrollTop; render(); $('#main').scrollTop = sc; } }
+function mmCtx() {
+  try {
+    if (!MM.ctx) { const C = window.AudioContext || window.webkitAudioContext; if (C) MM.ctx = new C(); }
+    if (MM.ctx && MM.ctx.state === 'suspended') MM.ctx.resume().catch(() => {});
+  } catch (e) { MM.ctx = null; }
+  return MM.ctx;
+}
+function mmDecks() {
+  if (MM.decks) return MM.decks;
+  const ctx = mmCtx();
+  MM.decks = [0, 1].map(() => {
+    const a = new Audio(); a.preload = 'auto'; const k = { a, url: null, para: -1, g: null, iv: null };
+    if (ctx) try {
+      const src = ctx.createMediaElementSource(a);
+      k.hp = ctx.createBiquadFilter(); k.hp.type = 'highpass'; k.hp.frequency.value = 20;
+      k.lp = ctx.createBiquadFilter(); k.lp.type = 'lowpass'; k.lp.frequency.value = 20000;
+      k.g = ctx.createGain(); k.g.gain.value = 0;
+      src.connect(k.hp); k.hp.connect(k.lp); k.lp.connect(k.g); k.g.connect(ctx.destination);
+    } catch (e) { k.g = null; }
+    if (!k.g) a.volume = 0;
+    return k;
+  });
+  return MM.decks;
+}
+/* Fundido de igual potencia (no baja el volumen total en medio del cruce). */
+function mmFundir(k, subir, F) {
+  clearInterval(k.iv);
+  if (k.g && MM.ctx) {
+    const now = MM.ctx.currentTime, p = k.g.gain, v0 = subir ? 0 : Math.max(0.0001, p.value), c = new Float32Array(96);
+    for (let i = 0; i < 96; i++) { const x = i / 95; c[i] = subir ? Math.sin(x * Math.PI / 2) : v0 * Math.cos(x * Math.PI / 2); }
+    try {
+      p.cancelScheduledValues(now); p.setValueAtTime(c[0], now); p.setValueCurveAtTime(c, now + 0.01, F);
+      if (subir) {   // el bajo de la que entra se suma poco a poco
+        k.lp.frequency.cancelScheduledValues(now); k.lp.frequency.setValueAtTime(20000, now);
+        k.hp.frequency.cancelScheduledValues(now); k.hp.frequency.setValueAtTime(380, now); k.hp.frequency.exponentialRampToValueAtTime(20, now + F * 0.85);
+      } else {       // la que sale se apaga cerrando los agudos
+        k.lp.frequency.cancelScheduledValues(now); k.lp.frequency.setValueAtTime(20000, now); k.lp.frequency.exponentialRampToValueAtTime(700, now + F);
+      }
+      return;
+    } catch (e) {}
+  }
+  const a = k.a, v0 = subir ? 0 : a.volume, pasos = Math.max(1, Math.round(F * 1000 / 40)); let n = 0;
+  k.iv = setInterval(() => { n++; const x = n / pasos; a.volume = Math.max(0, Math.min(1, subir ? Math.sin(x * Math.PI / 2) : v0 * Math.cos(x * Math.PI / 2))); if (n >= pasos) clearInterval(k.iv); }, 40);
+}
+async function mmCargar(k, item, i) {
+  const buf = await dbGet('blobs', item.t.id); if (!buf) return false;
+  k.a.pause(); if (k.url) URL.revokeObjectURL(k.url);
+  k.url = URL.createObjectURL(new Blob([buf], { type: item.t.type || 'audio/mpeg' })); k.a.src = k.url;
+  await new Promise(r => { k.a.onloadedmetadata = r; setTimeout(r, 4000); });
+  const dur = isFinite(k.a.duration) && k.a.duration ? k.a.duration : (item.t.dur || 9999);
+  // Empieza un poco antes del coro, para que el coro llegue justo cuando la canción ya entró del todo.
+  const ini = Math.max(0, Math.min(item.ini - MM.cruce * 0.85, dur - MM.seg - 2 * MM.cruce - 1));
+  try { k.a.currentTime = ini; } catch (e) {}
+  await new Promise(r => { k.a.onseeked = r; setTimeout(r, 1500); });
+  k.para = i; return true;
+}
 function mixParar(silencio) {
-  const era = MM.on; MM.on = false; clearTimeout(MM.t1); clearInterval(MM.iv);
-  if (MM.audio) { MM.audio.pause(); MM.audio.removeAttribute('src'); }
-  if (MM.url) { URL.revokeObjectURL(MM.url); MM.url = null; }
+  const era = MM.on; MM.on = false; MM.gen++; MM.timers.forEach(clearTimeout); MM.timers = [];
+  (MM.decks || []).forEach(k => {
+    clearInterval(k.iv); k.a.pause(); k.a.removeAttribute('src'); try { k.a.load(); } catch (e) {}
+    if (k.url) { URL.revokeObjectURL(k.url); k.url = null; } k.para = -1;
+    if (k.g) try { k.g.gain.cancelScheduledValues(0); k.g.gain.value = 0; } catch (e) {} else k.a.volume = 0;
+  });
+  MM.k = -1;
   if (era && !silencio) toast('Mix mágico detenido'); mixRefrescar();
 }
-function mixFundido(a, hasta, ms, fin) {
-  clearInterval(MM.iv); const desde = a.volume, pasos = Math.max(1, Math.round(ms / 50)); let k = 0;
-  MM.iv = setInterval(() => { k++; a.volume = Math.max(0, Math.min(1, desde + (hasta - desde) * k / pasos)); if (k >= pasos) { clearInterval(MM.iv); if (fin) fin(); } }, 50);
+async function mmTocar(i) {
+  const gen = MM.gen; if (!MM.on) return;
+  if (i >= MM.proms.length) return mmFinal();
+  const item = await MM.proms[i]; if (gen !== MM.gen) return;
+  if (!item) return mmTocar(i + 1);
+  const D = mmDecks(), sale = MM.k < 0 ? null : D[MM.k], entra = MM.k < 0 ? D[0] : D[MM.k ^ 1];
+  if (entra.para !== i) { const ok = await mmCargar(entra, item, i); if (gen !== MM.gen) return; if (!ok) return mmTocar(i + 1); }
+  mmCtx();
+  if (entra.g) try { entra.g.gain.cancelScheduledValues(0); entra.g.gain.value = 0; } catch (e) {} else entra.a.volume = 0;
+  try { await entra.a.play(); } catch (e) {}
+  if (gen !== MM.gen) return;
+  const F = sale ? MM.cruce : 1.5;
+  mmFundir(entra, true, F);
+  if (sale) { mmFundir(sale, false, F); mmT(() => { sale.a.pause(); sale.para = -1; }, F * 1000 + 300); }
+  MM.k = D.indexOf(entra); MM.idx = i; MM.lista[i] = item; mixRefrescar();
+  if ('mediaSession' in navigator && window.MediaMetadata) try { navigator.mediaSession.metadata = new MediaMetadata({ title: item.t.title, artist: 'Mix mágico · ' + (item.t.artist || '') }); } catch (e) {}
+  const otro = D[MM.k ^ 1];
+  mmT(async () => {   // deja lista la siguiente en el otro reproductor
+    for (let j = i + 1; j < MM.proms.length; j++) { const it = await MM.proms[j]; if (gen !== MM.gen) return; if (it) { await mmCargar(otro, it, j); return; } }
+  }, F * 1000 + 500);
+  mmT(() => mmTocar(i + 1), (F + MM.seg) * 1000);
 }
-async function mixSiguiente() {
-  if (!MM.on) return;
-  if (MM.idx >= MM.lista.length) { mixParar(true); toast('✨ Fin del mix mágico'); return; }
-  const { t, ini } = MM.lista[MM.idx];
-  const buf = await dbGet('blobs', t.id); if (!MM.on) return;
-  if (!buf) { MM.idx++; return mixSiguiente(); }
-  if (MM.url) URL.revokeObjectURL(MM.url);
-  MM.url = URL.createObjectURL(new Blob([buf], { type: t.type || 'audio/mpeg' }));
-  const a = MM.audio || (MM.audio = new Audio());
-  a.src = MM.url; a.volume = 0;
-  await new Promise(r => { a.onloadedmetadata = r; setTimeout(r, 3000); });
-  try { a.currentTime = Math.min(ini, Math.max(0, (a.duration || 9999) - MM.seg - 1)); } catch (e) {}
-  try { await a.play(); } catch (e) {}
-  mixFundido(a, 1, 700); mixRefrescar();
-  if ('mediaSession' in navigator && window.MediaMetadata) try { navigator.mediaSession.metadata = new MediaMetadata({ title: t.title, artist: 'Mix mágico · ' + (t.artist || '') }); } catch (e) {}
-  MM.t1 = setTimeout(() => mixFundido(a, 0, 900, () => { MM.idx++; mixSiguiente(); }), Math.max(2000, (MM.seg - 0.9) * 1000));
+function mmFinal() {
+  const gen = MM.gen, D = MM.decks, k = D && MM.k >= 0 ? D[MM.k] : null;
+  if (k) mmFundir(k, false, 3.5);
+  mmT(() => { if (gen === MM.gen) { mixParar(true); toast('✨ Fin del mix mágico'); } }, 3700);
 }
 async function mixMagico() {
-  let ids = [...DJ.sel]; if (ids.length < 2) ids = djTop(); if (ids.length < 2) ids = [...S.tracks.keys()];
-  ids = barajar(ids).slice(0, 8);
+  let ids = [...DJ.sel].filter(id => S.tracks.has(id)); if (ids.length < 2) ids = djTop(); if (ids.length < 2) ids = [...S.tracks.keys()];
+  ids = barajar(ids).slice(0, 6);
   if (!ids.length) { toast('No hay canciones para el mix'); return; }
   mixParar(true); if (P.cur && !audio.paused) audio.pause(); if (radioOn()) radioApagar();
-  MM.on = true; MM.lista = []; MM.idx = 0; MM.seg = Math.max(6, Math.min(15, Math.round(60 / ids.length)));
-  for (let i = 0; i < ids.length; i++) {
-    const t = S.tracks.get(ids[i]); if (!t) continue;
-    MM.estado = `Buscando lo mejor de cada canción (${i + 1} de ${ids.length})…`; mixRefrescar();
-    const ini = await ganchoDe(t, MM.seg); if (!MM.on) return;
-    MM.lista.push({ t, ini });
-  }
-  toast(`✨ Mix mágico: ${MM.lista.length} canciones · ${MM.seg} s de cada una`);
-  mixSiguiente();
+  mmCtx(); mmDecks();
+  MM.on = true; const gen = MM.gen; MM.lista = []; MM.idx = 0; MM.k = -1;
+  MM.cruce = ids.length > 1 ? 3.5 : 1.5;
+  MM.seg = Math.max(5, Math.min(20, Math.round((60 - MM.cruce) / ids.length - MM.cruce)));
+  let cadena = Promise.resolve();
+  MM.proms = ids.map((id, i) => (cadena = cadena.then(async () => {
+    if (gen !== MM.gen) return null; const t = S.tracks.get(id); if (!t) return null;
+    if (t.ganchoV !== MM_V) { MM.estado = `Escuchando las canciones para encontrar el coro (${i + 1} de ${ids.length})…`; if (!MM.lista.length) mixRefrescar(); }
+    const ini = await ganchoDe(t, MM.seg);
+    return gen === MM.gen ? { t, ini } : null;
+  }).catch(() => null)));
+  mixRefrescar();
+  toast(`✨ Mix mágico: ${ids.length} canciones · el coro de cada una, con cruces suaves`);
+  mmTocar(0);
 }
 audio.addEventListener('play', () => { if (MM.on) mixParar(true); });
 /* ---------- v33: carátulas en segundo plano, organizar canciones, lugar/temperatura/brújula, temas y día/noche ---------- */
@@ -2563,6 +2717,7 @@ audio.addEventListener('play', () => { if (MM.on) mixParar(true); });
 async function aDataURL(url) {
   const r = await fetch(url); if (!r.ok) throw new Error('img');
   const b = await r.blob(); if (!/^image\//.test(b.type) || b.size < 1500) throw new Error('img');
+  try { return await caraAchicar(b); } catch (e) {}
   return await new Promise((ok, mal) => { const f = new FileReader(); f.onload = () => ok(f.result); f.onerror = mal; f.readAsDataURL(b); });
 }
 async function itunesBuscar(t) {
@@ -2592,21 +2747,34 @@ async function caratulaDe(t, forzar) {
   return cambio;
 }
 let caraOcupado = false;
+/* Carátula guardada a 300 px (antes 400 px sin comprimir): pesa ~5 veces menos en memoria. */
+async function caraAchicar(src) {
+  const blob = typeof src === 'string' ? await (await fetch(src)).blob() : src;
+  const bm = await createImageBitmap(blob), k = Math.min(1, 300 / Math.max(bm.width, bm.height));
+  const cv = document.createElement('canvas'); cv.width = Math.round(bm.width * k); cv.height = Math.round(bm.height * k);
+  cv.getContext('2d').drawImage(bm, 0, 0, cv.width, cv.height); if (bm.close) bm.close();
+  return cv.toDataURL('image/jpeg', 0.8);
+}
+function caraPintar(t) {
+  if (!(t.cover || '').startsWith('data:')) return;
+  document.querySelectorAll('#main .row-main[data-id="' + t.id + '"] .tile').forEach(el => { const im = el.querySelector('img'); if (im) im.src = t.cover; else el.innerHTML = '<img src="' + t.cover + '" alt="" loading="lazy" decoding="async">'; });
+}
 async function caratulasAuto() {
   if (caraOcupado || navigator.onLine === false) return; caraOcupado = true;
   try {
     const sem = Date.now() - 7 * 864e5; let hechos = 0;
     for (const t of [...S.tracks.values()]) {
       if (navigator.onLine === false) break;
+      if ((t.cover || '').startsWith('data:') && t.cover.length > 70000 && !t.caraChica) { try { t.cover = await caraAchicar(t.cover); } catch (e) {} t.caraChica = 1; if (S.tracks.has(t.id)) await dbPut('tracks', t).catch(() => {}); caraPintar(t); await new Promise(r => setTimeout(r, 60)); }
       const falta = !(t.cover || '').startsWith('data:') && !(t.caraNo > sem);
       const faltaG = !t.genero && !(t.generoNo > sem);
       if (!falta && !faltaG) continue;
       try { if (await caratulaDe(t)) hechos++; } catch (e) {}
       if (t.id === P.cur) updateNow();
-      if (hechos && hechos % 5 === 0 && (S.tab === 'songs' || S.tab === 'home')) render();
+      caraPintar(t);
       await new Promise(r => setTimeout(r, 2500));
     }
-    if (hechos && (S.tab === 'songs' || S.tab === 'home')) render();
+    if (hechos && S.tab === 'home' && !SEL.on && $('#backdrop').hidden) render();
   } finally { caraOcupado = false; }
 }
 setTimeout(caratulasAuto, 8000);
@@ -2676,7 +2844,7 @@ function gpsPinta() {
   el.textContent = [lugar, t].filter(Boolean).join(' · ') || 'Buscando ubicación…';
   const b = $('#siBrujula');
   if (b) { const r = GPS.rumbo; b.style.setProperty('--r', (r == null ? 0 : r) + 'deg'); b.classList.toggle('quieto', r == null);
-    $('#siRumbo').textContent = r == null ? '—' : RUMBOS[Math.round(r / 45) % 8]; }
+    $('#siRumbo').innerHTML = r == null ? '<b>—</b><small>' + (GPS.pos ? 'detenido' : 'sin GPS') + '</small>' : '<b>' + ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'][Math.round(r / 45) % 8] + '</b><small>' + Math.round(r) % 360 + '°</small>'; b.title = r == null ? 'Rumbo' : RUMBOS[Math.round(r / 45) % 8] + ' · ' + Math.round(r) + '°'; }
 }
 async function gpsTemp(force) {
   if (!GPS.pos || navigator.onLine === false) return;
@@ -2724,8 +2892,11 @@ async function carpetaOpciones(id) {
   ops.push({ id: 'pl', label: 'Crear una playlist con su contenido' }, { id: 'favs', label: fav ? 'Quitar todas de Favoritas' : '♥ Añadir todo a Favoritas' },
     { id: 'env', label: 'Enviar / compartir (Bluetooth, WhatsApp, Drive…)' });
   if (!fav) ops.push({ id: 'del', label: 'Eliminar carpeta (las canciones vuelven a la biblioteca)', danger: true }, { id: 'delt', label: 'Eliminar carpeta y sus canciones', danger: true });
-  const o = await askOptions(c.name, n, ops); if (!o) return;
-  if ((o !== 'ren' && o !== 'del') && !ts.length) { toast('La carpeta está vacía'); return; }
+  const marcadas = SEL.on ? SEL.ids.size + SEL.carps.size : 0;
+  if (marcadas) { const m = selResumen(); ops.unshift({ id: 'sel:mover', label: '➜ Mover lo marcado (' + m + ')' }, { id: 'sel:copiar', label: '⧉ Copiar lo marcado (' + m + ')' }, { id: 'sel:fav', label: '♥ Favoritas: lo marcado (' + m + ')' }); }
+  const o = await askOptions(c.name, marcadas ? n + ' · ' + selResumen() + ' marcadas' : n, ops); if (!o) return;
+  if (o.startsWith('sel:')) { await selAccion(o.slice(4)); return; }
+  if ((o !== 'ren' && o !== 'del') && !ts.length) { toast('«' + c.name + '» no tiene canciones guardadas en el equipo'); return; }
   if (o === 'play') startQueue(ids, 0, c.name);
   else if (o === 'shuf') startQueue(ids, Math.floor(Math.random() * ids.length), c.name, true);
   else if (o === 'ren') { const v = await askText('Nombre de la carpeta', c.name); if (v) { c.name = v.trim().slice(0, 60) || c.name; await dbPut('carpetas', c); toast('Carpeta renombrada'); } }
@@ -2749,7 +2920,7 @@ async function carpetaBorrar(c, conCanciones) {
 }
 // Mantener pulsada una carpeta abre sus opciones
 document.addEventListener('pointerdown', e => {
-  const b = e.target.closest('[data-act="opencarpeta"][data-id]'); if (!b) return;
+  const b = e.target.closest('[data-act="opencarpeta"][data-id]'); if (!b || SEL.on) return;
   const x = e.clientX, y = e.clientY; let t = setTimeout(() => { t = null; SEL.saltarCarp = true; carpetaMenuUnico(b.dataset.id); }, 600);
   const fin = ev => { if (ev.type !== 'pointermove' || Math.abs(ev.clientX - x) + Math.abs(ev.clientY - y) > 12) { if (t) clearTimeout(t); quitar(); } };
   const quitar = () => { ['pointermove', 'pointerup', 'pointercancel'].forEach(n => document.removeEventListener(n, fin)); };
@@ -2998,13 +3169,22 @@ async function selAccion(op) {
     let p = d === '+' ? null : playlist(d);
     if (d === '+') { const v = await askText('Nombre de la playlist', ''); if (!v) return; p = { id: uid(), name: v.trim().slice(0, 80), trackIds: [], created: Date.now() }; S.playlists.push(p); }
     ts.forEach(t => { if (!p.trackIds.includes(t.id)) p.trackIds.push(t.id); }); await dbPut('playlists', p); toast(n + ' en «' + p.name + '»');
-  } else if (op === 'mover') { const c = await carpetaDestino('Mover ' + n + ' a…'); if (c === null) return; for (const t of ts) { t.carpeta = c; await dbPut('tracks', t); } toast(n + ' movidas'); }
+  } else if (op === 'mover') {
+    const c = await carpetaDestino('Mover ' + n + ' a…'); if (c === null) return;
+    const origenes = new Set(ts.map(t => t.carpeta || '').filter(x => x && x !== c));
+    for (const t of ts) { t.carpeta = c; await dbPut('tracks', t); }
+    const dn = c ? (carpeta(c) || { name: 'la carpeta' }).name : 'la biblioteca';
+    toast(n + ' movidas a «' + dn + '»');
+    SEL.ids.clear(); SEL.carps.clear(); SEL.on = false;
+    for (const oid of origenes) { const oc = carpeta(oid); if (oc && ![...S.tracks.values()].some(t => t.carpeta === oid) && await askConfirm('«' + oc.name + '» quedó vacía', '¿Quieres eliminar esa carpeta? Las canciones ya están en «' + dn + '».', 'Eliminar')) await carpetaBorrar(oc, false); }
+    if (S.tab === 'songs') S.carpeta = c || null;
+  }
   else if (op === 'copiar') {
     const c = await carpetaDestino('Copiar ' + n + ' a…'); if (c === null) return;
     for (const t of ts) { const buf = await dbGet('blobs', t.id); if (!buf) continue;
       const k = { ...t, id: uid(), title: t.title + ' (copia)', carpeta: c, fav: 0, added: Date.now() };
       await run(['tracks', 'blobs'], 'readwrite', tx => { tx.objectStore('blobs').put(buf, k.id); tx.objectStore('tracks').put(k); }); S.tracks.set(k.id, k); }
-    toast(n + ' copiadas');
+    toast(n + ' copiadas a «' + (c ? (carpeta(c) || { name: 'la carpeta' }).name : 'la biblioteca') + '»');
   } else if (op === 'enviar') {
     try {
       const files = [];
@@ -3043,57 +3223,94 @@ function lrcLineas(lrc) {
     ts.forEach(m => out.push({ t: +m[1] * 60 + +m[2], txt })); });
   return out.sort((a, b) => a.t - b.t);
 }
+/* Nombres de YouTube («Artista - Canción (Official Video) ft. X») limpiados para encontrar la letra. */
+function letraLimpia(s) {
+  return String(s || '').replace(/\(.*?\)|\[.*?\]|【.*?】|\{.*?\}/g, ' ')
+    .replace(/\b(official|oficial|music|video|v[ií]deo|videoclip|audio|lyrics?|letra|con letra|visuali[sz]er|hd|hq|4k|remaster(ed)?|en vivo|live)\b/gi, ' ')
+    .replace(/\s*[|•｜].*$/, '').replace(/\s+(ft\.?|feat\.?|featuring|con)\s.*$/i, '').replace(/["“”«»]/g, '').replace(/\s+/g, ' ').replace(/^[\s\-–—]+|[\s\-–—]+$/g, '').trim();
+}
+function letraArtista(a) { return String(a || '').replace(/\s*-\s*topic$/i, '').replace(/vevo$/i, '').replace(/\b(official|oficial)\b/gi, '').trim(); }
+function letraPares(t) {
+  const out = [], vistos = new Set(), pon = (a, b) => { a = (a || '').trim(); b = (b || '').trim(); const k = (a + '|' + b).toLowerCase(); if (b && !vistos.has(k)) { vistos.add(k); out.push([a, b]); } };
+  const ti = letraLimpia(t.title), ar = letraArtista(t.artist), m = /^(.+?)\s+[-–—]\s+(.+)$/.exec(String(t.title || ''));
+  if (m) { const a = letraLimpia(m[1]), b = letraLimpia(m[2]); pon(a, b); if (ar) pon(ar, b); pon(b, a); }
+  if (ar) pon(ar, ti);
+  return out;
+}
+async function lrclib(p) {
+  const r = await fetch('https://lrclib.net/api/search?' + new URLSearchParams(p), { headers: { Accept: 'application/json' } });
+  if (!r.ok) throw new Error('http'); return (await r.json()) || [];
+}
+function letraElegir(arr, t) {
+  let mejor = null, ms = -1;
+  for (const x of arr) { if (!x || (!x.syncedLyrics && !x.plainLyrics)) continue;
+    const s = (x.syncedLyrics ? 3 : 0) + (x.plainLyrics ? 1 : 0) + (t.dur && x.duration && Math.abs(x.duration - t.dur) < 6 ? 2 : 0);
+    if (s > ms) { ms = s; mejor = x; } }
+  return mejor;
+}
 async function letraBuscar(t) {
-  const q = new URLSearchParams({ artist_name: t.artist || '', track_name: t.title });
-  const r = await fetch('https://lrclib.net/api/search?' + q, { headers: { Accept: 'application/json' } }); if (!r.ok) throw new Error('http');
-  const arr = (await r.json()) || [];
-  const m = arr.find(x => x.syncedLyrics) || arr.find(x => x.plainLyrics) || arr[0];
+  let arr = [];
+  for (const [a, ti] of letraPares(t)) { arr = await lrclib(a ? { artist_name: a, track_name: ti } : { track_name: ti }); if (letraElegir(arr, t)) break; }
+  if (!letraElegir(arr, t)) { const ar = letraArtista(t.artist), q = letraLimpia((ar && !String(t.title).toLowerCase().includes(ar.toLowerCase()) ? ar + ' ' : '') + t.title); if (q) arr = await lrclib({ q }); }
+  if (!letraElegir(arr, t)) { const q = letraLimpia(t.title); if (q) arr = await lrclib({ q }); }
+  const m = letraElegir(arr, t);
   t.lrc = (m && m.syncedLyrics) || ''; t.letra = (m && (m.plainLyrics || (m.syncedLyrics || '').replace(/\[[^\]]*\]\s?/g, ''))) || '';
+  t.letraV = 2;
   if (!t.letra) t.letraNo = Date.now(); else delete t.letraNo;
   if (S.tracks.has(t.id)) await dbPut('tracks', t).catch(() => {});
   letrasCache.set(t.id, t.letra);
 }
+/* ¿Hay que (volver a) buscarla? Las que no se hallaron con la búsqueda vieja se reintentan con la nueva. */
+function letraFalta(t, horas) { return t && !t.letra && !(t.letraV === 2 && t.letraNo > Date.now() - horas * 3600e3); }
 async function letraDe(t) {
-  if (t.letra === undefined || (!t.letra && navigator.onLine !== false && !(t.letraNo > Date.now() - 864e5))) {
+  if (letraFalta(t, 24)) {
     if (navigator.onLine === false) return {};
     try { await letraBuscar(t); } catch (e) { return { error: true }; }
   }
   return { texto: t.letra || '', lineas: t.lrc ? lrcLineas(t.lrc) : null };
 }
-function karaokeHTML(t, L) {
-  if (L.lineas && L.lineas.length) return `<div class="kara" data-id="${t.id}">${L.lineas.map(x => `<p data-t="${x.t}">${esc(x.txt) || '♪'}</p>`).join('')}</div>`;
-  if (L.texto) return `<div style="white-space:pre-wrap;line-height:1.55;-webkit-user-select:text;user-select:text">${esc(L.texto)}</div>`;
-  return '';
+/* Prioridad: la canción que suena, luego las que siguen en la cola y las de su misma carpeta. */
+const LP = { ocupado: false, otra: false };
+async function letrasPrioridad() {
+  if (navigator.onLine === false) return;
+  if (LP.ocupado) { LP.otra = true; return; }
+  LP.ocupado = true;
+  try {
+    do {
+      LP.otra = false;
+      const cur = S.tracks.get(P.cur); if (!cur) break;
+      const lista = [cur], ya = new Set([cur.id]), add = x => { if (x && !ya.has(x.id)) { ya.add(x.id); lista.push(x); } };
+      for (let i = P.qi + 1; i < P.queue.length && lista.length < 25; i++) add(S.tracks.get(P.queue[i]));
+      if (cur.carpeta) sortedTracks().filter(x => x.carpeta === cur.carpeta).forEach(add);
+      for (const t of lista) {
+        if (LP.otra || navigator.onLine === false) break;
+        if (!letraFalta(t, 6)) continue;
+        try { await letraBuscar(t); } catch (e) { break; }
+        if (t.id === P.cur && t.letra) { const p = $('#npLyr'); if (p && p.classList.contains('open')) npLetra(true); }
+        await new Promise(r => setTimeout(r, 500));
+      }
+    } while (LP.otra);
+  } finally { LP.ocupado = false; }
 }
-function karaokeMarca() {
-  document.querySelectorAll('.kara').forEach(k => {
-    if (k.dataset.id !== P.cur) return;
-    const ps = k.children, ct = audio.currentTime + 0.25; let i = -1;
-    for (let n = 0; n < ps.length; n++) { if (+ps[n].dataset.t <= ct) i = n; else break; }
-    if (+k.dataset.i === i) return; k.dataset.i = i;
-    for (let n = 0; n < ps.length; n++) { ps[n].classList.toggle('on', n === i); ps[n].classList.toggle('pasada', n < i); }
-    if (i >= 0 && k.offsetParent) { const p = ps[i], c = k.closest('.np-lyr-t,.sheet-body') || k.parentElement;
-      const d = p.getBoundingClientRect().top - c.getBoundingClientRect().top - c.clientHeight / 2 + p.offsetHeight / 2;
-      c.scrollBy({ top: d, behavior: 'smooth' }); }
-  });
-}
-audio.addEventListener('timeupdate', karaokeMarca);
-audio.addEventListener('seeked', karaokeMarca);
+audio.addEventListener('play', () => setTimeout(letrasPrioridad, 400));
 let letrasAutoOcupado = false;
 async function letrasAuto() {
   if (letrasAutoOcupado || navigator.onLine === false) return; letrasAutoOcupado = true;
   try {
-    const sem = Date.now() - 7 * 864e5;
-    for (const t of [...S.tracks.values()]) {
+    const cur = S.tracks.get(P.cur), todas = [...S.tracks.values()];
+    if (cur && cur.carpeta) todas.sort((a, b) => (b.carpeta === cur.carpeta) - (a.carpeta === cur.carpeta));
+    let fallos = 0;
+    for (const t of todas) {
       if (navigator.onLine === false) break;
-      if (t.letra || (t.letraNo && t.letraNo > sem)) continue;
-      try { await letraBuscar(t); } catch (e) { break; }
+      if (LP.ocupado) await new Promise(r => setTimeout(r, 3000));
+      if (!letraFalta(t, 7 * 24)) continue;
+      try { await letraBuscar(t); fallos = 0; } catch (e) { if (++fallos >= 3) break; await new Promise(r => setTimeout(r, 5000)); continue; }
       await new Promise(r => setTimeout(r, 1200));
     }
   } finally { letrasAutoOcupado = false; }
 }
 setTimeout(() => { S.tracks.forEach(t => { if (t.letra) letrasCache.set(t.id, t.letra); }); letrasAuto(); }, 6000);
-window.addEventListener('online', () => setTimeout(letrasAuto, 3000));
+window.addEventListener('online', () => setTimeout(() => { letrasPrioridad(); letrasAuto(); }, 3000));
 setInterval(letrasAuto, 10 * 60000);
 /* ---------- v29: Autorizar usuarios ----------
    Registro de las personas que pueden entrar con su correo en FordMusic (otra radio u otro teléfono).
@@ -3621,7 +3838,7 @@ function renderDJ(head, main) {
       ${enDJ ? `<div class="dj-now">${I.wave}<span><b>Sonando: ${esc(P.ctx.replace('DJ · ', ''))}</b><small>${cur ? esc(cur.title + (cur.artist ? ' — ' + cur.artist : '')) : ''}</small></span></div>` : ''}
       <button class="dj-mix" data-act="djtop"${top.length ? '' : ' disabled'}><b>Mix de tus más escuchadas</b><small>${top.length ? top.length + ' canciones · ' + esc(nombres(top)) : 'Escucha música y el DJ lo arma solo'}</small></button>
       <button class="dj-mix" data-act="djfav"${favs.length ? '' : ' disabled'}><b>Mix de favoritas</b><small>${favs.length} canciones con ♥</small></button>
-      <button class="dj-mix magico" data-act="djmagia"${todas.length ? '' : ' disabled'}><b>✨ Mix mágico · 1 minuto</b><small>${DJ.sel.size > 1 ? 'Lo mejor de tus ' + DJ.sel.size + ' elegidas' : 'Lo mejor de tus más escuchadas'}, una tras otra</small></button>
+      <button class="dj-mix magico" data-act="djmagia"${todas.length ? '' : ' disabled'}><b>✨ Mix mágico · 1 minuto</b><small>${DJ.sel.size > 1 ? 'El coro de tus ' + DJ.sel.size + ' elegidas' : 'El coro de tus más escuchadas'}, con cruces suaves</small></button>
       <button class="dj-mix" data-act="djall"${todas.length ? '' : ' disabled'}><b>Mix sorpresa</b><small>${todas.length} canciones al azar</small></button>
     </div></div>`;
   const lista = DJ.filtro === 'fav' ? todas.filter(t => t.fav) : todas;
@@ -4399,7 +4616,7 @@ function gisCargar(fresco) {
   return _gisP;
 }
 const RE_GCID = /^[0-9][0-9a-z_-]*\.apps\.googleusercontent\.com$/i;
-const MSG_TC = 'Google no abrió bien el inicio de sesión. Cierra y abre la app y prueba otra vez; si sigue, revisa que el ID de cliente esté completo (termina en .apps.googleusercontent.com, sin comillas ni espacios) y ten internet sin modo privado. (v34)';
+const MSG_TC = 'Google no abrió bien el inicio de sesión. Cierra y abre la app y prueba otra vez; si sigue, revisa que el ID de cliente esté completo (termina en .apps.googleusercontent.com, sin comillas ni espacios) y ten internet sin modo privado. (v35)';
 // interactivo: el usuario tocó «Entrar». auto: reconexión al abrir la app (nunca saca de la app).
 function gToken(interactivo, auto) {
   return new Promise((res, rej) => {
@@ -4510,7 +4727,7 @@ async function cuentaConfigurar() {
     const v = await pedirId();
     if (v === null) return false;
     const limpio = limpiarId(v);
-    if (limpio && !RE_GCID.test(limpio)) { toast('Ese ID no parece válido. Debe verse así: 123456789012-abc…xyz.apps.googleusercontent.com (leí: «' + limpio.slice(0, 40) + (limpio.length > 40 ? '…' : '') + '»). (v34)'); continue; }
+    if (limpio && !RE_GCID.test(limpio)) { toast('Ese ID no parece válido. Debe verse así: 123456789012-abc…xyz.apps.googleusercontent.com (leí: «' + limpio.slice(0, 40) + (limpio.length > 40 ? '…' : '') + '»). (v35)'); continue; }
     N.clientId = limpio || ID_APP; lsSet('fono.gid', limpio); N.errId = false; N.errCon = '';
     toast(N.clientId ? 'ID de cliente guardado' : 'ID de cliente borrado');
     if (S.tab === 'conn') render(); else abrirMotor();
@@ -4530,7 +4747,7 @@ async function cuentaEntrar(auto, abrirHoja) {
     await gToken(true, auto);
     N.email = await gEmail();
     lsSet('fono.gmail', N.email); lsSet('fono.gses', '1'); N.st = 'on'; N.errId = false; N.errCon = '';
-    if (!auto) toast('Cuenta conectada: ' + N.email + ' (v34)');
+    if (!auto) toast('Cuenta conectada: ' + N.email + ' (v35)');
     sincronizar(auto, abrirHoja);
   } catch (e) {
     N.st = 'off'; N.token = ''; lsSet('fono.gses', '0');
