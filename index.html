@@ -942,6 +942,9 @@ html.radio .selbar .btn{height:38px;font-size:14.5px}
 html.radio .np{touch-action:none}
 html.radio .np .np-sim,html.radio .np .np-lyr-t{touch-action:pan-y}
 .np-hint{cursor:pointer}
+/* ===== v31 ===== */
+.ytp-res .ytp-mini{width:96px;height:54px;border-radius:8px}
+html.radio main .ytp-res .tile.ytp-mini{width:120px;height:68px;display:grid}
 </style>
 </head>
 <body>
@@ -1202,6 +1205,7 @@ function elegirCarpeta(titulo) {
   });
 }
 async function carpetaMenu() {
+  return carpetaOpciones(S.carpeta);
   const c = carpeta(S.carpeta); if (!c) return;
   const ch = await askOptions(c.name, '', [{ id: 'ren', label: 'Cambiar nombre' }, { id: 'del', label: 'Eliminar carpeta', danger: true }]);
   if (ch === 'ren') { const v = await askText('Nombre de la carpeta', c.name);
@@ -1282,7 +1286,7 @@ function render() {
     main.innerHTML = h; main.dataset.ids = JSON.stringify(shown.map(t => t.id));
     footer();
   } else if (S.tab === 'usuarios') { renderUsuarios(head, main);
-  } else if (S.tab === 'ytplay') { renderYTP(head, main);
+  } else if (S.tab === 'ytplay') { renderYTP(head, main); setTimeout(ytpMontar, 0);
   } else if (S.tab === 'gdrive') { renderGDrive(head, main);
   } else if (S.tab === 'radio' && R.modo === 'fm') { head.innerHTML = `<div class="head-row"><h1>Radio</h1></div>${radioSeg()}`; main.dataset.ids = '[]'; main.innerHTML = renderFM();
   } else if (S.tab === 'dj') { renderDJ(head, main);
@@ -1927,7 +1931,7 @@ function renderFind(head, main) {
 /* ---------- conectar: tu correo para sincronizar + compartir y recibir canciones ---------- */
 function renderConn(head, main) {
   head.innerHTML = `<div class="head-row"><h1>Conectar</h1><span style="flex:1"></span>${pillCuenta()}${pillMotor()}</div>`;
-  let h = '<div class="head2"><span class="meta"><span class="t" style="font-size:17px">Tu correo (Gmail)</span><span class="s">Copia tu música entre teléfono, radio y computadora con tu cuenta · versión 30</span></span></div>';
+  let h = '<div class="head2"><span class="meta"><span class="t" style="font-size:17px">Tu correo (Gmail)</span><span class="s">Copia tu música entre teléfono, radio y computadora con tu cuenta · versión 31</span></span></div>';
   if (N.busy) h += `<div class="empty" style="margin-top:8px"><b>${esc(N.nota || 'Conectando con Google…')}</b>La sincronización va en marcha; al terminar verás aquí el resultado.</div>`;
   else if (N.token) h += `<div class="empty" style="margin-top:8px"><b style="overflow-wrap:anywhere">${esc(N.email || 'Cuenta de Google')}</b>Conectada. Tus canciones se copian a tu Google Drive y llegan solas a cualquier dispositivo donde inicies sesión con la misma cuenta.</div>
     <div class="actions" style="margin-top:10px"><button class="btn primary" data-tab="gdrive">${I.cloud}Importar música de mi Drive</button><button class="btn" data-act="connsync">Sincronizar ahora</button>
@@ -2337,6 +2341,124 @@ async function ponerImagen() {
   inp.click();
 }
 let miniToque = 0;
+/* ---------- v31: carpetas con todas sus opciones, búsqueda de YouTube dentro de la app, radio de fábrica ---------- */
+
+/* Opciones de una carpeta (mantener pulsada, o ⋯ dentro de la carpeta). */
+async function carpetaOpciones(id) {
+  const fav = id === '__fav', c = fav ? { id, name: 'Favoritas' } : carpeta(id); if (!c) return;
+  const ts = sortedTracks().filter(t => fav ? t.fav : t.carpeta === id), ids = ts.map(t => t.id), n = ts.length + (ts.length === 1 ? ' canción' : ' canciones');
+  const ops = [{ id: 'play', label: '▶ Reproducir' }, { id: 'shuf', label: '🔀 Reproducir en aleatorio' }];
+  if (!fav) ops.push({ id: 'ren', label: 'Editar nombre' }, { id: 'mover', label: 'Mover su contenido a otra carpeta' }, { id: 'sacar', label: 'Sacar todo a la biblioteca (sin carpeta)' });
+  ops.push({ id: 'pl', label: 'Crear una playlist con su contenido' }, { id: 'favs', label: fav ? 'Quitar todas de Favoritas' : '♥ Añadir todo a Favoritas' },
+    { id: 'env', label: 'Enviar / compartir (Bluetooth, WhatsApp, Drive…)' });
+  if (!fav) ops.push({ id: 'del', label: 'Eliminar carpeta (las canciones vuelven a la biblioteca)', danger: true }, { id: 'delt', label: 'Eliminar carpeta y sus canciones', danger: true });
+  const o = await askOptions(c.name, n, ops); if (!o) return;
+  if ((o !== 'ren' && o !== 'del') && !ts.length) { toast('La carpeta está vacía'); return; }
+  if (o === 'play') startQueue(ids, 0, c.name);
+  else if (o === 'shuf') startQueue(ids, Math.floor(Math.random() * ids.length), c.name, true);
+  else if (o === 'ren') { const v = await askText('Nombre de la carpeta', c.name); if (v) { c.name = v.trim().slice(0, 60) || c.name; await dbPut('carpetas', c); toast('Carpeta renombrada'); } }
+  else if (o === 'mover') {
+    const d = await askOptions('Mover ' + n + ' a…', '', [...S.carpetas.filter(x => x.id !== id).map(x => ({ id: x.id, label: x.name })), { id: '__nueva', label: 'Nueva carpeta…' }]); if (!d) return;
+    const dest = d === '__nueva' ? await crearDesdeDialogo() : d; if (!dest) return;
+    for (const t of ts) { t.carpeta = dest; await dbPut('tracks', t); } toast(n + ' movidas a «' + carpeta(dest).name + '»');
+    if (await askConfirm('¿Eliminar la carpeta vacía «' + c.name + '»?', 'Ya no tiene canciones.', 'Eliminar')) await carpetaBorrar(c, false);
+  } else if (o === 'sacar') { for (const t of ts) { t.carpeta = ''; await dbPut('tracks', t); } toast(n + ' en la biblioteca'); }
+  else if (o === 'pl') { const p = { id: uid(), name: c.name, trackIds: ids.slice(), created: Date.now() }; S.playlists.push(p); await dbPut('playlists', p); toast('Playlist «' + p.name + '» creada'); }
+  else if (o === 'favs') { for (const t of ts) { t.fav = fav ? 0 : 1; await dbPut('tracks', t); } toast(fav ? 'Quitadas de Favoritas' : n + ' en Favoritas'); }
+  else if (o === 'env') { SEL.ids = new Set(ids.slice(0, 20)); await selAccion('enviar'); SEL.ids.clear(); return; }
+  else if (o === 'del') { if (await askConfirm('¿Eliminar la carpeta «' + c.name + '»?', 'Las canciones no se pierden: vuelven a la biblioteca sin carpeta.', 'Eliminar')) await carpetaBorrar(c, false); }
+  else if (o === 'delt') { if (await askConfirm('¿Eliminar «' + c.name + '» y sus ' + n + '?', 'Se borran del equipo y de las playlists. No se puede deshacer.', 'Eliminar todo')) await carpetaBorrar(c, true); }
+  $('#header').innerHTML = ''; render();
+}
+async function carpetaBorrar(c, conCanciones) {
+  for (const t of sortedTracks().filter(x => x.carpeta === c.id)) { if (conCanciones) await removeTrack(t.id); else { t.carpeta = ''; await dbPut('tracks', t); } }
+  await run(['carpetas'], 'readwrite', tx => { tx.objectStore('carpetas').delete(c.id); });
+  S.carpetas = S.carpetas.filter(x => x.id !== c.id); if (S.carpeta === c.id) S.carpeta = null; toast('Carpeta eliminada');
+}
+// Mantener pulsada una carpeta abre sus opciones
+document.addEventListener('pointerdown', e => {
+  const b = e.target.closest('[data-act="opencarpeta"][data-id]'); if (!b) return;
+  const x = e.clientX, y = e.clientY; let t = setTimeout(() => { t = null; SEL.saltarCarp = true; if (navigator.vibrate) try { navigator.vibrate(30); } catch (er) {} carpetaOpciones(b.dataset.id); }, 600);
+  const fin = ev => { if (ev.type !== 'pointermove' || Math.abs(ev.clientX - x) + Math.abs(ev.clientY - y) > 12) { if (t) clearTimeout(t); quitar(); } };
+  const quitar = () => { ['pointermove', 'pointerup', 'pointercancel'].forEach(n => document.removeEventListener(n, fin)); };
+  ['pointermove', 'pointerup', 'pointercancel'].forEach(n => document.addEventListener(n, fin));
+}, true);
+
+/* Búsqueda de YouTube dentro de la app (sin salir a la página). Prueba en orden:
+   clave oficial de YouTube (si se configuró) → motor del PC (si está conectado) → servicios públicos Piped. */
+const YT_CLAVE = '';
+const PIPED = ['https://api.piped.private.coffee', 'https://pipedapi.kavin.rocks', 'https://pipedapi.adminforge.de', 'https://pipedapi.leptons.xyz', 'https://piped-api.lunar.icu', 'https://pipedapi.r4fo.com'];
+async function conTiempo(url, ms) { const ac = new AbortController(); const to = setTimeout(() => ac.abort(), ms); try { return await fetch(url, { signal: ac.signal }); } finally { clearTimeout(to); } }
+async function ytpBuscarDentro(q) {
+  q = (q || '').trim(); if (!q) return;
+  YTP.q = q; YTP.buscando = true; YTP.error = ''; YTP.res = []; render();
+  let res = null;
+  const clave = lsGet('fono.ytclave', '') || YT_CLAVE;
+  if (clave) try {
+    const r = await conTiempo('https://www.googleapis.com/youtube/v3/search?' + new URLSearchParams({ part: 'snippet', type: 'video', maxResults: '25', q, key: clave }), 9000);
+    if (r.ok) res = ((await r.json()).items || []).map(x => ({ id: x.id.videoId, t: x.snippet.title, c: x.snippet.channelTitle, d: 0 }));
+  } catch (e) {}
+  if (!res && typeof motorOn === 'function' && motorOn()) try {
+    const r = await api('buscar', { q, tipo: 'videos' });
+    if (r.ok && r.r && r.r.items) res = r.r.items.filter(x => x.id && (!x.t || x.t === 'v')).map(x => ({ id: x.id, t: x.title, c: x.ch, d: x.dur || 0 }));
+  } catch (e) {}
+  if (!res) for (const base of PIPED) {
+    try {
+      const r = await conTiempo(base + '/search?' + new URLSearchParams({ q, filter: 'videos' }), 7000); if (!r.ok) continue;
+      const j = await r.json(); const its = (j.items || []).filter(x => x.url && /watch\?v=/.test(x.url));
+      if (its.length) { res = its.map(x => ({ id: x.url.split('v=')[1].slice(0, 11), t: x.title, c: x.uploaderName, d: x.duration > 0 ? x.duration : 0 })); break; }
+    } catch (e) {}
+  }
+  YTP.buscando = false;
+  if (res) YTP.res = res.slice(0, 30);
+  else YTP.error = navigator.onLine === false ? 'No hay internet.' : 'Los buscadores de YouTube no respondieron ahora. Prueba otra vez en un momento, conecta el motor del PC, o pega el enlace del video abajo.';
+  if (S.tab === 'ytplay') render();
+}
+/* Reproductor de YouTube incrustado; escucha sus avisos (sin la librería de YouTube, que choca con nombres de la app). */
+function ytpMontar() {
+  const div = $('#ytpPlayer'); if (!div || (!YTP.id && !YTP.lista)) return;
+  const q = new URLSearchParams({ autoplay: '1', playsinline: '1', rel: '0', enablejsapi: '1', origin: location.origin });
+  if (YTP.lista) q.set('list', YTP.lista);
+  const f = document.createElement('iframe');
+  f.src = 'https://www.youtube-nocookie.com/embed/' + (YTP.id || 'videoseries') + '?' + q;
+  f.title = 'Video de YouTube'; f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true;
+  f.referrerPolicy = 'strict-origin-when-cross-origin';
+  f.addEventListener('load', () => { const hola = () => { try { f.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 'ytp', channel: 'widget' }), '*'); } catch (e) {} };
+    hola(); setTimeout(hola, 600); setTimeout(hola, 1500); });
+  div.replaceWith(f);
+}
+window.addEventListener('message', e => {
+  if (!/^https:\/\/www\.youtube(-nocookie)?\.com$/.test(e.origin)) return;
+  let d; try { d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch (er) { return; }
+  if (d && d.event === 'onError') ytpNoSeVe(+d.info);
+});
+function ytpNoSeVe(codigo) {
+  if (![100, 101, 150].includes(codigo) || !YTP.id) return;
+  YTP.bloq = YTP.bloq || new Set(); YTP.bloq.add(YTP.id);
+  const res = YTP.res || [], i = res.findIndex(x => x.id === YTP.id);
+  const sig = i >= 0 ? res.slice(i + 1).find(x => !YTP.bloq.has(x.id)) : null;
+  if (sig && (YTP.saltos = (YTP.saltos || 0) + 1) <= 8) { toast('Ese video solo se puede ver en YouTube: paso al siguiente'); ytpTocar('https://youtu.be/' + sig.id); }
+  else { YTP.saltos = 0; toast('Ese video solo se puede ver en YouTube. Toca «Abrir en YouTube» o elige otro de la lista.'); if (S.tab === 'ytplay') render(); }
+}
+function ytpResultadosHTML() {
+  if (YTP.buscando) return '<div class="empty"><b>Buscando en YouTube…</b>«' + esc(YTP.q) + '»</div>';
+  if (YTP.error) return '<div class="empty"><b>No se pudo buscar</b>' + esc(YTP.error) + '</div>';
+  if (!YTP.res || !YTP.res.length) return '';
+  return `<div class="sub" style="margin:4px 2px 8px">Resultados de «${esc(YTP.q)}» · toca uno para verlo aquí</div>
+    <ul class="list ytp-res">${YTP.res.map((x, i) => `<li class="row${x.id === YTP.id ? ' cur' : ''}"><button class="row-main" data-act="ytpres" data-i="${i}" style="padding-right:10px">
+      <span class="tile ytp-mini"><img src="https://i.ytimg.com/vi/${esc(x.id)}/mqdefault.jpg" alt="" loading="lazy" onerror="this.remove()"></span>
+      <span class="meta"><span class="t">${esc(x.t)}</span><span class="s">${esc([x.c, x.d ? fmt(x.d) : '', YTP.bloq && YTP.bloq.has(x.id) ? 'Solo se ve en YouTube' : ''].filter(Boolean).join(' · '))}</span></span></button></li>`).join('')}</ul>`;
+}
+
+/* Radio de fábrica (FM/AM por antena): se prueba una por una la app de radio que trae el equipo. */
+const FM_TODAS = [['com.syu.radio', 'FYT / SYU'], ['com.microntek.radio', 'MTCD / MTCE'], ['com.caf.fmradio', 'Qualcomm FM'], ['com.android.fmradio', 'FM de Android'],
+  ['com.mediatek.fmradio', 'MediaTek FM'], ['com.hzbhd.radio', 'HZBHD'], ['com.ts.radio', 'TS'], ['com.hct.radio', 'HCT'], ['com.autochips.radio', 'Autochips'],
+  ['com.nwd.radio', 'NWD'], ['com.roadrover.radio', 'Roadrover'], ['com.zhonghong.radio', 'Zhonghong'], ['com.tw.radio', 'TW'], ['com.ecar.radio', 'eCar'],
+  ['com.android.radio', 'Radio Android'], ['com.mtk.fmradio', 'MTK FM'], ['com.yf.radio', 'YF']];
+function fmProbar(i) {
+  if (i >= FM_TODAS.length) { lsSet('fono.fmidx', ''); toast('Ninguna de la lista abrió. Mándame una foto del icono de la radio en el menú de apps del equipo.'); render(); return; }
+  lsSet('fono.fmidx', String(i)); lsSet('fono.fmapp', FM_TODAS[i][0]); fmAbrir(FM_TODAS[i][0]);
+}
 /* ---------- v30: descargas a prueba de reconexiones, cola por playlist, selección múltiple y letra karaoke ---------- */
 
 /* Mapas de descargas que sobreviven a cerrar la app o a perder la conexión con el motor:
@@ -2741,15 +2863,18 @@ function renderYTP(head, main) {
     <button class="btn primary">${I.search}Buscar</button></form>
     <div class="chips">${['Música 2026', 'Éxitos en español', 'Reggaetón', 'Salsa', 'Cumbia', 'Rock en español', 'Baladas', 'Bachata', 'Vallenato', 'Música para manejar']
       .map(g => `<button class="chip" data-act="ytpq" data-q="${esc(g)}">${esc(g)}</button>`).join('')}</div>`;
+  $('#ytpq').value = YTP.q || '';
   const src = YTP.id ? `https://www.youtube-nocookie.com/embed/${YTP.id}?autoplay=1&playsinline=1&rel=0${YTP.lista ? '&list=' + YTP.lista : ''}`
     : YTP.lista ? `https://www.youtube-nocookie.com/embed/videoseries?list=${YTP.lista}&autoplay=1&playsinline=1&rel=0` : '';
-  let h = src ? `<div class="ytp-video"><iframe src="${src}" title="Video de YouTube" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+  let h = src ? `<div class="ytp-video"><div id="ytpPlayer"></div></div>
       <div class="actions" style="margin:10px 0 4px"><a class="btn" href="https://www.youtube.com/${YTP.id ? 'watch?v=' + YTP.id : 'playlist?list=' + YTP.lista}" target="_blank" rel="noopener">${I.yt}Abrir en YouTube</a>
       <button class="btn" data-act="ytpcerrar">${I.x}Cerrar video</button></div>
       <div class="sub" style="margin:0 2px 12px">Si dice «Video no disponible», su dueño no deja verlo fuera de YouTube: tócalo en «Abrir en YouTube».</div>`
-    : `<div class="ytp-vacio">${I.yt}<b>Busca arriba o pega un enlace</b><span>La búsqueda abre la página de YouTube. Para verlo aquí dentro: en YouTube toca <b>Compartir → Copiar enlace</b>, vuelve y pégalo abajo.</span></div>`;
+    : (YTP.res && YTP.res.length) || YTP.buscando || YTP.error ? '' : `<div class="ytp-vacio">${I.yt}<b>Busca arriba</b><span>Los resultados salen aquí mismo y el video se ve dentro de la app. También puedes pegar abajo el enlace de un video.</span></div>`;
+  h += ytpResultadosHTML();
   h += `<form class="find-form" id="ytpLink" style="margin:6px 0 14px"><input class="search" id="ytpl" type="text" inputmode="url" placeholder="Pega aquí el enlace de YouTube (youtu.be/… o youtube.com/watch?v=…)" autocomplete="off" aria-label="Enlace de YouTube">
     <button class="btn primary">${I.play}Ver aquí</button></form>`;
+  if (YTP.q && !YTP.buscando) h += `<div class="actions" style="margin:-6px 0 12px"><button class="btn" data-act="ytpfuera">${I.yt}Ver «${esc(YTP.q)}» en la página de YouTube</button></div>`;
   if (YTP.hist.length) h += `<div class="sub" style="margin:0 2px 8px">Vistos hace poco</div><ul class="list">${YTP.hist.map((x, i) => `<li class="row${x.k === (YTP.id || 'L' + YTP.lista) ? ' cur' : ''}">
       <button class="row-main" data-act="ytph" data-i="${i}" style="padding-right:10px"><span class="tile" style="--h:${hue(x.t)}">${x.id ? `<img src="https://i.ytimg.com/vi/${x.id}/mqdefault.jpg" alt="" loading="lazy" onerror="this.remove()">` : I.list}</span>
       <span class="meta"><span class="t">${esc(x.t)}</span><span class="s">YouTube</span></span></button></li>`).join('')}</ul>`;
@@ -2944,15 +3069,17 @@ async function fmElegir() {
 (function () { const m = /[?&]fmfallo=([^&]+)/.exec(location.search); if (!m) return;
   try { history.replaceState(null, '', location.pathname); } catch (e) {}
   const pkg = decodeURIComponent(m[1]); if (lsGet('fono.fmapp', '') === pkg) lsSet('fono.fmapp', '');
-  setTimeout(() => { S.tab = 'radio'; R.modo = 'fm'; $('#header').innerHTML = ''; render(); toast('Esa app de radio no está en este equipo. Elige otra de la lista.'); }, 1500); })();
+  setTimeout(() => { S.tab = 'radio'; R.modo = 'fm'; $('#header').innerHTML = ''; render(); toast(lsGet('fono.fmidx', '') !== '' ? 'Esa no era. Toca «Probar la siguiente».' : 'Esa app de radio no está en este equipo. Elige otra de la lista.'); }, 1500); })();
 function renderFM() {
   const pkg = lsGet('fono.fmapp', ''), nom = (FM_APPS.find(x => x[0] === pkg) || [pkg, pkg])[1];
   return `<div class="fm-card">
     <div class="fm-dial" aria-hidden="true"><span>FM</span><b>87.5 ─ 108.0</b><span>AM</span><b>530 ─ 1710</b></div>
     <div class="fm-txt"><b>Radio FM · AM por antena</b>
+      ${lsGet('fono.fmidx', '') !== '' ? `<div class="us-paso" style="margin-bottom:12px"><b>No abrió «${esc(FM_TODAS[+lsGet('fono.fmidx', '0')][1])}» (${+lsGet('fono.fmidx', '0') + 1} de ${FM_TODAS.length})</b>
+        <div class="actions" style="margin-top:8px"><button class="btn primary" data-act="fmsig">Probar la siguiente</button><button class="btn" data-act="fmstop">Parar</button></div></div>` : ''}
       <p><b>Fonoteca no puede hacer sonar la antena.</b> Android solo deja usar el sintonizador FM/AM a la app de radio que viene de fábrica en el equipo; ninguna app instalada (ni web ni APK) tiene acceso a ese módulo. Por eso aquí no suena nada: este botón abre la radio del equipo, y ahí tienes FM/AM, escanear, presintonías y favoritas. Para volver, usa el botón de apps recientes.</p>
       <div class="actions"><button class="btn primary" data-act="fmabrir">${I.radio}${pkg ? 'Abrir la radio del equipo' : 'Elegir y abrir la radio del equipo'}</button>
-      <button class="btn" data-act="fmelegir">Cambiar app</button></div>
+      <button class="btn" data-act="fmauto">Buscar la radio del equipo</button><button class="btn" data-act="fmelegir">Elegir de la lista</button></div>
       ${pkg ? `<div class="sub" style="margin-top:8px">App elegida: ${esc(nom)}</div>` : ''}
     </div></div>
     <div class="fm-tips"><div><b>Escanear</b><span>En la app de radio: botón «Buscar», «Scan» o «Auto».</span></div><div><b>Guardar</b><span>Mantén pulsado un número de presintonía (1–6).</span></div>
@@ -3209,13 +3336,16 @@ document.addEventListener('click', async e => {
   const ids = JSON.parse($('#main').dataset.ids || '[]');
   const ctx = S.tab === 'find' && S.find.album ? S.find.album.title : S.tab === 'lists' && playlist(S.listId) ? playlist(S.listId).name : 'Todas las canciones';
   if (SEL.saltar) { SEL.saltar = false; if (act === 'play') return; }
+  if (SEL.saltarCarp) { SEL.saltarCarp = false; if (act === 'opencarpeta') return; }
   if (SEL.on && (act === 'play' || act === 'more') && id && S.tracks.has(id)) { if (SEL.ids.has(id)) SEL.ids.delete(id); else SEL.ids.add(id); selPintar(); return; }
   if (act === 'selmodo') { SEL.on = !SEL.on; SEL.ids.clear(); render(); return; }
   if (act === 'selop') { selAccion(b.dataset.op); return; }
   if (act.indexOf('qq') === 0) { colaAccion(act, b); return; }
   if (act.indexOf('us') === 0 && ['usgoo', 'usok', 'uslater', 'usmas'].includes(act)) { usAccion(act, b); return; }
   if (act === 'tema') { temaColor(b.dataset.c); render(); toast('Tema: ' + (TEMAS.find(x => x[0] === b.dataset.c) || TEMAS[0])[1]); return; }
-  if (act === 'ytpq') { ytpBuscar(b.dataset.q); return; }
+  if (act === 'ytpq') { ytpBuscarDentro(b.dataset.q); return; }
+  if (act === 'ytpres') { const x = YTP.res[+b.dataset.i]; if (x) { YTP.saltos = 0; ytpTocar('https://youtu.be/' + x.id); } return; }
+  if (act === 'ytpfuera') { ytpBuscar(YTP.q); return; }
   if (act === 'ytph') { const x = YTP.hist[+b.dataset.i]; if (x) ytpTocar(x.id ? 'https://youtu.be/' + x.id + (x.lista ? '?list=' + x.lista : '') : 'https://www.youtube.com/playlist?list=' + x.lista); return; }
   if (act === 'ytpcerrar') { YTP.id = ''; YTP.lista = ''; render(); return; }
   if (act.indexOf('dj') === 0) { djAccion(act, b); return; }
@@ -3223,6 +3353,9 @@ document.addEventListener('click', async e => {
   if (act === 'rgen' || act === 'rpais' || act === 'rplay' || act === 'rfav') { radioAccion(act, b); return; }
   if (act === 'rmodo') { R.modo = b.dataset.m; lsSet('fono.rmodo', R.modo); $('#header').innerHTML = ''; render(); $('#main').scrollTop = 0; return; }
   if (act === 'fmabrir') { fmAbrir(); return; }
+  if (act === 'fmauto') { fmProbar(0); return; }
+  if (act === 'fmsig') { fmProbar(+lsGet('fono.fmidx', '0') + 1); return; }
+  if (act === 'fmstop') { lsSet('fono.fmidx', ''); render(); return; }
   if (act === 'fmelegir') { fmElegir(); return; }
   if (act.indexOf('gd') === 0) { gdAccion(act, b); return; }
   if (act === 'play') { const i = pos !== undefined ? pos : ids.indexOf(id); if (id === P.cur && P.ctx === ctx) { $('#np').classList.add('open'); if (audio.paused) toggle(); } else startQueue(ids, Math.max(0, i), ctx); }
@@ -3284,7 +3417,7 @@ document.addEventListener('submit', e => {
   else if (e.target.id === 'spLink') { e.preventDefault(); const v = $('#spl').value.trim(); if (v) { $('#spl').blur(); spAbrir(v); } }
   else if (e.target.id === 'sitioForm') { e.preventDefault(); sitioAnadir(); }
   else if (e.target.id === 'usForm') { e.preventDefault(); usNuevo(); }
-  else if (e.target.id === 'ytpForm') { e.preventDefault(); ytpBuscar($('#ytpq').value); }
+  else if (e.target.id === 'ytpForm') { e.preventDefault(); $('#ytpq').blur(); ytpBuscarDentro($('#ytpq').value); }
   else if (e.target.id === 'ytpLink') { e.preventDefault(); const v = $('#ytpl').value.trim(); if (v) ytpTocar(v); }
   else if (e.target.id === 'gdForm') { e.preventDefault(); GD.q = $('#gdq').value.trim(); $('#gdq').blur(); GD.sel.clear(); gdCargar(); }
   else if (e.target.id === 'radioForm') { e.preventDefault(); const v = $('#radioq').value.trim(); R.q = v; $('#radioq').blur(); R.vista = v ? 'q:' + v : 'top'; R.clave = ''; R.error = ''; render(); }
@@ -3868,7 +4001,7 @@ function gisCargar(fresco) {
   return _gisP;
 }
 const RE_GCID = /^[0-9][0-9a-z_-]*\.apps\.googleusercontent\.com$/i;
-const MSG_TC = 'Google no abrió bien el inicio de sesión. Cierra y abre la app y prueba otra vez; si sigue, revisa que el ID de cliente esté completo (termina en .apps.googleusercontent.com, sin comillas ni espacios) y ten internet sin modo privado. (v30)';
+const MSG_TC = 'Google no abrió bien el inicio de sesión. Cierra y abre la app y prueba otra vez; si sigue, revisa que el ID de cliente esté completo (termina en .apps.googleusercontent.com, sin comillas ni espacios) y ten internet sin modo privado. (v31)';
 // interactivo: el usuario tocó «Entrar». auto: reconexión al abrir la app (nunca saca de la app).
 function gToken(interactivo, auto) {
   return new Promise((res, rej) => {
@@ -3979,7 +4112,7 @@ async function cuentaConfigurar() {
     const v = await pedirId();
     if (v === null) return false;
     const limpio = limpiarId(v);
-    if (limpio && !RE_GCID.test(limpio)) { toast('Ese ID no parece válido. Debe verse así: 123456789012-abc…xyz.apps.googleusercontent.com (leí: «' + limpio.slice(0, 40) + (limpio.length > 40 ? '…' : '') + '»). (v30)'); continue; }
+    if (limpio && !RE_GCID.test(limpio)) { toast('Ese ID no parece válido. Debe verse así: 123456789012-abc…xyz.apps.googleusercontent.com (leí: «' + limpio.slice(0, 40) + (limpio.length > 40 ? '…' : '') + '»). (v31)'); continue; }
     N.clientId = limpio || ID_APP; lsSet('fono.gid', limpio); N.errId = false; N.errCon = '';
     toast(N.clientId ? 'ID de cliente guardado' : 'ID de cliente borrado');
     if (S.tab === 'conn') render(); else abrirMotor();
@@ -3999,7 +4132,7 @@ async function cuentaEntrar(auto, abrirHoja) {
     await gToken(true, auto);
     N.email = await gEmail();
     lsSet('fono.gmail', N.email); lsSet('fono.gses', '1'); N.st = 'on'; N.errId = false; N.errCon = '';
-    if (!auto) toast('Cuenta conectada: ' + N.email + ' (v30)');
+    if (!auto) toast('Cuenta conectada: ' + N.email + ' (v31)');
     sincronizar(auto, abrirHoja);
   } catch (e) {
     N.st = 'off'; N.token = ''; lsSet('fono.gses', '0');
