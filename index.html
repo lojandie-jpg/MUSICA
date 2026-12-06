@@ -1028,6 +1028,15 @@ html.claro .side-info .brujula .aro,html.dia .side-info .brujula .aro{filter:non
 html.claro .side-info .brujula .flecha,html.dia .side-info .brujula .flecha{filter:drop-shadow(0 1px 2px rgba(var(--acc-rgb),.45))}
 html.claro .side-info .brujula .centro,html.dia .side-info .brujula .centro{fill:#ffffff}
 html.radio.claro .side-info .brujula em b,html.radio.dia .side-info .brujula em b{color:#0c1828}
+/* v37: de día la flecha y el aro llevan un borde intenso (tono oscuro del mismo tema) para verse sobre blanco */
+html.claro .side-info .brujula .bj-a,html.dia .side-info .brujula .bj-a{stop-color:var(--accent)}
+html.claro .side-info .brujula .bj-b,html.dia .side-info .brujula .bj-b{stop-color:var(--accent);stop-color:color-mix(in srgb,var(--accent) 62%,#000)}
+html.claro .side-info .brujula .flecha,html.dia .side-info .brujula .flecha{stroke:#0c1828;stroke:color-mix(in srgb,var(--accent) 45%,#000);stroke-width:1.8;stroke-linejoin:round;paint-order:stroke;filter:drop-shadow(0 1px 2px rgba(0,0,0,.3))}
+html.claro .side-info .brujula .aro,html.dia .side-info .brujula .aro{stroke-width:2.2}
+html.claro .side-info .brujula .escala,html.dia .side-info .brujula .escala{opacity:.55}
+html.claro .side-info .brujula .norte,html.dia .side-info .brujula .norte{fill:var(--accent);fill:color-mix(in srgb,var(--accent) 62%,#000)}
+html.claro .side-info .brujula em small,html.dia .side-info .brujula em small{color:var(--accent);color:color-mix(in srgb,var(--accent) 75%,#000)}
+.side-info .brujula .flecha{stroke:rgba(255,255,255,.55);stroke-width:.8;stroke-linejoin:round}
 @media (max-height:560px){ .side-info .brujula svg{width:40px;height:40px} .side-info .brujula em b{font-size:16px} .side-info .brujula em small{font-size:11px} }
 </style>
 </head>
@@ -2015,7 +2024,7 @@ function renderFind(head, main) {
 /* ---------- conectar: tu correo para sincronizar + compartir y recibir canciones ---------- */
 function renderConn(head, main) {
   head.innerHTML = `<div class="head-row"><h1>Conectar</h1><span style="flex:1"></span>${pillCuenta()}${pillMotor()}</div>`;
-  let h = '<div class="head2"><span class="meta"><span class="t" style="font-size:17px">Tu correo (Gmail)</span><span class="s">Copia tu música entre teléfono, radio y computadora con tu cuenta · versión 36</span></span></div>';
+  let h = '<div class="head2"><span class="meta"><span class="t" style="font-size:17px">Tu correo (Gmail)</span><span class="s">Copia tu música entre teléfono, radio y computadora con tu cuenta · versión 37</span></span></div>';
   if (N.busy) h += `<div class="empty" style="margin-top:8px"><b>${esc(N.nota || 'Conectando con Google…')}</b>La sincronización va en marcha; al terminar verás aquí el resultado.</div>`;
   else if (N.token) h += `<div class="empty" style="margin-top:8px"><b style="overflow-wrap:anywhere">${esc(N.email || 'Cuenta de Google')}</b>Conectada. Tus canciones se copian a tu Google Drive y llegan solas a cualquier dispositivo donde inicies sesión con la misma cuenta.</div>
     <div class="actions" style="margin-top:10px"><button class="btn primary" data-tab="gdrive">${I.cloud}Importar música de mi Drive</button><button class="btn" data-act="connsync">Sincronizar ahora</button>
@@ -2508,7 +2517,7 @@ function selResumen() {
   return [a ? a + (a === 1 ? ' canción' : ' canciones') : '', b ? b + (b === 1 ? ' carpeta' : ' carpetas') : ''].filter(Boolean).join(' + ') || '0 elegidas';
 }
 
-/* DJ: mix mágico de ~1 minuto (v36). Para cada canción se busca el CORO: la parte que más se repite
+/* DJ: mix mágico de ~1 minuto (v37). Para cada canción se busca el CORO: la parte que más se repite
    (misma armonía/notas varias veces en la canción) y que suena con más fuerza. Las canciones entran
    y salen con un fundido largo y suave (curva de igual potencia), el bajo de la que entra se suma a la
    mitad del cruce y la que sale se apaga cerrando los agudos, como en una mezcla de DJ. */
@@ -4618,7 +4627,7 @@ function gisCargar(fresco) {
   return _gisP;
 }
 const RE_GCID = /^[0-9][0-9a-z_-]*\.apps\.googleusercontent\.com$/i;
-const MSG_TC = 'Google no abrió bien el inicio de sesión. Cierra y abre la app y prueba otra vez; si sigue, revisa que el ID de cliente esté completo (termina en .apps.googleusercontent.com, sin comillas ni espacios) y ten internet sin modo privado. (v36)';
+const MSG_TC = 'Google no abrió bien el inicio de sesión. Cierra y abre la app y prueba otra vez; si sigue, revisa que el ID de cliente esté completo (termina en .apps.googleusercontent.com, sin comillas ni espacios) y ten internet sin modo privado. (v37)';
 // interactivo: el usuario tocó «Entrar». auto: reconexión al abrir la app (nunca saca de la app).
 function gToken(interactivo, auto) {
   return new Promise((res, rej) => {
@@ -4729,7 +4738,7 @@ async function cuentaConfigurar() {
     const v = await pedirId();
     if (v === null) return false;
     const limpio = limpiarId(v);
-    if (limpio && !RE_GCID.test(limpio)) { toast('Ese ID no parece válido. Debe verse así: 123456789012-abc…xyz.apps.googleusercontent.com (leí: «' + limpio.slice(0, 40) + (limpio.length > 40 ? '…' : '') + '»). (v36)'); continue; }
+    if (limpio && !RE_GCID.test(limpio)) { toast('Ese ID no parece válido. Debe verse así: 123456789012-abc…xyz.apps.googleusercontent.com (leí: «' + limpio.slice(0, 40) + (limpio.length > 40 ? '…' : '') + '»). (v37)'); continue; }
     N.clientId = limpio || ID_APP; lsSet('fono.gid', limpio); N.errId = false; N.errCon = '';
     toast(N.clientId ? 'ID de cliente guardado' : 'ID de cliente borrado');
     if (S.tab === 'conn') render(); else abrirMotor();
@@ -4749,7 +4758,7 @@ async function cuentaEntrar(auto, abrirHoja) {
     await gToken(true, auto);
     N.email = await gEmail();
     lsSet('fono.gmail', N.email); lsSet('fono.gses', '1'); N.st = 'on'; N.errId = false; N.errCon = '';
-    if (!auto) toast('Cuenta conectada: ' + N.email + ' (v36)');
+    if (!auto) toast('Cuenta conectada: ' + N.email + ' (v37)');
     sincronizar(auto, abrirHoja);
   } catch (e) {
     N.st = 'off'; N.token = ''; lsSet('fono.gses', '0');
