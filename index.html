@@ -951,7 +951,7 @@ html[data-color="champan"][data-color="champan"]{--accent:#f5c46b;--accent2:#e07
 html[data-color="rubi"][data-color="rubi"]{--accent:#ff3d6e;--accent2:#ff9a3d;--acc-rgb:255,61,110;--acc2-rgb:255,154,61;--accent-ink:#1a0008;--glow:0 0 14px rgba(255,61,110,.5)}
 html[data-color="lavanda"][data-color="lavanda"]{--accent:#b18cff;--accent2:#5ce1e6;--acc-rgb:177,140,255;--acc2-rgb:92,225,230;--accent-ink:#120a24;--glow:0 0 14px rgba(177,140,255,.5)}
 html[data-color="artico"][data-color="artico"]{--accent:#9fe7ff;--accent2:#e9f6ff;--acc-rgb:159,231,255;--acc2-rgb:233,246,255;--accent-ink:#04202b;--glow:0 0 14px rgba(159,231,255,.45)}
-.modos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.modos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .tema.modo{flex-direction:row;justify-content:center;padding:10px 6px}
 .si-fila{display:flex;align-items:center;gap:10px}
 .brujula{display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--accent)}
@@ -1038,6 +1038,16 @@ html.claro .side-info .brujula .norte,html.dia .side-info .brujula .norte{fill:v
 html.claro .side-info .brujula em small,html.dia .side-info .brujula em small{color:var(--accent);color:color-mix(in srgb,var(--accent) 75%,#000)}
 .side-info .brujula .flecha{stroke:rgba(255,255,255,.55);stroke-width:.8;stroke-linejoin:round}
 @media (max-height:560px){ .side-info .brujula svg{width:40px;height:40px} .side-info .brujula em b{font-size:16px} .side-info .brujula em small{font-size:11px} }
+/* ===== v38: minimizar / volver a Canciones desde el reproductor ampliado ===== */
+.np-salir{visibility:hidden;width:44px;height:44px}
+html.radio .np-salir{visibility:visible}
+html.radio #npClose,html.radio .np-salir{display:inline-flex;align-items:center;gap:8px;width:auto;height:48px;padding:0 20px 0 14px;border-radius:999px;
+  background:rgba(var(--acc-rgb),.16);border:1.5px solid rgba(var(--acc-rgb),.65);color:var(--ink);font:600 17px/1 var(--font,inherit);letter-spacing:.3px;
+  box-shadow:0 0 14px rgba(var(--acc-rgb),.25);cursor:pointer;position:relative;z-index:5}
+html.radio #npClose svg,html.radio .np-salir svg{width:24px;height:24px;flex:none}
+html.radio #npClose:active,html.radio .np-salir:active{transform:scale(.96);background:rgba(var(--acc-rgb),.3)}
+html.radio.claro #npClose,html.radio.claro .np-salir,html.radio.dia #npClose,html.radio.dia .np-salir{background:#ffffff;color:#0c1828;border-color:var(--accent);box-shadow:0 1px 6px rgba(0,0,0,.12)}
+@media (max-height:560px){ html.radio #npClose,html.radio .np-salir{height:40px;font-size:15px;padding:0 14px 0 10px} }
 </style>
 </head>
 <body>
@@ -1106,7 +1116,7 @@ html.claro .side-info .brujula em small,html.dia .side-info .brujula em small{co
   <div class="np-top">
     <button class="icon-btn" id="npClose" aria-label="Cerrar reproductor"></button>
     <div class="np-ctx" id="npCtx"></div>
-    <span class="icon-btn" aria-hidden="true"></span>
+    <button class="np-salir" id="npCanciones" aria-label="Volver a Canciones"></button>
   </div>
   <div class="np-art"><span class="tile" id="npTile"></span><button class="np-img" id="npImg" aria-label="Poner imagen del álbum o del artista"></button></div>
   <div class="np-title" id="npTitle"></div>
@@ -1691,7 +1701,7 @@ $('#miniOpen').addEventListener('click', () => {
 });
 $('#miniPrev').addEventListener('click', prev);
 $('#npImg').addEventListener('click', ponerImagen);
-$('#npClose').addEventListener('click', () => $('#np').classList.remove('open'));
+$('#npClose').addEventListener('click', () => npMinimizar());
 $('#miniPlay').addEventListener('click', toggle); $('#btnPlay').addEventListener('click', toggle);
 $('#miniNext').addEventListener('click', () => next(false)); $('#btnNext').addEventListener('click', () => next(false));
 $('#btnPrev').addEventListener('click', prev);
@@ -2024,7 +2034,7 @@ function renderFind(head, main) {
 /* ---------- conectar: tu correo para sincronizar + compartir y recibir canciones ---------- */
 function renderConn(head, main) {
   head.innerHTML = `<div class="head-row"><h1>Conectar</h1><span style="flex:1"></span>${pillCuenta()}${pillMotor()}</div>`;
-  let h = '<div class="head2"><span class="meta"><span class="t" style="font-size:17px">Tu correo (Gmail)</span><span class="s">Copia tu música entre teléfono, radio y computadora con tu cuenta · versión 37</span></span></div>';
+  let h = '<div class="head2"><span class="meta"><span class="t" style="font-size:17px">Tu correo (Gmail)</span><span class="s">Copia tu música entre teléfono, radio y computadora con tu cuenta · versión 38</span></span></div>';
   if (N.busy) h += `<div class="empty" style="margin-top:8px"><b>${esc(N.nota || 'Conectando con Google…')}</b>La sincronización va en marcha; al terminar verás aquí el resultado.</div>`;
   else if (N.token) h += `<div class="empty" style="margin-top:8px"><b style="overflow-wrap:anywhere">${esc(N.email || 'Cuenta de Google')}</b>Conectada. Tus canciones se copian a tu Google Drive y llegan solas a cualquier dispositivo donde inicies sesión con la misma cuenta.</div>
     <div class="actions" style="margin-top:10px"><button class="btn primary" data-tab="gdrive">${I.cloud}Importar música de mi Drive</button><button class="btn" data-act="connsync">Sincronizar ahora</button>
@@ -2517,7 +2527,7 @@ function selResumen() {
   return [a ? a + (a === 1 ? ' canción' : ' canciones') : '', b ? b + (b === 1 ? ' carpeta' : ' carpetas') : ''].filter(Boolean).join(' + ') || '0 elegidas';
 }
 
-/* DJ: mix mágico de ~1 minuto (v37). Para cada canción se busca el CORO: la parte que más se repite
+/* DJ: mix mágico de ~1 minuto (v38). Para cada canción se busca el CORO: la parte que más se repite
    (misma armonía/notas varias veces en la canción) y que suena con más fuerza. Las canciones entran
    y salen con un fundido largo y suave (curva de igual potencia), el bajo de la que entra se suma a la
    mitad del cruce y la que sale se apaga cerrando los agudos, como en una mezcla de DJ. */
@@ -2883,14 +2893,42 @@ function gpsIniciar() {
 /* Temas nuevos y modo día / noche (manual o automático por la hora). */
 setTimeout(() => { TEMAS.push(['esmeralda', 'Esmeralda', '#00e0a4', '#00b3ff'], ['champan', 'Champán', '#f5c46b', '#e07a5f'], ['rubi', 'Rubí', '#ff3d6e', '#ff9a3d'],
   ['lavanda', 'Lavanda', '#b18cff', '#5ce1e6'], ['artico', 'Ártico', '#9fe7ff', '#e9f6ff']); gpsIniciar(); }, 0);
+/* Día / noche automático, como Google Maps: 1) sensor de luz si la radio lo da al navegador;
+   2) modo noche del sistema (las radios lo activan con las luces o su sensor); 3) salida y puesta del sol del lugar. */
+const LUZ = { lux: null, noche: null, sisVivo: lsGet('fono.sisvivo', '0') === '1', mq: window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : null };
+try { if (LUZ.mq) LUZ.mq.addEventListener('change', () => { LUZ.sisVivo = true; lsSet('fono.sisvivo', '1'); modoRadio(); }); } catch (e) {}
+try {
+  if ('AmbientLightSensor' in window) { const sn = new AmbientLightSensor({ frequency: 1 });
+    sn.addEventListener('reading', () => { LUZ.lux = sn.illuminance; modoRadio(); }); sn.addEventListener('error', () => { LUZ.lux = null; }); sn.start(); }
+} catch (e) {}
+function solHoras(lat, lon, d) {
+  const r = Math.PI / 180, n = Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 864e5), g = 2 * Math.PI / 365 * (n - 1);
+  const eqt = 229.18 * (0.000075 + 0.001868 * Math.cos(g) - 0.032077 * Math.sin(g) - 0.014615 * Math.cos(2 * g) - 0.040849 * Math.sin(2 * g));
+  const dec = 0.006918 - 0.399912 * Math.cos(g) + 0.070257 * Math.sin(g) - 0.006758 * Math.cos(2 * g) + 0.000907 * Math.sin(2 * g) - 0.002697 * Math.cos(3 * g) + 0.00148 * Math.sin(3 * g);
+  const ha = Math.acos(Math.max(-1, Math.min(1, Math.cos(90.833 * r) / (Math.cos(lat * r) * Math.cos(dec)) - Math.tan(lat * r) * Math.tan(dec)))) / r;
+  const medio = 720 - 4 * lon - eqt; return [medio - 4 * ha, medio + 4 * ha];   // minutos UTC
+}
+function solArriba() {
+  let p = GPS.pos; if (p) lsSet('fono.pos2', JSON.stringify({ lat: +p.lat.toFixed(2), lon: +p.lon.toFixed(2) }));
+  else { try { p = JSON.parse(lsGet('fono.pos2', 'null')); } catch (e) {} }
+  if (!p) p = { lat: -4.0, lon: -79.2 };
+  const d = new Date(), [sale, pone] = solHoras(p.lat, p.lon, d), m = d.getUTCHours() * 60 + d.getUTCMinutes();
+  const en = (x, a, b) => { x = ((x % 1440) + 1440) % 1440; a = ((a % 1440) + 1440) % 1440; b = ((b % 1440) + 1440) % 1440; return a <= b ? x >= a && x < b : x >= a || x < b; };
+  return en(m, sale + 10, pone - 10);   // un poco de margen: al atardecer ya oscurece
+}
+function nocheAuto(m) {
+  if (LUZ.lux != null) { LUZ.noche = LUZ.noche ? LUZ.lux < 60 : LUZ.lux < 25; return LUZ.noche; }   // con margen para no parpadear en túneles
+  if (LUZ.mq && (m === 'vehiculo' || LUZ.sisVivo)) return LUZ.mq.matches;
+  return !solArriba();
+}
 function modoRadio() {
   if (!ES_RADIO) return;
-  const m = lsGet('fono.tema', 'auto'), h = new Date().getHours() + new Date().getMinutes() / 60;
-  const dia = m === 'light' || (m === 'auto' && h >= 6.5 && h < 18.5);
+  const m = lsGet('fono.tema', 'auto');
+  const dia = m === 'light' || ((m === 'auto' || m === 'vehiculo') && !nocheAuto(m));
   document.documentElement.classList.toggle('dia', dia);
   if (typeof claroActualizar === 'function') claroActualizar();
 }
-function modoPoner(m) { lsSet('fono.tema', m); temaAplicar(); modoRadio(); claroActualizar(); render(); toast(m === 'auto' ? 'Día y noche automático (por la hora)' : m === 'light' ? 'Modo día' : 'Modo noche'); }
+function modoPoner(m) { lsSet('fono.tema', m); temaAplicar(); modoRadio(); claroActualizar(); render(); toast(m === 'auto' ? 'Automático: sensor de luz, modo noche de la radio o la hora del sol' : m === 'vehiculo' ? 'Sigue el modo noche de la radio (como Google Maps)' : m === 'light' ? 'Modo día' : 'Modo noche'); }
 modoRadio(); setInterval(modoRadio, 60e3);
 /* ---------- v31: carpetas con todas sus opciones, búsqueda de YouTube dentro de la app, radio de fábrica ---------- */
 
@@ -3428,7 +3466,7 @@ function temaColor(c) {
 function temasHTML() {
   const act = lsGet('fono.color', '');
   const md = lsGet('fono.tema', 'auto');
-  return `<div class="temas"><div class="temas-h"><b>Día / noche</b></div><div class="modos">${[['auto', '🌗 Automático'], ['light', '☀ Día'], ['dark', '🌙 Noche']].map(([m, l]) => `<button class="tema modo${md === m ? ' on' : ''}" data-act="modo" data-m="${m}" aria-pressed="${md === m}">${l}</button>`).join('')}</div>
+  return `<div class="temas"><div class="temas-h"><b>Día / noche</b></div><div class="modos">${[['auto', '🌗 Automático'], ['vehiculo', '🚗 Vehículo'], ['light', '☀ Día'], ['dark', '🌙 Noche']].map(([m, l]) => `<button class="tema modo${md === m ? ' on' : ''}" data-act="modo" data-m="${m}" aria-pressed="${md === m}">${l}</button>`).join('')}</div>
     <div class="temas-h" style="margin-top:14px"><b>Tema de color</b><span>Solo cambia los colores, no las funciones</span></div>
     <div class="temas-g">${TEMAS.map(([id, n, a, b]) => `<button class="tema${act === id ? ' on' : ''}" data-act="tema" data-c="${id}" aria-pressed="${act === id}">
       <span class="tema-m" style="background:linear-gradient(135deg,${a},${b});box-shadow:0 0 14px ${a}88"></span><span>${n}</span></button>`).join('')}</div></div>`;
@@ -4627,7 +4665,7 @@ function gisCargar(fresco) {
   return _gisP;
 }
 const RE_GCID = /^[0-9][0-9a-z_-]*\.apps\.googleusercontent\.com$/i;
-const MSG_TC = 'Google no abrió bien el inicio de sesión. Cierra y abre la app y prueba otra vez; si sigue, revisa que el ID de cliente esté completo (termina en .apps.googleusercontent.com, sin comillas ni espacios) y ten internet sin modo privado. (v37)';
+const MSG_TC = 'Google no abrió bien el inicio de sesión. Cierra y abre la app y prueba otra vez; si sigue, revisa que el ID de cliente esté completo (termina en .apps.googleusercontent.com, sin comillas ni espacios) y ten internet sin modo privado. (v38)';
 // interactivo: el usuario tocó «Entrar». auto: reconexión al abrir la app (nunca saca de la app).
 function gToken(interactivo, auto) {
   return new Promise((res, rej) => {
@@ -4738,7 +4776,7 @@ async function cuentaConfigurar() {
     const v = await pedirId();
     if (v === null) return false;
     const limpio = limpiarId(v);
-    if (limpio && !RE_GCID.test(limpio)) { toast('Ese ID no parece válido. Debe verse así: 123456789012-abc…xyz.apps.googleusercontent.com (leí: «' + limpio.slice(0, 40) + (limpio.length > 40 ? '…' : '') + '»). (v37)'); continue; }
+    if (limpio && !RE_GCID.test(limpio)) { toast('Ese ID no parece válido. Debe verse así: 123456789012-abc…xyz.apps.googleusercontent.com (leí: «' + limpio.slice(0, 40) + (limpio.length > 40 ? '…' : '') + '»). (v38)'); continue; }
     N.clientId = limpio || ID_APP; lsSet('fono.gid', limpio); N.errId = false; N.errCon = '';
     toast(N.clientId ? 'ID de cliente guardado' : 'ID de cliente borrado');
     if (S.tab === 'conn') render(); else abrirMotor();
@@ -4758,7 +4796,7 @@ async function cuentaEntrar(auto, abrirHoja) {
     await gToken(true, auto);
     N.email = await gEmail();
     lsSet('fono.gmail', N.email); lsSet('fono.gses', '1'); N.st = 'on'; N.errId = false; N.errCon = '';
-    if (!auto) toast('Cuenta conectada: ' + N.email + ' (v37)');
+    if (!auto) toast('Cuenta conectada: ' + N.email + ' (v38)');
     sincronizar(auto, abrirHoja);
   } catch (e) {
     N.st = 'off'; N.token = ''; lsSet('fono.gses', '0');
@@ -4902,9 +4940,65 @@ function abrirMotor() {
 }
 
 
+/* ---------- v38: botón atrás sin salir, minimizar el reproductor, recordar lo que sonaba ---------- */
+
+/* El botón «atrás» de la radio navega dentro de la app y nunca la cierra (cerrarla corta la música). */
+function atrasGuardia() { try { if (!history.state || !history.state.fm) history.pushState({ fm: 1 }, ''); } catch (e) {} }
+function atrasManejar() {
+  if (!$('#backdrop').hidden) { closeSheet(null); return; }
+  const lyr = $('#npLyr'); if (lyr && lyr.classList.contains('open')) { npLetra(false); return; }
+  if ($('#np').classList.contains('open')) { $('#np').classList.remove('open'); return; }
+  if (SEL.on) { selSalir(); return; }
+  if (S.tab === 'songs' && S.carpeta) { S.carpeta = null; $('#header').innerHTML = ''; render(); return; }
+  if (S.tab === 'lists' && S.listId) { S.listId = null; $('#header').innerHTML = ''; render(); return; }
+  if (S.tab !== 'home') { S.tab = 'home'; S.foco = ''; $('#header').innerHTML = ''; render(); $('#main').scrollTop = 0; return; }
+  toast(P.cur && !audio.paused ? 'La música sigue sonando. Para usar otra app, toca el botón de inicio de la radio' : 'Estás en el inicio de FordMusic');
+}
+if (ES_RADIO) {
+  atrasGuardia();
+  window.addEventListener('popstate', () => { atrasManejar(); atrasGuardia(); });
+}
+/* Reproductor ampliado: botones visibles para minimizar o volver a Canciones. */
+function npMinimizar() { $('#np').classList.remove('open'); if ($('#npLyr')) npLetra(false); }
+function npACanciones() {
+  npMinimizar(); const t = S.tracks.get(P.cur);
+  S.tab = 'songs'; S.foco = ''; S.carpeta = t && t.carpeta && carpeta(t.carpeta) ? t.carpeta : null;
+  $('#header').innerHTML = ''; render(); $('#main').scrollTop = 0;
+  setTimeout(() => { const f = document.querySelector('#main .row.cur'); if (f) f.scrollIntoView({ block: 'center' }); }, 60);
+}
+$('#npCanciones').addEventListener('click', npACanciones);
+
+/* Recordar lo que sonaba (cola, canción y segundo) y seguir al volver a abrir o encender la radio. */
+function estadoGuardar() {
+  if (!P.cur || !S.tracks.has(P.cur) || (typeof MM !== 'undefined' && MM.on)) return;
+  try { lsSet('fono.sonando', JSON.stringify({ q: P.queue.slice(0, 3000), b: P.base.slice(0, 3000), qi: P.qi, cur: P.cur, ctx: P.ctx || '',
+    t: Math.floor(audio.currentTime || 0), play: !audio.paused, f: Date.now() })); } catch (e) {}
+}
+setInterval(estadoGuardar, 4000);
+['pause', 'play', 'seeked'].forEach(ev => audio.addEventListener(ev, estadoGuardar));
+document.addEventListener('visibilitychange', estadoGuardar);
+window.addEventListener('pagehide', estadoGuardar);
+async function estadoReanudar() {
+  let e = null; try { e = JSON.parse(lsGet('fono.sonando', 'null')); } catch (x) {}
+  if (!ES_RADIO || !e || !e.cur || !S.tracks.has(e.cur) || P.cur || radioOn()) return;
+  P.queue = (e.q || []).filter(id => S.tracks.has(id)); if (!P.queue.includes(e.cur)) P.queue.unshift(e.cur);
+  P.base = (e.b || e.q || []).filter(id => S.tracks.has(id)); P.ctx = e.ctx || ''; P.qi = Math.max(0, P.queue.indexOf(e.cur));
+  const token = ++P.token; let url = null; try { url = await trackUrl(e.cur); } catch (x) {}
+  if (!url || token !== P.token) { if (url) URL.revokeObjectURL(url); return; }
+  P.url = url; P.cur = e.cur; audio.src = url; updateNow();
+  await new Promise(r => { audio.addEventListener('loadedmetadata', r, { once: true }); setTimeout(r, 3000); });
+  try { audio.currentTime = Math.max(0, (e.t || 0) - 2); } catch (x) {}
+  const t = S.tracks.get(e.cur), nom = t ? t.title : 'la canción';
+  if (e.play) {
+    try { await audio.play(); toast('▶ Sigue sonando «' + nom + '»'); }
+    catch (x) { toast('Toca ▶ para seguir con «' + nom + '»'); }
+  } else toast('Lista para seguir: «' + nom + '» · toca ▶');
+  preloadNext();
+}
+
 (async function init() {
   $('#miniPrev').innerHTML = I.prev; $('#npImg').innerHTML = I.image + 'Imagen'; $('#miniOpen').title = 'Doble toque: pantalla grande';
-  $('#miniNext').innerHTML = I.next; $('#btnNext').innerHTML = I.next; $('#btnPrev').innerHTML = I.prev; $('#npClose').innerHTML = I.down;
+  $('#miniNext').innerHTML = I.next; $('#btnNext').innerHTML = I.next; $('#btnPrev').innerHTML = I.prev; $('#npClose').innerHTML = I.down + (ES_RADIO ? '<span>Minimizar</span>' : ''); $('#npCanciones').innerHTML = I.note + '<span>Canciones</span>';
   updateToggles(); updatePlayState();
   try {
     db = await openDB();
@@ -4913,6 +5007,7 @@ function abrirMotor() {
     S.playlists = lists.sort((a, b) => (a.created || 0) - (b.created || 0));
     S.carpetas = cars.sort((a, b) => a.name.localeCompare(b.name, 'es', { sensitivity: 'base' }));
     render();
+    setTimeout(estadoReanudar, 400);
   } catch (e) {
     $('#header').innerHTML = '<div class="head-row"><h1>Fonoteca</h1></div>';
     $('#main').innerHTML = '<div class="empty"><b>No se pudo abrir el almacenamiento</b>Safari está bloqueando el guardado de datos. Sal de la navegación privada y vuelve a abrir la app.</div>';
