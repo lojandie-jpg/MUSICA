@@ -1048,6 +1048,12 @@ html.radio #npClose svg,html.radio .np-salir svg{width:18px;height:18px;flex:non
 html.radio #npClose:active,html.radio .np-salir:active{transform:scale(.96);background:rgba(var(--acc-rgb),.3)}
 html.radio.claro #npClose,html.radio.claro .np-salir,html.radio.dia #npClose,html.radio.dia .np-salir{background:#ffffff;color:#0c1828;border-color:var(--accent);box-shadow:0 1px 6px rgba(0,0,0,.12)}
 @media (max-height:560px){ html.radio #npClose,html.radio .np-salir{height:32px;font-size:13px;padding:0 11px 0 8px} }
+/* ===== v41: Minimizar y Canciones con el color de la canción (--bh tono, --bs saturación; sin ellos, el del tema) ===== */
+html.radio #np.tinte #npClose,html.radio #np.tinte .np-salir{background:hsl(var(--bh) var(--bs) 20%);color:#fff;border-color:hsl(var(--bh) var(--bs) 62%);box-shadow:0 0 14px hsl(var(--bh) var(--bs) 55% / .35)}
+html.radio #np.tinte #npClose svg,html.radio #np.tinte .np-salir svg{color:hsl(var(--bh) var(--bs) 80%)}
+html.radio #np.tinte #npClose:active,html.radio #np.tinte .np-salir:active{background:hsl(var(--bh) var(--bs) 28%)}
+html.radio.claro #np.tinte #npClose,html.radio.claro #np.tinte .np-salir,html.radio.dia #np.tinte #npClose,html.radio.dia #np.tinte .np-salir{background:hsl(var(--bh) var(--bs) 88%);color:hsl(var(--bh) var(--bs) 14%);border-color:hsl(var(--bh) var(--bs) 38%);box-shadow:0 1px 6px rgba(0,0,0,.12)}
+html.radio.claro #np.tinte #npClose svg,html.radio.claro #np.tinte .np-salir svg,html.radio.dia #np.tinte #npClose svg,html.radio.dia #np.tinte .np-salir svg{color:hsl(var(--bh) var(--bs) 24%)}
 </style>
 </head>
 <body>
@@ -1666,9 +1672,40 @@ function updateToggles() {
   $('#btnRepeat').innerHTML = I.repeat + (P.repeat === 'one' ? '<small>1</small>' : ''); $('#btnRepeat').classList.toggle('on', P.repeat !== 'off');
   $('#btnRepeat').setAttribute('aria-label', P.repeat === 'off' ? 'Repetir: desactivado' : P.repeat === 'all' ? 'Repetir: toda la lista' : 'Repetir: esta canción');
 }
+/* Color de la canción para los botones del reproductor ampliado: el principal de la carátula; sin carátula, el tono de su título. */
+function npTinte(t) {
+  if (!ES_RADIO) return;
+  const np = $('#np'), clave = t ? t.id + '|' + (t.cover || '').length + '|' + t.title : '';
+  if (npTinte.clave === clave) return; npTinte.clave = clave;
+  if (!t) { np.classList.remove('tinte'); return; }
+  const pon = (h, sat) => { if (npTinte.clave !== clave) return; np.style.setProperty('--bh', Math.round(h)); np.style.setProperty('--bs', Math.round(sat) + '%'); np.classList.add('tinte'); };
+  if (!t.cover) { pon(hue(t.title), 75); return; }
+  setTimeout(() => {   // aparte, para no frenar el cambio de canción
+    if (npTinte.clave !== clave) return;
+    const im = new Image(); if (!t.cover.startsWith('data:')) im.crossOrigin = 'anonymous';
+    im.onerror = () => pon(hue(t.title), 75);
+    im.onload = () => { try { const c = colorCaratula(im); pon(c[0], c[1]); } catch (e) { pon(hue(t.title), 75); } };
+    im.src = t.cover;
+  }, 60);
+}
+function colorCaratula(im) {
+  const n = 24, c = document.createElement('canvas'); c.width = c.height = n;
+  const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0, n, n);
+  const d = g.getImageData(0, 0, n, n).data, peso = new Float64Array(24), sx = new Float64Array(24), sy = new Float64Array(24), ss = new Float64Array(24); let total = 0;
+  for (let i = 0; i < d.length; i += 4) {
+    const r = d[i] / 255, v = d[i + 1] / 255, a = d[i + 2] / 255, M = Math.max(r, v, a), k = M - Math.min(r, v, a); total += k;
+    if (k < .08) continue;
+    const h = (M === r ? ((v - a) / k + 6) % 6 : M === v ? (a - r) / k + 2 : (r - v) / k + 4) * 60, j = Math.floor(h / 15) % 24, w = k * k;
+    peso[j] += w; sx[j] += Math.cos(h * Math.PI / 180) * w; sy[j] += Math.sin(h * Math.PI / 180) * w; ss[j] += k * w;
+  }
+  if (total / (n * n) < .04) return [215, 10];   // carátula en blanco y negro: gris neutro
+  const junto = j => peso[(j + 23) % 24] + peso[j] + peso[(j + 1) % 24]; let b = 0; for (let j = 1; j < 24; j++) if (junto(j) > junto(b)) b = j;
+  let x = 0, y = 0, p = 0, q = 0; for (const j of [(b + 23) % 24, b, (b + 1) % 24]) { x += sx[j]; y += sy[j]; p += peso[j]; q += ss[j]; }
+  return [(Math.atan2(y, x) * 180 / Math.PI + 360) % 360, Math.min(85, 35 + 70 * q / p)];
+}
 function updateNow() {
-  if (radioOn()) { radioMini(); updatePlayState(); return; }
-  const t = S.tracks.get(P.cur); $('#mini').hidden = !t;
+  if (radioOn()) { npTinte(null); radioMini(); updatePlayState(); return; }
+  const t = S.tracks.get(P.cur); $('#mini').hidden = !t; npTinte(t);
   if (t) {
     const art = t.cover ? `<img src="${esc(t.cover)}" alt="" onerror="this.remove()">` : I.note;
     for (const [tile, big] of [['#miniTile', 0], ['#npTile', 1]]) { $(tile).style.setProperty('--h', hue(t.title)); $(tile).innerHTML = art; }
@@ -2034,7 +2071,7 @@ function renderFind(head, main) {
 /* ---------- conectar: tu correo para sincronizar + compartir y recibir canciones ---------- */
 function renderConn(head, main) {
   head.innerHTML = `<div class="head-row"><h1>Conectar</h1><span style="flex:1"></span>${pillCuenta()}${pillMotor()}</div>`;
-  let h = '<div class="head2"><span class="meta"><span class="t" style="font-size:17px">Tu correo (Gmail)</span><span class="s">Copia tu música entre teléfono, radio y computadora con tu cuenta · versión 40</span></span></div>';
+  let h = '<div class="head2"><span class="meta"><span class="t" style="font-size:17px">Tu correo (Gmail)</span><span class="s">Copia tu música entre teléfono, radio y computadora con tu cuenta · versión 41</span></span></div>';
   if (N.busy) h += `<div class="empty" style="margin-top:8px"><b>${esc(N.nota || 'Conectando con Google…')}</b>La sincronización va en marcha; al terminar verás aquí el resultado.</div>`;
   else if (N.token) h += `<div class="empty" style="margin-top:8px"><b style="overflow-wrap:anywhere">${esc(N.email || 'Cuenta de Google')}</b>Conectada. Tus canciones se copian a tu Google Drive y llegan solas a cualquier dispositivo donde inicies sesión con la misma cuenta.</div>
     <div class="actions" style="margin-top:10px"><button class="btn primary" data-tab="gdrive">${I.cloud}Importar música de mi Drive</button><button class="btn" data-act="connsync">Sincronizar ahora</button>
@@ -2527,7 +2564,7 @@ function selResumen() {
   return [a ? a + (a === 1 ? ' canción' : ' canciones') : '', b ? b + (b === 1 ? ' carpeta' : ' carpetas') : ''].filter(Boolean).join(' + ') || '0 elegidas';
 }
 
-/* DJ: mix mágico de ~1 minuto (v40). Para cada canción se busca el CORO: la parte que más se repite
+/* DJ: mix mágico de ~1 minuto (v41). Para cada canción se busca el CORO: la parte que más se repite
    (misma armonía/notas varias veces en la canción) y que suena con más fuerza. Las canciones entran
    y salen con un fundido largo y suave (curva de igual potencia), el bajo de la que entra se suma a la
    mitad del cruce y la que sale se apaga cerrando los agudos, como en una mezcla de DJ. */
@@ -4665,7 +4702,7 @@ function gisCargar(fresco) {
   return _gisP;
 }
 const RE_GCID = /^[0-9][0-9a-z_-]*\.apps\.googleusercontent\.com$/i;
-const MSG_TC = 'Google no abrió bien el inicio de sesión. Cierra y abre la app y prueba otra vez; si sigue, revisa que el ID de cliente esté completo (termina en .apps.googleusercontent.com, sin comillas ni espacios) y ten internet sin modo privado. (v40)';
+const MSG_TC = 'Google no abrió bien el inicio de sesión. Cierra y abre la app y prueba otra vez; si sigue, revisa que el ID de cliente esté completo (termina en .apps.googleusercontent.com, sin comillas ni espacios) y ten internet sin modo privado. (v41)';
 // interactivo: el usuario tocó «Entrar». auto: reconexión al abrir la app (nunca saca de la app).
 function gToken(interactivo, auto) {
   return new Promise((res, rej) => {
@@ -4776,7 +4813,7 @@ async function cuentaConfigurar() {
     const v = await pedirId();
     if (v === null) return false;
     const limpio = limpiarId(v);
-    if (limpio && !RE_GCID.test(limpio)) { toast('Ese ID no parece válido. Debe verse así: 123456789012-abc…xyz.apps.googleusercontent.com (leí: «' + limpio.slice(0, 40) + (limpio.length > 40 ? '…' : '') + '»). (v40)'); continue; }
+    if (limpio && !RE_GCID.test(limpio)) { toast('Ese ID no parece válido. Debe verse así: 123456789012-abc…xyz.apps.googleusercontent.com (leí: «' + limpio.slice(0, 40) + (limpio.length > 40 ? '…' : '') + '»). (v41)'); continue; }
     N.clientId = limpio || ID_APP; lsSet('fono.gid', limpio); N.errId = false; N.errCon = '';
     toast(N.clientId ? 'ID de cliente guardado' : 'ID de cliente borrado');
     if (S.tab === 'conn') render(); else abrirMotor();
@@ -4796,7 +4833,7 @@ async function cuentaEntrar(auto, abrirHoja) {
     await gToken(true, auto);
     N.email = await gEmail();
     lsSet('fono.gmail', N.email); lsSet('fono.gses', '1'); N.st = 'on'; N.errId = false; N.errCon = '';
-    if (!auto) toast('Cuenta conectada: ' + N.email + ' (v40)');
+    if (!auto) toast('Cuenta conectada: ' + N.email + ' (v41)');
     sincronizar(auto, abrirHoja);
   } catch (e) {
     N.st = 'off'; N.token = ''; lsSet('fono.gses', '0');
