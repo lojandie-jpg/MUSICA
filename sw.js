@@ -1,5 +1,5 @@
 /* Fonoteca: guarda la app en el teléfono para que abra sin conexión. Sube el número de versión al cambiar archivos. */
-const CACHE = 'fonoteca-v38';
+const CACHE = 'fonoteca-v40';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png', './icon-maskable-192.png', './icon-maskable-512.png', './peerjs.min.js'];
 
 self.addEventListener('install', e => {
@@ -19,6 +19,13 @@ self.addEventListener('fetch', e => {
   e.respondWith(
     caches.open(CACHE).then(async cache => {
       if (esPagina) {
+        // En la radio: si internet no responde en 1,5 s se abre la copia guardada; la nueva queda lista para la próxima vez.
+        const guardada = url.searchParams.get('radio') === '1' ? await cache.match('./index.html') : null;
+        if (guardada) {
+          const red = fetch(req, { cache: 'no-store' }).then(async res => { if (res && res.ok) await cache.put('./index.html', res.clone()); return res && res.ok ? res : guardada; }).catch(() => guardada);
+          e.waitUntil(red);
+          return Promise.race([red, new Promise(r => setTimeout(() => r(guardada), 1500))]);
+        }
         // La página: primero internet (siempre la versión nueva); sin conexión, la guardada.
         try {
           const res = await fetch(req, { cache: 'no-store' });

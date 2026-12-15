@@ -1041,13 +1041,13 @@ html.claro .side-info .brujula em small,html.dia .side-info .brujula em small{co
 /* ===== v38: minimizar / volver a Canciones desde el reproductor ampliado ===== */
 .np-salir{visibility:hidden;width:44px;height:44px}
 html.radio .np-salir{visibility:visible}
-html.radio #npClose,html.radio .np-salir{display:inline-flex;align-items:center;gap:8px;width:auto;height:48px;padding:0 20px 0 14px;border-radius:999px;
-  background:rgba(var(--acc-rgb),.16);border:1.5px solid rgba(var(--acc-rgb),.65);color:var(--ink);font:600 17px/1 var(--font,inherit);letter-spacing:.3px;
+html.radio #npClose,html.radio .np-salir{display:inline-flex;align-items:center;gap:6px;width:auto;height:36px;padding:0 14px 0 10px;border-radius:999px;
+  background:rgba(var(--acc-rgb),.14);border:1px solid rgba(var(--acc-rgb),.55);color:var(--ink);font:600 14px/1 var(--font,inherit);letter-spacing:.3px;
   box-shadow:0 0 14px rgba(var(--acc-rgb),.25);cursor:pointer;position:relative;z-index:5}
-html.radio #npClose svg,html.radio .np-salir svg{width:24px;height:24px;flex:none}
+html.radio #npClose svg,html.radio .np-salir svg{width:18px;height:18px;flex:none}
 html.radio #npClose:active,html.radio .np-salir:active{transform:scale(.96);background:rgba(var(--acc-rgb),.3)}
 html.radio.claro #npClose,html.radio.claro .np-salir,html.radio.dia #npClose,html.radio.dia .np-salir{background:#ffffff;color:#0c1828;border-color:var(--accent);box-shadow:0 1px 6px rgba(0,0,0,.12)}
-@media (max-height:560px){ html.radio #npClose,html.radio .np-salir{height:40px;font-size:15px;padding:0 14px 0 10px} }
+@media (max-height:560px){ html.radio #npClose,html.radio .np-salir{height:32px;font-size:13px;padding:0 11px 0 8px} }
 </style>
 </head>
 <body>
@@ -1617,7 +1617,7 @@ function prev() {
   if (audio.currentTime > 3 || (P.qi === 0 && P.repeat !== 'all')) { audio.currentTime = 0; return; }
   P.qi = P.qi === 0 ? P.queue.length - 1 : P.qi - 1; loadAndPlay();
 }
-function toggle() { if (radioOn()) return radioToggle(); if (!P.cur) return; if (audio.paused) { const p = audio.play(); if (p) p.catch(() => {}); } else audio.pause(); }
+function toggle() { if (radioOn()) return radioToggle(); if (!P.cur) return; if (audio.paused) { const p = audio.play(); if (p) p.catch(() => {}); } else { P.pausaUsr = Date.now(); audio.pause(); } }
 function stopAll() {
   P.token++; audio.pause(); audio.removeAttribute('src'); try { audio.load(); } catch (e) {}
   if (P.url) URL.revokeObjectURL(P.url); if (P.pre) URL.revokeObjectURL(P.pre.url);
@@ -1687,7 +1687,7 @@ function updateNow() {
 if ('mediaSession' in navigator) {
   const h = (a, f) => { try { navigator.mediaSession.setActionHandler(a, f); } catch (e) {} };
   h('play', () => { if (radioOn()) { if (radioAudio.paused) radioToggle(); return; } const p = audio.play(); if (p) p.catch(() => {}); });
-  h('pause', () => { if (radioOn()) radioAudio.pause(); else audio.pause(); });
+  h('pause', () => { if (radioOn()) radioAudio.pause(); else { P.pausaUsr = Date.now(); audio.pause(); } });
   h('nexttrack', () => next(false)); h('previoustrack', prev);
   h('seekto', e => { if (e.seekTime !== undefined) { audio.currentTime = e.seekTime; updateTime(); } });
 }
@@ -2034,7 +2034,7 @@ function renderFind(head, main) {
 /* ---------- conectar: tu correo para sincronizar + compartir y recibir canciones ---------- */
 function renderConn(head, main) {
   head.innerHTML = `<div class="head-row"><h1>Conectar</h1><span style="flex:1"></span>${pillCuenta()}${pillMotor()}</div>`;
-  let h = '<div class="head2"><span class="meta"><span class="t" style="font-size:17px">Tu correo (Gmail)</span><span class="s">Copia tu música entre teléfono, radio y computadora con tu cuenta · versión 38</span></span></div>';
+  let h = '<div class="head2"><span class="meta"><span class="t" style="font-size:17px">Tu correo (Gmail)</span><span class="s">Copia tu música entre teléfono, radio y computadora con tu cuenta · versión 40</span></span></div>';
   if (N.busy) h += `<div class="empty" style="margin-top:8px"><b>${esc(N.nota || 'Conectando con Google…')}</b>La sincronización va en marcha; al terminar verás aquí el resultado.</div>`;
   else if (N.token) h += `<div class="empty" style="margin-top:8px"><b style="overflow-wrap:anywhere">${esc(N.email || 'Cuenta de Google')}</b>Conectada. Tus canciones se copian a tu Google Drive y llegan solas a cualquier dispositivo donde inicies sesión con la misma cuenta.</div>
     <div class="actions" style="margin-top:10px"><button class="btn primary" data-tab="gdrive">${I.cloud}Importar música de mi Drive</button><button class="btn" data-act="connsync">Sincronizar ahora</button>
@@ -2527,7 +2527,7 @@ function selResumen() {
   return [a ? a + (a === 1 ? ' canción' : ' canciones') : '', b ? b + (b === 1 ? ' carpeta' : ' carpetas') : ''].filter(Boolean).join(' + ') || '0 elegidas';
 }
 
-/* DJ: mix mágico de ~1 minuto (v38). Para cada canción se busca el CORO: la parte que más se repite
+/* DJ: mix mágico de ~1 minuto (v40). Para cada canción se busca el CORO: la parte que más se repite
    (misma armonía/notas varias veces en la canción) y que suena con más fuerza. Las canciones entran
    y salen con un fundido largo y suave (curva de igual potencia), el bajo de la que entra se suma a la
    mitad del cruce y la que sale se apaga cerrando los agudos, como en una mezcla de DJ. */
@@ -4665,7 +4665,7 @@ function gisCargar(fresco) {
   return _gisP;
 }
 const RE_GCID = /^[0-9][0-9a-z_-]*\.apps\.googleusercontent\.com$/i;
-const MSG_TC = 'Google no abrió bien el inicio de sesión. Cierra y abre la app y prueba otra vez; si sigue, revisa que el ID de cliente esté completo (termina en .apps.googleusercontent.com, sin comillas ni espacios) y ten internet sin modo privado. (v38)';
+const MSG_TC = 'Google no abrió bien el inicio de sesión. Cierra y abre la app y prueba otra vez; si sigue, revisa que el ID de cliente esté completo (termina en .apps.googleusercontent.com, sin comillas ni espacios) y ten internet sin modo privado. (v40)';
 // interactivo: el usuario tocó «Entrar». auto: reconexión al abrir la app (nunca saca de la app).
 function gToken(interactivo, auto) {
   return new Promise((res, rej) => {
@@ -4776,7 +4776,7 @@ async function cuentaConfigurar() {
     const v = await pedirId();
     if (v === null) return false;
     const limpio = limpiarId(v);
-    if (limpio && !RE_GCID.test(limpio)) { toast('Ese ID no parece válido. Debe verse así: 123456789012-abc…xyz.apps.googleusercontent.com (leí: «' + limpio.slice(0, 40) + (limpio.length > 40 ? '…' : '') + '»). (v38)'); continue; }
+    if (limpio && !RE_GCID.test(limpio)) { toast('Ese ID no parece válido. Debe verse así: 123456789012-abc…xyz.apps.googleusercontent.com (leí: «' + limpio.slice(0, 40) + (limpio.length > 40 ? '…' : '') + '»). (v40)'); continue; }
     N.clientId = limpio || ID_APP; lsSet('fono.gid', limpio); N.errId = false; N.errCon = '';
     toast(N.clientId ? 'ID de cliente guardado' : 'ID de cliente borrado');
     if (S.tab === 'conn') render(); else abrirMotor();
@@ -4796,7 +4796,7 @@ async function cuentaEntrar(auto, abrirHoja) {
     await gToken(true, auto);
     N.email = await gEmail();
     lsSet('fono.gmail', N.email); lsSet('fono.gses', '1'); N.st = 'on'; N.errId = false; N.errCon = '';
-    if (!auto) toast('Cuenta conectada: ' + N.email + ' (v38)');
+    if (!auto) toast('Cuenta conectada: ' + N.email + ' (v40)');
     sincronizar(auto, abrirHoja);
   } catch (e) {
     N.st = 'off'; N.token = ''; lsSet('fono.gses', '0');
@@ -4971,8 +4971,12 @@ $('#npCanciones').addEventListener('click', npACanciones);
 /* Recordar lo que sonaba (cola, canción y segundo) y seguir al volver a abrir o encender la radio. */
 function estadoGuardar() {
   if (!P.cur || !S.tracks.has(P.cur) || (typeof MM !== 'undefined' && MM.on)) return;
+  let play = !audio.paused;
+  if (!play && !audio.ended && !(P.pausaUsr && Date.now() - P.pausaUsr < 5000)) {   // la pausó la radio (apagado, llamada…), no el usuario
+    try { const v = JSON.parse(lsGet('fono.sonando', 'null')); if (v && v.cur === P.cur && v.play) play = true; } catch (e) {}
+  }
   try { lsSet('fono.sonando', JSON.stringify({ q: P.queue.slice(0, 3000), b: P.base.slice(0, 3000), qi: P.qi, cur: P.cur, ctx: P.ctx || '',
-    t: Math.floor(audio.currentTime || 0), play: !audio.paused, f: Date.now() })); } catch (e) {}
+    t: Math.floor(audio.currentTime || 0), play, f: Date.now() })); } catch (e) {}
 }
 setInterval(estadoGuardar, 4000);
 ['pause', 'play', 'seeked'].forEach(ev => audio.addEventListener(ev, estadoGuardar));
@@ -4991,7 +4995,13 @@ async function estadoReanudar() {
   const t = S.tracks.get(e.cur), nom = t ? t.title : 'la canción';
   if (e.play) {
     try { await audio.play(); toast('▶ Sigue sonando «' + nom + '»'); }
-    catch (x) { toast('Toca ▶ para seguir con «' + nom + '»'); }
+    catch (x) {   // la radio no dejó sonar sin un toque: el primer toque en cualquier parte la sigue
+      toast('Toca la pantalla para seguir con «' + nom + '»');
+      const seguir = ev => { document.removeEventListener('pointerup', seguir, true);
+        if (ev.target.closest && ev.target.closest('#btnPlay,#miniPlay,[data-px]')) return;
+        if (P.cur === e.cur && audio.paused) { const p = audio.play(); if (p) p.catch(() => {}); } };
+      document.addEventListener('pointerup', seguir, true);
+    }
   } else toast('Lista para seguir: «' + nom + '» · toca ▶');
   preloadNext();
 }
