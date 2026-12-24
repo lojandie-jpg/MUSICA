@@ -1114,6 +1114,37 @@ html.radio #np.tinte #npClose:active,html.radio #np.tinte .np-salir:active,html.
 .cuenta p{margin:5px 0 0;font-size:14px;line-height:1.2;color:var(--ink);white-space:nowrap}
 .cuenta p+p{margin-top:3px;font-size:12.5px;color:var(--muted)}
 @media (max-height:560px){ .cuenta p{font-size:12.5px;margin-top:3px} .cuenta p+p{font-size:11.5px;margin-top:2px} }
+/* ===== v46 (radio): menú de 6 botones, Importar y luz de la cuenta ===== */
+html.radio .side .sitem{height:58px;font-size:16px}
+html.radio .side .sitem svg{width:24px;height:24px}
+html.radio .titem[data-tab="cuenta"]{position:relative}
+.titem .luz{position:absolute;left:27px;top:5px;pointer-events:none;width:11px;height:11px;border-radius:50%;background:#ff3b4e;border:2px solid var(--bg);box-shadow:0 0 8px #ff3b4e}
+.titem .luz.ok{background:#22d66b;box-shadow:0 0 8px #22d66b}
+.luz-est{display:flex;align-items:center;gap:14px;padding:14px 16px;margin:4px 0 14px;border-radius:14px;border:1px solid var(--line);background:var(--surface)}
+.luz-est i{width:16px;height:16px;border-radius:50%;flex:none;background:#ff3b4e;box-shadow:0 0 10px #ff3b4e}
+.luz-est.ok i{background:#22d66b;box-shadow:0 0 10px #22d66b}
+.luz-est b{display:block;font-size:17px}.luz-est small{display:block;margin-top:3px;font-size:14px;color:var(--muted);overflow-wrap:anywhere}
+.imp-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin:8px 0 12px}
+.imp{display:flex;align-items:center;gap:16px;min-height:92px;padding:14px 18px;border-radius:16px;text-align:left;border:1px solid rgba(var(--acc-rgb),.28);background:rgba(var(--acc-rgb),.06);color:var(--ink)}
+.imp svg{width:34px;height:34px;flex:none;color:var(--accent);stroke-width:1.6}
+.imp b{display:block;font-size:18px}.imp small{display:block;margin-top:4px;font-size:13.5px;line-height:1.3;color:var(--muted)}
+.imp:active{background:rgba(var(--acc-rgb),.18)}
+@media (max-width:1150px){
+  html.radio .topbar{padding:0 8px;gap:1px;justify-content:space-between}
+  html.radio .titem{padding:0 8px;gap:5px;font-size:11.5px;letter-spacing:.2px}
+  html.radio .titem svg{width:15px;height:15px}
+  .titem .luz{left:17px;top:3px;width:10px;height:10px}
+}
+@media (max-height:560px){
+  html.radio .side .sitem{height:46px;font-size:13px}
+  html.radio .side .sitem svg{width:20px;height:20px}
+    .imp{min-height:70px;padding:10px 14px}.imp svg{width:28px;height:28px}.imp b{font-size:16px}.imp small{font-size:12.5px}
+}
+@media (max-width:600px){
+  html:not(.radio) .head-row:has([data-act="newcarpeta"]){flex-wrap:wrap;row-gap:8px}
+  html:not(.radio) .head-row:has([data-act="newcarpeta"]) h1{flex:1 0 100%}
+  html:not(.radio) .head-row:has([data-act="newcarpeta"]) .btn{padding:0 11px;font-size:13px}
+}
 </style>
 </head>
 <body>
@@ -1121,24 +1152,21 @@ html.radio #np.tinte #npClose:active,html.radio #np.tinte .np-salir:active,html.
   <aside class="side" id="side" aria-label="Menú">
     <div class="brand"><b>FORDMUSIC</b><small>Ford Ranger</small></div>
     <button class="sitem" data-tab="home" data-nav="Inicio" data-ic="home"></button>
-    <button class="sitem" data-tab="songs" data-foco="search" data-nav="Buscar" data-ic="search"></button>
-    <button class="sitem" data-tab="songs" data-nav="Canciones" data-ic="note"></button>
     <button class="sitem" data-tab="songs" data-carp="__fav" data-foco="fav" data-nav="Favoritas" data-ic="heart"></button>
     <button class="sitem" data-tab="lists" data-nav="Playlists" data-ic="list"></button>
-    <button class="sitem" data-tab="yt" data-foco="ytq" data-nav="Buscador de canciones" data-ic="wave"></button>
     <button class="sitem" data-tab="dj" data-nav="DJ Virtual" data-ic="disc"></button>
-    <button class="sitem" data-tab="gdrive" data-nav="Google Drive" data-ic="cloud"></button>
-    <button class="sitem" data-tab="ytplay" data-nav="Reproductor YouTube" data-ic="yt"></button>
+    <button class="sitem" data-tab="importar" data-nav="Importar" data-ic="bajar"></button>
     <button class="sitem" data-tab="usuarios" data-nav="Autorizar usuarios" data-ic="users"></button>
     <div class="side-info" aria-label="Hora, lugar y rumbo"><div class="si-fila"><b id="siClock"></b><span class="brujula quieto" id="siBrujula" aria-label="Rumbo"><svg viewBox="0 0 48 48"><defs><linearGradient id="bjG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" class="bj-a"/><stop offset="1" class="bj-b"/></linearGradient></defs><circle class="fondo" cx="24" cy="24" r="22"/><circle class="aro" cx="24" cy="24" r="22"/><circle class="escala" cx="24" cy="24" r="18"/><circle class="norte" cx="24" cy="4.6" r="1.9"/><g class="aguja"><path class="flecha" d="M24 9.5 32.5 34 24 29.2 15.5 34Z"/><circle class="centro" cx="24" cy="26.2" r="1.6"/></g></svg><em id="siRumbo"><b>—</b><small>sin GPS</small></em></span></div><span id="siDate"></span><span class="si-lugar" id="siLugar"></span></div>
   </aside>
   <aside class="derecha" id="derecha" aria-label="Reproductor"></aside>
   <div class="topbar" id="topbar">
-    <button class="titem" data-tab="conn" data-nav="Conectar" data-ic="mail"></button>
+    <button class="titem" data-tab="songs" data-nav="Biblioteca" data-ic="note"></button>
     <button class="titem" data-tab="radio" data-nav="Radio" data-ic="radio"></button>
-    <button class="titem" data-tab="yt" data-nav="YouTube" data-ic="yt"></button>
-    <button class="titem" data-tab="sp" data-nav="Spotify" data-ic="spot"></button>
+    <button class="titem" data-tab="ytplay" data-nav="YouTube" data-ic="yt"></button>
     <button class="titem" data-tab="find" data-nav="Descubrir" data-ic="compass"></button>
+    <button class="titem" data-tab="pers" data-nav="Personalización" data-ic="paleta"></button>
+    <button class="titem" data-tab="cuenta" data-nav="Ingresar" data-ic="user"></button>
     <span class="tb-r">Ford Ranger · Fonoteca</span>
     <span class="tb-clock" aria-label="Hora y fecha"><b id="tbClock"></b><span id="tbDate"></span></span>
   </div>
@@ -1182,7 +1210,7 @@ html.radio #np.tinte #npClose:active,html.radio #np.tinte .np-salir:active,html.
   <div class="np-top">
     <button class="icon-btn" id="npClose" aria-label="Cerrar reproductor"></button>
     <div class="np-ctx" id="npCtx"></div>
-    <button class="np-salir" id="npCanciones" aria-label="Volver a Canciones"></button>
+    <button class="np-salir" id="npCanciones" aria-label="Volver a la Biblioteca"></button>
   </div>
   <div class="np-art">
     <div class="np-marca brand"><b>FORDMUSIC</b><small>Ford Ranger</small><span id="npFecha"></span><span id="npLugar"></span></div>
@@ -1241,6 +1269,9 @@ const lsGet = (k, d) => { try { const v = localStorage.getItem(k); return v === 
 const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
 
 const I = {
+  bajar:'<svg viewBox="0 0 24 24"><path d="M12 3.5v11M7.5 10.5 12 15l4.5-4.5"/><path d="M4 15.5V18a2.5 2.5 0 0 0 2.5 2.5h11A2.5 2.5 0 0 0 20 18v-2.5"/></svg>',
+  paleta:'<svg viewBox="0 0 24 24"><path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.3 0 1.9-.8 1.9-1.7 0-1.300-1.100-1.500-1.100-2.600 0-.9.8-1.500 1.800-1.500h2A3.900 3.900 0 0 0 20.500 10.800C20.500 6.700 16.700 3.500 12 3.500z"/><path d="M8 10.500h.01M11.500 7.500h.01M15.500 9h.01M7.800 14.500h.01"/></svg>',
+  bt:'<svg viewBox="0 0 24 24"><path d="m7 7.500 10 9L12 21V3l5 4.500-10 9"/></svg>',
   users:'<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.3-5.6 6.5-5.6s5.9 2 6.5 5.6"/><path d="M16 4.8a3.3 3.3 0 0 1 0 6.4M18 14.7c2 .7 3.2 2.5 3.5 5.3"/></svg>',
   cloud:'<svg viewBox="0 0 24 24"><path d="M7 18.5h10.5a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.6 9.1 4.75 4.75 0 0 0 7 18.5z"/><path d="M12 10v6M9.5 13.5 12 16l2.5-2.5"/></svg>',
   edit:'<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg>',
@@ -1370,7 +1401,7 @@ function elegirCarpeta(titulo) {
     openSheet(`<h2>¿Dónde la guardo?</h2><p>${esc(titulo || 'Esta canción')}</p>
       <div class="sheet-body">${S.carpetas.map(c =>
         `<button class="opt" data-carp="${c.id}">${esc(c.name)}</button>`).join('')}
-      <button class="opt" data-carp="">Sin carpeta · biblioteca</button>
+      <button class="opt" data-carp="">Sin carpeta${ES_RADIO ? '' : ' · biblioteca'}</button>
       <button class="opt" data-carp="__nueva">${I.plus} Nueva carpeta…</button></div>
       <div class="sheet-foot"><button class="btn" data-sheet="cancel">Cancelar</button></div>`);
     sheetResolve = v => res(v);
@@ -1419,7 +1450,7 @@ function render() {
         ? `<div class="head-row"><button class="icon-btn" data-act="carpback" aria-label="Volver a la biblioteca" style="margin-left:-10px">${I.back}</button>
            <h1>${esc(car.name)}</h1>${S.carpeta !== '__fav' ? `<button class="icon-btn" data-act="carpmore" aria-label="Opciones de la carpeta" style="margin-right:-10px">${I.more}</button>` : ''}</div>
            <div class="find-form"><input class="search" id="search" type="search" placeholder="Buscar en «${esc(car.name)}»" autocomplete="off" aria-label="Buscar"></div>`
-        : `<div class="head-row"><h1>${document.documentElement.classList.contains('radio') ? 'FordMusic' : 'Fonoteca'}</h1>
+        : `<div class="head-row"><h1>${document.documentElement.classList.contains('radio') ? 'Biblioteca' : 'Fonoteca'}</h1>
            <button class="btn" data-act="newcarpeta">${I.folder}Carpeta</button>
            <button class="btn primary" data-act="import">${I.plus}Añadir</button></div>
            <div class="find-form"><input class="search" id="search" type="search" placeholder="Buscar canción o artista" autocomplete="off" aria-label="Buscar">
@@ -1469,6 +1500,9 @@ function render() {
   } else if (S.tab === 'sp') { renderSP(head, main);
   } else if (S.tab === 'find') { renderFind(head, main);
   } else if (S.tab === 'conn') { renderConn(head, main);
+  } else if (S.tab === 'importar') { renderImportar(head, main);
+  } else if (S.tab === 'pers') { renderPers(head, main);
+  } else if (S.tab === 'cuenta') { renderCuenta(head, main);
   } else if (S.listId && playlist(S.listId)) {
     const p = playlist(S.listId);
     const ids = p.trackIds.filter(id => S.tracks.has(id));
@@ -2133,9 +2167,8 @@ function renderFind(head, main) {
 }
 
 /* ---------- conectar: tu correo para sincronizar + compartir y recibir canciones ---------- */
-function renderConn(head, main) {
-  head.innerHTML = `<div class="head-row"><h1>Conectar</h1><span style="flex:1"></span>${pillCuenta()}${pillMotor()}</div>`;
-  let h = '<div class="head2"><span class="meta"><span class="t" style="font-size:17px">Tu correo (Gmail)</span><span class="s">Copia tu música entre teléfono, radio y computadora con tu cuenta · versión 45</span></span></div>';
+function cuentaHTML() {
+  let h = '<div class="head2"><span class="meta"><span class="t" style="font-size:17px">Tu correo (Gmail)</span><span class="s">Copia tu música entre teléfono, radio y computadora con tu cuenta · versión 46</span></span></div>';
   if (N.busy) h += `<div class="empty" style="margin-top:8px"><b>${esc(N.nota || 'Conectando con Google…')}</b>La sincronización va en marcha; al terminar verás aquí el resultado.</div>`;
   else if (N.token) h += `<div class="empty" style="margin-top:8px"><b style="overflow-wrap:anywhere">${esc(N.email || 'Cuenta de Google')}</b>Conectada. Tus canciones se copian a tu Google Drive y llegan solas a cualquier dispositivo donde inicies sesión con la misma cuenta.</div>
     <div class="actions" style="margin-top:10px"><button class="btn primary" data-tab="gdrive">${I.cloud}Importar música de mi Drive</button><button class="btn" data-act="connsync">Sincronizar ahora</button>
@@ -2143,9 +2176,15 @@ function renderConn(head, main) {
   else if (N.errCon) h += `<div class="empty" style="margin-top:8px;border-style:solid"><b>${N.errId ? 'El ID de cliente no funciona' : 'No se pudo conectar'}</b>${esc(N.errCon)}</div>
     <div class="actions" style="margin-top:10px"><button class="btn primary conn-cta" data-act="connmail">${I.mail}${N.errId ? 'Ingresar el ID nuevamente' : 'Intentar de nuevo'}</button></div>
     ${N.errId ? '<div class="actions" style="margin-top:6px"><button class="btn conn-cta" data-act="connretry">Probar con este ID igual</button></div><div class="actions" style="margin-top:6px"><button class="btn conn-cta" data-act="connhelp">¿Cómo creo el ID? Ayuda paso a paso</button></div>' : ''}`;
+  else if (S.tab === 'cuenta' && RE_GCID.test((N.clientId || '').trim())) h += `<div class="actions" style="margin-top:10px"><button class="btn primary conn-cta" data-act="connmail">${I.mail}${N.email ? 'Volver a entrar' : 'Entrar con mi correo'}</button></div>`;
   else h += `<div class="empty" style="margin-top:8px"><b>No hay cuenta conectada</b>Tu música viaja entre teléfono, radio y computadora usando tu propio Google Drive. Entras con tu correo, pero primero la app necesita su permiso gratuito «ID de cliente»: se crea UNA vez (ver ayuda abajo).</div>
     <div class="actions" style="margin-top:10px"><button class="btn primary conn-cta" data-act="connmail">${I.mail}Conectar con mi correo</button></div>
     <div class="actions" style="margin-top:6px"><button class="btn conn-cta" data-act="connhelp">${I.usb}¿Cómo creo el ID de Google? Ayuda paso a paso</button></div>`;
+  return h;
+}
+function renderConn(head, main) {
+  head.innerHTML = `<div class="head-row"><h1>Conectar</h1><span style="flex:1"></span>${pillCuenta()}${pillMotor()}</div>`;
+  let h = cuentaHTML();
   h += '<div class="head2" style="margin-top:16px"><span class="meta"><span class="t" style="font-size:17px">Compartir canciones</span><span class="s">Envía por Bluetooth, Gmail o WhatsApp con el panel del teléfono</span></span></div>';
   S.connQ = S.connQ || '';
   const q = S.connQ.trim().toLowerCase();
@@ -2232,7 +2271,7 @@ async function trackMenu(id, pos) {
   const opts = [{ id: 'fav', label: t.fav ? '♥ Quitar de Favoritas' : '♥ Añadir a Favoritas' }, { id: 'add', label: 'Añadir a una playlist' }];
   if (p) { if (pos > 0) opts.push({ id: 'up', label: 'Subir un puesto' }); if (pos < p.trackIds.length - 1) opts.push({ id: 'dn', label: 'Bajar un puesto' });
     opts.push({ id: 'out', label: 'Quitar de esta playlist' }); }
-  opts.push({ id: 'share', label: 'Enviar a… (Bluetooth, WhatsApp, Drive, correo)' },
+  opts.push({ id: 'share', label: 'Enviar a… (Bluetooth, WhatsApp, Drive, correo)' }, ...(ES_RADIO ? [{ id: 'usb', label: 'Guardar en USB o en Descargas' }] : []),
     { id: 'car', label: 'Mover a carpeta' }, { id: 'copy', label: 'Copiar a carpeta (duplicar)' },
     { id: 'ren', label: 'Editar nombre' }, { id: 'art', label: 'Editar artista' }, { id: 'del', label: 'Borrar del teléfono', danger: true });
   const c = await askOptions(t.title, [t.artist, t.album, fmtSize(t.size || 0), t.license ? 'Licencia ' + CC(t.license) + ', vía Internet Archive' : ''].filter(Boolean).join(' · '), opts);
@@ -2246,10 +2285,11 @@ async function trackMenu(id, pos) {
     t.fav = !t.fav; await dbPut('tracks', t);
     toast(t.fav ? 'Añadida a Favoritas' : 'Quitada de Favoritas'); render(); updateNpExtra();
   } else if (c === 'share') { compartirCancion(t);
+  } else if (c === 'usb') { exportarSong(id);
   } else if (c === 'copy') { copiarCancion(t);
   } else if (c === 'car') {
     const d = await askOptions('Mover a…', t.title, [
-      ...(t.carpeta ? [{ id: '__root', label: 'Sin carpeta · biblioteca' }] : []),
+      ...(t.carpeta ? [{ id: '__root', label: ES_RADIO ? 'Sin carpeta' : 'Sin carpeta · biblioteca' }] : []),
       ...S.carpetas.filter(x => x.id !== t.carpeta).map(x => ({ id: x.id, label: x.name })),
       { id: '__nueva', label: 'Nueva carpeta…' }]);
     if (d === '__nueva') { const nc = await crearDesdeDialogo();
@@ -2461,7 +2501,7 @@ function recienteAgregar(id) {
 function navLateral() {
   document.querySelectorAll('[data-nav]').forEach(b => {
     if (!b.dataset.ok) { b.innerHTML = (I[b.dataset.ic] || '') + '<span>' + b.dataset.nav + '</span>'; b.dataset.ok = '1'; }
-    const on = b.dataset.tab === S.tab && (b.dataset.foco || '') === (S.foco || '');
+    const de = { yt: 'importar', sp: 'importar', gdrive: 'importar' }[S.tab], on = de ? b.dataset.tab === de : b.dataset.tab === S.tab && (b.dataset.foco || '') === (S.foco || '');
     if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
   });
 }
@@ -3320,7 +3360,7 @@ function selPintar() {
   const vieja = $('#selbar'); if (vieja) vieja.outerHTML = barra; else main.insertAdjacentHTML('afterbegin', barra);
 }
 async function carpetaDestino(titulo) {
-  const d = await askOptions(titulo, '', [{ id: '__root', label: 'Sin carpeta · biblioteca' }, ...S.carpetas.map(x => ({ id: x.id, label: x.name })), { id: '__nueva', label: 'Nueva carpeta…' }]);
+  const d = await askOptions(titulo, '', [{ id: '__root', label: ES_RADIO ? 'Sin carpeta' : 'Sin carpeta · biblioteca' }, ...S.carpetas.map(x => ({ id: x.id, label: x.name })), { id: '__nueva', label: 'Nueva carpeta…' }]);
   if (!d) return null;
   if (d === '__nueva') return (await crearDesdeDialogo()) || null;
   return d === '__root' ? '' : d;
@@ -3445,6 +3485,25 @@ async function letraDe(t) {
   }
   return { texto: t.letra || '', lineas: t.lrc ? lrcLineas(t.lrc) : null };
 }
+function karaokeHTML(t, L) {
+  if (L.lineas && L.lineas.length) return `<div class="kara" data-id="${t.id}">${L.lineas.map(x => `<p data-t="${x.t}">${esc(x.txt) || '♪'}</p>`).join('')}</div>`;
+  if (L.texto) return `<div style="white-space:pre-wrap;line-height:1.55;-webkit-user-select:text;user-select:text">${esc(L.texto)}</div>`;
+  return '';
+}
+function karaokeMarca() {
+  document.querySelectorAll('.kara').forEach(k => {
+    if (k.dataset.id !== P.cur) return;
+    const ps = k.children, ct = audio.currentTime + 0.25; let i = -1;
+    for (let n = 0; n < ps.length; n++) { if (+ps[n].dataset.t <= ct) i = n; else break; }
+    if (+k.dataset.i === i) return; k.dataset.i = i;
+    for (let n = 0; n < ps.length; n++) { ps[n].classList.toggle('on', n === i); ps[n].classList.toggle('pasada', n < i); }
+    if (i >= 0 && k.offsetParent) { const p = ps[i], c = k.closest('.np-lyr-t,.sheet-body') || k.parentElement;
+      const d = p.getBoundingClientRect().top - c.getBoundingClientRect().top - c.clientHeight / 2 + p.offsetHeight / 2;
+      c.scrollBy({ top: d, behavior: 'smooth' }); }
+  });
+}
+audio.addEventListener('timeupdate', karaokeMarca);
+audio.addEventListener('seeked', karaokeMarca);
 /* Prioridad: la canción que suena, luego las que siguen en la cola y las de su misma carpeta. */
 const LP = { ocupado: false, otra: false };
 async function letrasPrioridad() {
@@ -3642,7 +3701,7 @@ async function ytpTocar(txt) {
 function ytpBuscar(q) { q = (q || '').trim(); if (!q) return; window.open('https://www.youtube.com/results?search_query=' + encodeURIComponent(q), '_blank', 'noopener'); }
 function renderYTP(head, main) {
   main.dataset.ids = '[]';
-  head.innerHTML = `<div class="head-row"><h1>Reproductor YouTube</h1></div>
+  head.innerHTML = `<div class="head-row"><h1>${ES_RADIO ? 'YouTube' : 'Reproductor YouTube'}</h1></div>
     <form class="find-form" id="ytpForm"><input class="search" id="ytpq" type="search" placeholder="Buscar en YouTube" autocomplete="off" aria-label="Buscar en YouTube">
     <button class="btn primary">${I.search}Buscar</button></form>
     <div class="chips">${['Música 2026', 'Éxitos en español', 'Reggaetón', 'Salsa', 'Cumbia', 'Rock en español', 'Baladas', 'Bachata', 'Vallenato', 'Música para manejar']
@@ -3762,7 +3821,7 @@ function renderGDrive(head, main) {
     <button class="chip${!GD.q && GD.vista === 'comp' ? ' on' : ''}" data-act="gdcomp">Compartidos conmigo</button>
     ${GD.q ? `<button class="chip on" data-act="gdmia">✕ «${esc(GD.q)}»</button>` : ''}`;
   if (!N.token || GD.error === 'sesion') {
-    main.innerHTML = `<div class="empty"><b>Conecta tu cuenta de Google</b>Entra con tu correo en «Conectar» y vuelve aquí para ver tu Drive.</div>
+    main.innerHTML = `<div class="empty"><b>Conecta tu cuenta de Google</b>Entra con tu correo en «${ES_RADIO ? 'Ingresar' : 'Conectar'}» y vuelve aquí para ver tu Drive.</div>
       <div class="actions" style="margin-top:10px;justify-content:center"><button class="btn primary" data-act="connmail">${I.mail}Entrar con Google</button></div>`; return;
   }
   if (GD.sinPermiso) {
@@ -3975,7 +4034,7 @@ function filaFav() {
 /* Copiar una canción (duplicarla) en otra carpeta: el original se queda donde está. */
 async function copiarCancion(t) {
   const d = await askOptions('Copiar a…', t.title + ' · se crea una copia, el original no se mueve', [
-    { id: '__root', label: 'Sin carpeta · biblioteca' }, ...S.carpetas.map(x => ({ id: x.id, label: x.name })), { id: '__nueva', label: 'Nueva carpeta…' }]);
+    { id: '__root', label: ES_RADIO ? 'Sin carpeta' : 'Sin carpeta · biblioteca' }, ...S.carpetas.map(x => ({ id: x.id, label: x.name })), { id: '__nueva', label: 'Nueva carpeta…' }]);
   if (!d) return;
   let dest = d === '__root' ? '' : d;
   if (d === '__nueva') { dest = await crearDesdeDialogo(); if (!dest) return; }
@@ -4102,11 +4161,11 @@ function padAtajos(main) {
   if (n) L.push(k('data-act="hmix"', 'shuffle', 'Mezcla aleatoria', n + ' canciones sin conexión'));
   if (S.tab !== 'radio') L.push(k('data-tab="radio"', 'radio', 'Radio en vivo', 'Emisoras por género y país'));
   L.push(k('data-act="hopen" data-kind="carp" data-id="__fav"', 'heart', 'Favoritas', nFav + ' canciones'));
-  if (S.tab !== 'yt') L.push(k('data-tab="yt" data-foco="ytq"', 'wave', 'Buscar canciones', 'Encuéntralas y guárdalas'));
+  if (S.tab !== 'yt') L.push(k('data-tab="yt" data-foco="ytq"', 'yt', 'Descargar de YouTube', 'Busca canciones y guárdalas'));
   if (S.tab !== 'lists') L.push(k('data-tab="lists"', 'list', 'Playlists', S.playlists.length + ' listas'));
   if (S.tab !== 'find') L.push(k('data-tab="find"', 'compass', 'Descubrir', 'Música libre para descargar'));
   L.push(k('data-act="import"', 'plus', 'Añadir archivos', 'MP3 o M4A de la radio o un USB'));
-  if (S.tab !== 'conn') L.push(k('data-tab="conn"', 'mail', 'Conectar', 'Cuenta y copia en Google Drive'));
+  if (S.tab !== 'cuenta') L.push(k('data-tab="cuenta"', 'user', 'Ingresar', 'Tu correo y la copia en Google Drive'));
   L.push(k('https://music.youtube.com/', 'yt', 'YouTube Music', 'Abrir la app o la web', 1));
   L.push(k('https://open.spotify.com/', 'spot', 'Spotify', 'Abrir la app o la web', 1));
   L.push(k('https://www.radio-browser.info/', 'globe', 'Directorio de radios', 'Más de 50 000 emisoras', 1));
@@ -4239,6 +4298,7 @@ function pillCuenta() {
   return `<span class="pill" aria-label="Cuenta sin conectar"><span class="dot"></span>Sin cuenta</span>`;
 }
 function pintaConnDot() {
+  luzCuenta();
   const b = $('#tabConn'); if (!b) return;
   const on = N.token || N.st === 'on';
   let d = b.querySelector('.tab-dot');
@@ -4640,7 +4700,7 @@ function renderYT(head, main) {
       : '<div class="empty"><b>Sin videos</b>Esta playlist está vacía o no es pública.</div>';
     return;
   }
-  head.innerHTML = `<div class="head-row"><h1>YouTube</h1>${pillMotor()}</div>
+  head.innerHTML = `<div class="head-row"><h1>${ES_RADIO ? 'Descargar de YouTube' : 'YouTube'}</h1>${pillMotor()}</div>
     <form class="find-form" id="ytForm"><input class="search" id="ytq" type="search" placeholder="Buscar canción, artista o playlist" autocomplete="off" aria-label="Buscar en YouTube">
     <button class="btn primary">${I.search}Buscar</button></form>
     <div class="chips" style="margin-top:8px">${[['videos', 'Canciones'], ['listas', 'Playlists'], ['canales', 'Canales']].map(([g, l]) => `<button class="chip${YT.tipo === g ? ' on' : ''}" data-act="ytchip" data-g="${g}" aria-pressed="${YT.tipo === g}">${l}</button>`).join('')}</div>
@@ -4907,7 +4967,7 @@ async function cuentaConfigurar() {
     if (limpio && !RE_GCID.test(limpio)) { toast('Ese ID no parece válido. Debe verse así: 123456789012-abc…xyz.apps.googleusercontent.com (leí: «' + limpio.slice(0, 40) + (limpio.length > 40 ? '…' : '') + '»). (v43)'); continue; }
     N.clientId = limpio || ID_APP; lsSet('fono.gid', limpio); N.errId = false; N.errCon = '';
     toast(N.clientId ? 'ID de cliente guardado' : 'ID de cliente borrado');
-    if (S.tab === 'conn') render(); else abrirMotor();
+    if (enCuenta()) render(); else abrirMotor();
     return true;
   }
 }
@@ -4931,7 +4991,7 @@ async function cuentaEntrar(auto, abrirHoja) {
     const msj = e.message || 'No se pudo iniciar sesión';
     if (/ID de cliente|no (parece|es) válido|rechazó el acceso|invalid_client/i.test(msj)) { N.errId = true; N.errCon = msj; } else N.errCon = msj;
     if (!auto) toast(msj);
-    if (!auto && abrirHoja !== false) abrirMotor(); else if (S.tab === 'conn') render();
+    if (!auto && abrirHoja !== false) abrirMotor(); else if (enCuenta()) render();
   }
 }
 function cuentaSalir(abrirHoja) {
@@ -4940,13 +5000,13 @@ function cuentaSalir(abrirHoja) {
   N.st = 'off'; N.token = ''; N.exp = 0; N.email = ''; N.errId = false; N.errCon = ''; lsSet('fono.gmail', ''); lsSet('fono.gses', '0');
   lsSet('fono.gtok', ''); lsSet('fono.gexp', '0');
   toast('Cuenta desconectada de este teléfono');
-  if (abrirHoja !== false) abrirMotor(); else if (S.tab === 'conn') render();
+  if (abrirHoja !== false) abrirMotor(); else if (enCuenta()) render();
 }
 async function sincronizar(auto, abrirHoja) {
   if (N.busy) return;
   if (!N.clientId) { if (!auto) cuentaConfigurar(); return; }
   if (navigator.onLine === false) { toast('Sin conexión: la sincronización espera a que vuelva internet'); return; }
-  N.busy = true; N.nota = 'Conectando con Google…'; if (S.tab === 'conn') render();
+  N.busy = true; N.nota = 'Conectando con Google…'; if (enCuenta()) render();
   try {
     await sincronizaReal();
   } catch (e) {
@@ -4955,7 +5015,7 @@ async function sincronizar(auto, abrirHoja) {
     if (/ID de cliente|no (parece|es) válido|rechazó el acceso|invalid_client/i.test(msj)) { N.errId = true; N.errCon = msj; } else N.errCon = msj;
     toast(msj);
   }
-  N.busy = false; N.nota = ''; refrescaHojaMotor(); if (!auto && abrirHoja !== false) abrirMotor(); if (S.tab === 'conn') render();
+  N.busy = false; N.nota = ''; refrescaHojaMotor(); if (!auto && abrirHoja !== false) abrirMotor(); if (enCuenta()) render();
 }
 async function sincronizaReal() {
   refrescaHojaMotor();
@@ -5079,6 +5139,7 @@ function atrasManejar() {
   if (SEL.on) { selSalir(); return; }
   if (S.tab === 'songs' && S.carpeta) { S.carpeta = null; $('#header').innerHTML = ''; render(); return; }
   if (S.tab === 'lists' && S.listId) { S.listId = null; $('#header').innerHTML = ''; render(); return; }
+  if (S.tab === 'yt' || S.tab === 'sp' || S.tab === 'gdrive') { S.tab = 'importar'; S.foco = ''; $('#header').innerHTML = ''; render(); $('#main').scrollTop = 0; return; }
   if (S.tab !== 'home') { S.tab = 'home'; S.foco = ''; $('#header').innerHTML = ''; render(); $('#main').scrollTop = 0; return; }
   toast(P.cur && !audio.paused ? 'La música sigue sonando. Para usar otra app, toca el botón de inicio de la radio' : 'Estás en el inicio de FordMusic');
 }
@@ -5185,9 +5246,45 @@ function cuentaPinta() {
 }
 if (ES_RADIO) { setInterval(() => { if (!document.hidden && !$('#np').classList.contains('open')) cuentaPinta(); }, 5000); ['online', 'offline'].forEach(e => window.addEventListener(e, cuentaPinta)); }
 
+/* ---------- v46 (radio): Importar, Personalización e Ingresar, con luz de cuenta ---------- */
+function enCuenta() { return S.tab === 'conn' || S.tab === 'cuenta'; }
+function renderImportar(head, main) {
+  main.dataset.ids = '[]';
+  head.innerHTML = `<div class="head-row"><h1>Importar</h1><span style="flex:1"></span>${pillMotor()}</div><div class="sub">Trae música a tu Biblioteca para escucharla sin internet.</div>`;
+  const m = motorOn() ? 'Motor de la computadora conectado' : 'Necesita el motor de tu computadora';
+  const c = (attrs, ic, t, sub) => `<button class="imp" ${attrs}>${I[ic]}<span><b>${t}</b><small>${sub}</small></span></button>`;
+  main.innerHTML = '<div class="imp-g">' + c('data-tab="yt"', 'yt', 'YouTube', 'Busca y descarga canciones. ' + m) + c('data-tab="sp"', 'spot', 'Spotify', 'Pega un enlace y descarga. ' + m) +
+    c('data-act="connusbimp"', 'usb', 'USB o tarjeta', 'Elige los archivos de tu memoria') + c('data-tab="gdrive"', 'cloud', 'Google Drive', gTokenVivo() ? 'Elige canciones de ' + esc(N.email || 'tu Drive') : 'Primero entra con tu correo') +
+    c('data-act="connrecibir"', 'bt', 'Bluetooth', 'Elige la canción que ya recibió la radio') + '</div>' +
+    '<div class="foot">Bluetooth: envía la canción desde el teléfono, acéptala en el aviso de la radio y después toca «Bluetooth» aquí y búscala, casi siempre en la carpeta Download o Bluetooth.</div>';
+}
+function renderPers(head, main) {
+  main.dataset.ids = '[]'; head.innerHTML = '<div class="head-row"><h1>Personalización</h1></div>'; main.innerHTML = temasHTML();
+}
+/* Verde: la cuenta responde ahora mismo. Rojo: sin internet, sesión vencida o sin entrar (Google da sesiones de una hora). */
+function cuentaEstado() {
+  if (navigator.onLine === false) return [false, 'Sin internet', 'Tu cuenta se podrá usar cuando vuelva la conexión.'];
+  if (gTokenVivo()) return [true, 'Conectado', N.email || 'Cuenta de Google'];
+  return N.email ? [false, 'La sesión venció', 'Google la cierra cada hora. Vuelve a entrar para sincronizar o abrir tu Drive; tu música guardada sigue sonando igual.'] : [false, 'No has ingresado', 'Entra con tu correo para sincronizar tu música y abrir tu Drive.'];
+}
+function luzCuenta() {
+  const b = document.querySelector('.titem[data-tab="cuenta"]'); if (!ES_RADIO || !b || !b.firstChild) return;
+  let l = b.querySelector('.luz'); if (!l) { l = document.createElement('i'); l.className = 'luz'; b.appendChild(l); }
+  const e = cuentaEstado(), k = e[1]; if (l.dataset.k === k) return;
+  l.dataset.k = k; l.classList.toggle('ok', e[0]); b.setAttribute('aria-label', 'Ingresar: ' + k); if (S.tab === 'cuenta' && !N.busy) render();
+}
+function renderCuenta(head, main) {
+  main.dataset.ids = '[]'; const e = cuentaEstado();
+  head.innerHTML = '<div class="head-row"><h1>Ingresar</h1></div>';
+  // Con la sesión vencida se ofrece volver a entrar, no «Conectada».
+  const tok = N.token; if (!gTokenVivo() && !N.busy) N.token = ''; const h = cuentaHTML(); N.token = tok;
+  main.innerHTML = '<div class="luz-est' + (e[0] ? ' ok' : '') + '"><i></i><span><b>' + esc(e[1]) + '</b><small>' + esc(e[2]) + '</small></span></div>' + h;
+}
+if (ES_RADIO) { setInterval(luzCuenta, 5000); ['online', 'offline'].forEach(e => window.addEventListener(e, luzCuenta)); }
+
 (async function init() {
   $('#miniPrev').innerHTML = I.prev; $('#npImg').innerHTML = I.image + 'Imagen'; $('#miniOpen').title = 'Doble toque: pantalla grande';
-  $('#miniNext').innerHTML = I.next; $('#btnNext').innerHTML = I.next; $('#btnPrev').innerHTML = I.prev; $('#npClose').innerHTML = I.down + (ES_RADIO ? '<span>Minimizar</span>' : ''); $('#npCanciones').innerHTML = I.note + '<span>Canciones</span>';
+  $('#miniNext').innerHTML = I.next; $('#btnNext').innerHTML = I.next; $('#btnPrev').innerHTML = I.prev; $('#npClose').innerHTML = I.down + (ES_RADIO ? '<span>Minimizar</span>' : ''); $('#npCanciones').innerHTML = I.note + '<span>Biblioteca</span>';
   updateToggles(); updatePlayState();
   try {
     db = await openDB();
