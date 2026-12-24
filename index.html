@@ -1110,6 +1110,10 @@ html.radio #np.tinte #npClose:active,html.radio #np.tinte .np-salir:active,html.
   html.radio .side .brand{padding-bottom:4px}
   html.radio .side-info{padding-top:5px}
 }
+/* ===== v45: contador de letras e imágenes descargadas (radio) ===== */
+.cuenta p{margin:5px 0 0;font-size:14px;line-height:1.2;color:var(--ink);white-space:nowrap}
+.cuenta p+p{margin-top:3px;font-size:12.5px;color:var(--muted)}
+@media (max-height:560px){ .cuenta p{font-size:12.5px;margin-top:3px} .cuenta p+p{font-size:11.5px;margin-top:2px} }
 </style>
 </head>
 <body>
@@ -2131,7 +2135,7 @@ function renderFind(head, main) {
 /* ---------- conectar: tu correo para sincronizar + compartir y recibir canciones ---------- */
 function renderConn(head, main) {
   head.innerHTML = `<div class="head-row"><h1>Conectar</h1><span style="flex:1"></span>${pillCuenta()}${pillMotor()}</div>`;
-  let h = '<div class="head2"><span class="meta"><span class="t" style="font-size:17px">Tu correo (Gmail)</span><span class="s">Copia tu música entre teléfono, radio y computadora con tu cuenta · versión 44</span></span></div>';
+  let h = '<div class="head2"><span class="meta"><span class="t" style="font-size:17px">Tu correo (Gmail)</span><span class="s">Copia tu música entre teléfono, radio y computadora con tu cuenta · versión 45</span></span></div>';
   if (N.busy) h += `<div class="empty" style="margin-top:8px"><b>${esc(N.nota || 'Conectando con Google…')}</b>La sincronización va en marcha; al terminar verás aquí el resultado.</div>`;
   else if (N.token) h += `<div class="empty" style="margin-top:8px"><b style="overflow-wrap:anywhere">${esc(N.email || 'Cuenta de Google')}</b>Conectada. Tus canciones se copian a tu Google Drive y llegan solas a cualquier dispositivo donde inicies sesión con la misma cuenta.</div>
     <div class="actions" style="margin-top:10px"><button class="btn primary" data-tab="gdrive">${I.cloud}Importar música de mi Drive</button><button class="btn" data-act="connsync">Sincronizar ahora</button>
@@ -2472,7 +2476,8 @@ function renderHome(head, main) {
   const hr = new Date().getHours(), saludo = hr < 12 ? 'Buenos días' : hr < 19 ? 'Buenas tardes' : 'Buenas noches';
   const todas = [...S.tracks.values()];
   head.innerHTML = `<div class="home-hi"><div><div class="k">${saludo}</div><h1>Tu música</h1></div>
-    <div class="clock"><b id="hClock">${relojTxt(new Date())}</b><span id="hDate">${fechaTxt(new Date())}</span><span>${todas.length} ${todas.length === 1 ? 'canción guardada' : 'canciones guardadas'}</span></div></div>`;
+    <div class="clock"><b id="hClock">${relojTxt(new Date())}</b><span id="hDate">${fechaTxt(new Date())}</span><span>${todas.length} ${todas.length === 1 ? 'canción guardada' : 'canciones guardadas'}</span>${ES_RADIO && todas.length ? '<div class="cuenta" id="hCuenta"><p></p><p></p></div>' : ''}</div></div>`;
+  cuentaPinta();
   // Radio: favoritas o, si no hay, las más escuchadas del país elegido
   if (!R.favs.length && !HOME.top && !HOME.cargando) {
     HOME.cargando = true;
@@ -5166,6 +5171,19 @@ function versoMarca() {
   const el = $('#npVerso'), h = el.children; el.className = 'np-verso' + (cls ? ' ' + cls : ''); h[0].textContent = a; h[1].textContent = b; h[2].textContent = c;
 }
 if (ES_RADIO) { ['timeupdate', 'seeked', 'play'].forEach(e => audio.addEventListener(e, versoMarca)); ['online', 'offline'].forEach(e => window.addEventListener(e, versoMarca)); }
+
+/* ---------- v45: cuántas canciones ya tienen letra e imagen guardadas, y qué pasa con las demás ---------- */
+function cuentaPinta() {
+  const el = $('#hCuenta'); if (!el) return;
+  let n = 0, l = 0, c = 0, fl = 0, fc = 0;
+  for (const t of S.tracks.values()) { n++; if (t.letra) l++; else if (letraFalta(t, 7 * 24)) fl++; if ((t.cover || '').startsWith('data:')) c++; else if (caraFalta(t)) fc++; }
+  const lista = (a, b) => [a && a + (a === 1 ? ' letra' : ' letras'), b && b + (b === 1 ? ' imagen' : ' imágenes')].filter(Boolean).join(' y ');
+  const est = fl || fc ? (navigator.onLine === false ? 'Sin internet · faltan ' : letrasAutoOcupado || caraOcupado || LP.ocupado ? 'Buscando… faltan ' : 'En espera · faltan ') + lista(fl, fc)
+    : l === n && c === n ? 'Todo descargado' : 'No encontradas: ' + lista(n - l, n - c);
+  const p = el.children, a = 'Letras ' + l + ' de ' + n + ' · Imágenes ' + c + ' de ' + n;
+  if (p[0].textContent !== a) p[0].textContent = a; if (p[1].textContent !== est) p[1].textContent = est;
+}
+if (ES_RADIO) { setInterval(() => { if (!document.hidden && !$('#np').classList.contains('open')) cuentaPinta(); }, 5000); ['online', 'offline'].forEach(e => window.addEventListener(e, cuentaPinta)); }
 
 (async function init() {
   $('#miniPrev').innerHTML = I.prev; $('#npImg').innerHTML = I.image + 'Imagen'; $('#miniOpen').title = 'Doble toque: pantalla grande';
