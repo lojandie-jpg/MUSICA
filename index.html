@@ -1069,16 +1069,16 @@ html.radio #np.tinte #npClose:active,html.radio #np.tinte .np-salir:active,html.
 /* ===== v43: marca, fecha y lugar sobre la foto, letra debajo; fecha del menú en una línea ===== */
 .np-foto{display:contents}
 .np-marca,.np-verso{display:none}
-html.radio .np-art{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;align-self:stretch;min-height:0;min-width:0}
+html.radio .np-art{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:12px;align-self:stretch;min-height:0;min-width:0}
 html.radio .np-foto{display:block;position:relative;flex:none;line-height:0}
 html.radio .np-art .tile{width:min(28vw,calc(100vh - 390px),330px);height:min(28vw,calc(100vh - 390px),330px)}
 html.radio .np-img{bottom:10px;line-height:1}
-html.radio .np-marca{display:block;flex:none;width:100%;padding:0;text-align:center}
-html.radio .np-marca b{font-size:22px;text-indent:5px}
-html.radio .np-marca small{font-size:11.5px;margin-top:6px;text-indent:2.4px}
+html.radio .np-marca{display:block;flex:none;width:100%;padding:0;text-align:left}
+html.radio .np-marca b{font-size:22px}
+html.radio .np-marca small{font-size:11.5px;margin-top:6px}
 html.radio .np-marca span{display:block;white-space:nowrap;overflow:hidden;font-size:15px;line-height:1.3;color:var(--ink);opacity:.85}
 html.radio .np-marca #npFecha{margin-top:8px}
-html.radio .np-verso{display:flex;flex-direction:column;justify-content:center;gap:4px;flex:none;width:100%;height:104px;text-align:center;cursor:pointer;overflow:hidden}
+html.radio .np-verso{display:flex;flex-direction:column;justify-content:center;gap:4px;flex:none;width:100%;height:104px;text-align:left;cursor:pointer;overflow:hidden}
 html.radio .np-verso i,html.radio .np-verso em{font-style:normal;font-size:15px;line-height:1.25;color:var(--ink);opacity:.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html.radio .np-verso b{font-weight:700;font-size:20px;line-height:1.2;color:var(--ink);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 html.radio .np-verso.aprox b{font-weight:500;font-size:17px;opacity:.85}
@@ -2131,7 +2131,7 @@ function renderFind(head, main) {
 /* ---------- conectar: tu correo para sincronizar + compartir y recibir canciones ---------- */
 function renderConn(head, main) {
   head.innerHTML = `<div class="head-row"><h1>Conectar</h1><span style="flex:1"></span>${pillCuenta()}${pillMotor()}</div>`;
-  let h = '<div class="head2"><span class="meta"><span class="t" style="font-size:17px">Tu correo (Gmail)</span><span class="s">Copia tu música entre teléfono, radio y computadora con tu cuenta · versión 43</span></span></div>';
+  let h = '<div class="head2"><span class="meta"><span class="t" style="font-size:17px">Tu correo (Gmail)</span><span class="s">Copia tu música entre teléfono, radio y computadora con tu cuenta · versión 44</span></span></div>';
   if (N.busy) h += `<div class="empty" style="margin-top:8px"><b>${esc(N.nota || 'Conectando con Google…')}</b>La sincronización va en marcha; al terminar verás aquí el resultado.</div>`;
   else if (N.token) h += `<div class="empty" style="margin-top:8px"><b style="overflow-wrap:anywhere">${esc(N.email || 'Cuenta de Google')}</b>Conectada. Tus canciones se copian a tu Google Drive y llegan solas a cualquier dispositivo donde inicies sesión con la misma cuenta.</div>
     <div class="actions" style="margin-top:10px"><button class="btn primary" data-tab="gdrive">${I.cloud}Importar música de mi Drive</button><button class="btn" data-act="connsync">Sincronizar ahora</button>
@@ -2832,38 +2832,64 @@ audio.addEventListener('play', () => { if (MM.on) mixParar(true); });
 
 /* Carátulas: se buscan (catálogo de iTunes, o miniatura de YouTube) y se guardan dentro de la canción
    para verlas también sin conexión. De paso se anota el género y el álbum. */
+/* Consulta con límite de tiempo: una red que no responde no deja la búsqueda colgada. */
+async function fetchT(url, op, ms) { const c = new AbortController(), k = setTimeout(() => c.abort(), ms || 20000); try { const r = await fetch(url, { ...op, signal: c.signal }); const b = await r.blob(); return { ok: r.ok, blob: async () => b, json: async () => JSON.parse(await b.text()) }; } finally { clearTimeout(k); } }
 async function aDataURL(url) {
-  const r = await fetch(url); if (!r.ok) throw new Error('img');
+  const r = await fetchT(url); if (!r.ok) throw new Error('img');
   const b = await r.blob(); if (!/^image\//.test(b.type) || b.size < 1500) throw new Error('img');
   try { return await caraAchicar(b); } catch (e) {}
   return await new Promise((ok, mal) => { const f = new FileReader(); f.onload = () => ok(f.result); f.onerror = mal; f.readAsDataURL(b); });
 }
-async function itunesBuscar(t) {
-  const term = [t.artist, t.title].filter(Boolean).join(' ').replace(/\(.*?\)|\[.*?\]|official|video|audio|lyrics?|letra/gi, ' ').replace(/\s+/g, ' ').trim();
-  if (!term) return null;
-  const r = await fetch('https://itunes.apple.com/search?' + new URLSearchParams({ term, entity: 'song', limit: '3', country: 'EC' })); if (!r.ok) throw new Error('itunes');
-  const res = ((await r.json()).results || []); return res[0] || null;
+/* ¿Es la misma canción? Compara sin tildes, mayúsculas ni espacios («JuanLuisGuerraVEVO» = «Juan Luis Guerra»). */
+function caraPlano(x) { return String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^\p{L}\p{N}]/gu, ''); }
+function caraCoincide(r, a, ti) {
+  const en = (x, y) => !!x && !!y && (x === y || (Math.min(x.length, y.length) > 3 && (x.includes(y) || y.includes(x))));
+  if (!en(caraPlano(letraLimpia(r.trackName)), caraPlano(ti))) return false;
+  const A = caraPlano(a); return !A || en(caraPlano(r.artistName), A) || String(r.artistName).split(/,|&|\bfeat\b|\by\b/i).some(x => en(caraPlano(x), A));
 }
+/* Usa los nombres limpios (los mismos que la letra). Lanza error si no hubo respuesta: eso no cuenta como «no existe». */
+async function itunesBuscar(t) {
+  const pares = letraPares(t); if (!pares.length) { const ti = letraLimpia(t.title); if (ti) pares.push(['', ti]); }
+  for (const [a, ti] of pares.slice(0, 3)) {
+    const r = await fetchT('https://itunes.apple.com/search?' + new URLSearchParams({ term: (a + ' ' + ti).trim(), entity: 'song', limit: '8', country: 'EC' })); if (!r.ok) throw new Error('itunes');
+    const x = ((await r.json()).results || []).find(x => caraCoincide(x, a, ti)); if (x) return x;
+  }
+  return null;
+}
+const CARA_SEM = 7 * 864e5;
+function caraFalta(t) { return !(t.cover || '').startsWith('data:') && !(t.caraV === 2 && t.caraNo > Date.now() - CARA_SEM); }
+function generoFalta(t) { return !t.genero && !(t.caraV === 2 && t.generoNo > Date.now() - CARA_SEM); }
+/* Devuelve true si guardó algo; lanza 'red' si el buscador no respondió y no se consiguió la imagen (se reintenta después). */
 async function caratulaDe(t, forzar) {
-  let cambio = false;
+  let cambio = false, red = false;
   const yt = /^desc:yt-([\w-]{11})$/.exec(t.file || '');
   let it = null;
-  if (forzar || !t.genero || !(t.cover || '').startsWith('data:')) { try { it = await itunesBuscar(t); } catch (e) {} }
+  if (forzar || !t.genero || !(t.cover || '').startsWith('data:')) { try { it = await itunesBuscar(t); } catch (e) { red = true; } }
   if (it) {
     if (!t.genero && it.primaryGenreName) { t.genero = it.primaryGenreName; cambio = true; }
     if (!t.album && it.collectionName) { t.album = it.collectionName; cambio = true; }
-  } else if (!t.genero) { t.generoNo = Date.now(); cambio = true; }
+  } else if (!t.genero && !red) { t.generoNo = Date.now(); cambio = true; }
   if (!(t.cover || '').startsWith('data:')) {
-    const urls = [];
+    const urls = []; let corte = false;
     if (t.cover && /^https?:/.test(t.cover)) urls.push(t.cover);
     if (it && it.artworkUrl100) urls.push(it.artworkUrl100.replace('100x100bb', '400x400bb'));
     if (yt) urls.push('https://i.ytimg.com/vi/' + yt[1] + '/hqdefault.jpg', 'https://i.ytimg.com/vi/' + yt[1] + '/mqdefault.jpg');
-    for (const u of urls) { try { t.cover = await aDataURL(u); delete t.caraNo; cambio = true; break; } catch (e) {} }
-    if (!(t.cover || '').startsWith('data:')) { t.caraNo = Date.now(); cambio = true; }
+    for (const u of urls) { try { t.cover = await aDataURL(u); delete t.caraNo; cambio = true; break; } catch (e) { if (e.message !== 'img') corte = true; } }
+    // Sin imagen: si se cortó la descarga se reintenta en una hora; si de verdad no existe, en una semana.
+    if (!(t.cover || '').startsWith('data:') && !red) { t.caraNo = corte ? Date.now() - CARA_SEM + 36e5 : Date.now(); cambio = true; }
   }
+  if (cambio && !red) t.caraV = 2;
   if (cambio && S.tracks.has(t.id)) await dbPut('tracks', t).catch(() => {});
+  if (red && !cambio) throw new Error('red');
   return cambio;
 }
+/* La canción que suena va primero, sin esperar su turno en la lista. */
+let caraYa = '';
+async function caratulaActual() {
+  const t = S.tracks.get(P.cur); if (!t || navigator.onLine === false || caraYa === t.id || !caraFalta(t)) return; caraYa = t.id;
+  try { await caratulaDe(t); if (t.id === P.cur) updateNow(); caraPintar(t); } catch (e) {} finally { if (caraYa === t.id) caraYa = ''; }
+}
+audio.addEventListener('play', () => setTimeout(caratulaActual, 1500));
 let caraOcupado = false;
 /* Carátula guardada a 300 px (antes 400 px sin comprimir): pesa ~5 veces menos en memoria. */
 async function caraAchicar(src) {
@@ -2880,14 +2906,12 @@ function caraPintar(t) {
 async function caratulasAuto() {
   if (caraOcupado || navigator.onLine === false) return; caraOcupado = true;
   try {
-    const sem = Date.now() - 7 * 864e5; let hechos = 0;
+    let hechos = 0, fallos = 0;
     for (const t of [...S.tracks.values()]) {
       if (navigator.onLine === false) break;
       if ((t.cover || '').startsWith('data:') && t.cover.length > 70000 && !t.caraChica) { try { t.cover = await caraAchicar(t.cover); } catch (e) {} t.caraChica = 1; if (S.tracks.has(t.id)) await dbPut('tracks', t).catch(() => {}); caraPintar(t); await new Promise(r => setTimeout(r, 60)); }
-      const falta = !(t.cover || '').startsWith('data:') && !(t.caraNo > sem);
-      const faltaG = !t.genero && !(t.generoNo > sem);
-      if (!falta && !faltaG) continue;
-      try { if (await caratulaDe(t)) hechos++; } catch (e) {}
+      if (caraYa === t.id || (!caraFalta(t) && !generoFalta(t))) continue;
+      try { if (await caratulaDe(t)) hechos++; fallos = 0; } catch (e) { if (++fallos >= 3) break; }
       if (t.id === P.cur) updateNow();
       caraPintar(t);
       await new Promise(r => setTimeout(r, 2500));
@@ -2896,7 +2920,7 @@ async function caratulasAuto() {
   } finally { caraOcupado = false; }
 }
 setTimeout(caratulasAuto, 8000);
-window.addEventListener('online', () => setTimeout(caratulasAuto, 5000));
+window.addEventListener('online', () => setTimeout(() => { caratulaActual(); caratulasAuto(); }, 5000));
 setInterval(caratulasAuto, 10 * 60000);
 
 /* Organizar las canciones sueltas (sin carpeta): por artista, género, álbum o eligiendo. */
@@ -3384,7 +3408,7 @@ function letraPares(t) {
   return out;
 }
 async function lrclib(p) {
-  const r = await fetch('https://lrclib.net/api/search?' + new URLSearchParams(p), { headers: { Accept: 'application/json' } });
+  const r = await fetchT('https://lrclib.net/api/search?' + new URLSearchParams(p), { headers: { Accept: 'application/json' } });
   if (!r.ok) throw new Error('http'); return (await r.json()) || [];
 }
 function letraElegir(arr, t) {
@@ -3674,7 +3698,7 @@ function climaCargar(pedir) {
     } catch (e) { if (pedir) toast('No se pudo leer el clima ahora (¿hay internet?)'); }
   }, () => { if (pedir) toast('Sin permiso de ubicación no se puede saber la temperatura'); }, { maximumAge: 3600000, timeout: 20000 });
 }
-function sideInfoPinta() { const n = new Date(); const a = $('#siClock'); if (a) { a.textContent = relojTxt(n); const f = fechaTxt(n), F = f.charAt(0).toUpperCase() + f.slice(1); ponLinea($('#siDate'), F); ponLinea($('#npFecha'), F); } }
+function sideInfoPinta() { const n = new Date(); const a = $('#siClock'); if (a) { a.textContent = relojTxt(n); const F = fechaCorta(n); ponLinea($('#siDate'), F); ponLinea($('#npFecha'), F); } }
 if (ES_RADIO) {
   $('#derecha').appendChild($('#mini'));
   sideInfoPinta(); setInterval(sideInfoPinta, 10000);
@@ -4058,6 +4082,7 @@ if (ES_RADIO) {
   setInterval(() => { const k = $('#hClock'); if (k) { const n = new Date(); k.textContent = relojTxt(n); $('#hDate').textContent = fechaTxt(n); } }, 10000);
 }
 function relojTxt(n) { return n.getHours() + ':' + String(n.getMinutes()).padStart(2, '0'); }
+function fechaCorta(n) { return ['DOM', 'LUN', 'MAR', 'MIÉ', 'JUE', 'VIE', 'SÁB'][n.getDay()] + '. ' + n.getDate() + ' ' + ['ENE', 'FEB', 'MAR', 'ABR', 'MAY', 'JUN', 'JUL', 'AGO', 'SEP', 'OCT', 'NOV', 'DIC'][n.getMonth()] + '. ' + n.getFullYear(); }
 function fechaTxt(n) { try { return n.toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'long' }); } catch (e) { return ''; } }
 /* Accesos rápidos al final de cada pantalla: a otras partes de la app y a sitios externos */
 function padAtajos(main) {
